@@ -1,0 +1,75 @@
+# 09 — Roadmap: order, exit criteria, falsifiers
+
+Order: base first, then the easiest surface, then the batch surface, then the fast one. Effort totals
+**30–40 person-days**; the cut order in `07` brings the same question to about 18–22 by shrinking the
+last surface to a spike.
+
+The counter-intuitive half: the fast surface ships last but governs the base's design, for the reason
+in `05`. Implementation order and constraint order are different things.
+
+## Phases
+
+| phase | milestone | produces | effort (person-days) | depends on |
+|---|---|---|---|---|
+| 0 | M0 | the five base contracts, D1 fetched with a manifest | 6–8 | nothing |
+| 1 | M1 | POC-3 discovery plus graph plus ranking | 4–5 | M0 |
+| 1 | M2 | POC-3 case summary, queue simulation, metrics bundle | 3–4 | M1 |
+| 2 | M3 | POC-2 as-of features, scorecard, calibration, vintages | 5–7 | M2 |
+| 2 | M4 | POC-2 strategy matrix, reject inference, monitoring artefact | 3–4 | M3 |
+| 3 | M5 | POC-1 funnel, feature lookup, decision log, replay | 6–8 | M4 |
+| 3 | M6 | POC-1 degradation and fault injection, final report | 3–4 | M5 |
+
+## Milestones
+
+**M0 — base contracts.** Exit: `python -m riskctl.base.selftest` prints five green checks covering
+event round-trip, as-of consistency on a synthetic case, replay determinism, bundle regeneration and
+manifest presence for D1. Falsifier: the as-of store cannot express a feature the review surface needs
+without a schema change — then the schema was wrong and M0 is not done. Effort 6–8.
+
+**M1 — discovery and ranking.** Exit: `python -m riskctl.poc3.run --stage discover` writes a candidate
+table and a queue artefact reproducible from the manifest hash. Falsifier: fewer than two discovery
+methods produce non-empty candidate sets on D1 — then the graph construction or the rule sweep is broken,
+not the ranking. Effort 4–5.
+
+**M2 — case summary and queue.** Exit: the five POC-3 checks in `08` are all measured into one bundle;
+pointer coverage and numeric fidelity are hard gates. Falsifier: pointer coverage cannot reach 100%
+without dropping most sentences — that is a finding about the summariser's format, report it rather
+than relaxing the gate. Effort 3–4.
+
+**M3 — second surface, and the base test.** Exit: scorecard trained on as-of features, calibration
+table by band, vintage chart, and `git diff` on base directories containing only additions.
+Falsifier: the base diff is non-empty. Stop the phase, fix the base, record the defect in `10`.
+This milestone is where the repository's central claim is either supported or refuted. Effort 5–7.
+
+**M4 — policy and monitoring.** Exit: strategy matrix loads from config and changes outcomes without a
+code change; reject inference runs and its output is labelled conditional; KS and PSI regenerate per
+cohort. Falsifier: the matrix cannot express a decision without a code path — then it is not a policy
+asset, it is a script. Effort 3–4.
+
+**M5 — third surface.** Exit: D3 replays as an event stream; decisions logged; replay reproduces 100%;
+p50 and p99 reported. Falsifier: p99 exceeds the budget with the funnel in place and the feature lookup
+is already a point lookup — then the base's language or process shape is the cause, and the honest output
+is the measured floor. Effort 6–8.
+
+**M6 — degradation and report.** Exit: three fault injections produce their declared outcomes; the final
+report regenerates from the bundles of M2, M4 and M5 with no manual assembly. Falsifier: the report needs
+a hand-edited paragraph containing a number — the bundle format was insufficient. Effort 3–4.
+
+## Rules that travel with every milestone
+
+- No milestone closes without its exit command passing, and the exit command is a command, not a
+  judgement.
+- Every milestone writes its falsifier into `10` on completion, with what actually happened.
+- Effort ranges are per milestone and are not re-estimated mid-flight; a milestone that overruns records
+  the overrun as a row in `10` rather than silently eating the next one's budget.
+- Thresholds met are marked `calibrated` in `08`; thresholds not reached are reported as missed, never
+  re-worded into a passing criterion.
+
+## Why this order and not the obvious one
+
+Starting with the fast surface would be the natural instinct, and it is the wrong first move here: it
+demands the base be correct about point lookups, log replay and degradation before any of those has been
+exercised on something cheap to debug. Starting with the review surface gives the base its hardest
+semantic requirement (cases, evidence, entity graph) at a latency where mistakes are affordable to find.
+The fast surface then arrives to a base that has already survived one surface, which is precisely the
+evidence `05` asks for.

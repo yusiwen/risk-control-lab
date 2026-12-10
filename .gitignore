@@ -1,0 +1,14 @@
+# dataset cache — manifests are committed, bytes are not
+data/*
+!data/.gitkeep
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# scratch
+tmp/
+*.log
