@@ -146,11 +146,14 @@ Vintages make the same point from the other side:
 | 2014Q2 | 52,456 | 0.186 |
 | 2016Q2 | 62,949 | 0.254 |
 | 2018Q2 | 18,449 | 0.181 |
+| 2018Q4 | 5,030 | 0.024 |
 
 The fall after 2016 is not a policy success. Those cohorts are the least matured, so their losses
 have not happened yet — and because the export carries a terminal status rather than a payment
-history, cohorts cannot be compared at equal age. A vintage chart read without that caveat is an
-argument for loosening policy at exactly the wrong moment.
+history, cohorts cannot be compared at equal age. The last row states the problem at its sharpest:
+only 5,030 loans in 2018Q4 have resolved at all, and the ones that resolve first are the ones that end
+early, so the cohort reads 2.4%. A vintage chart read without that caveat is an argument for
+loosening policy at exactly the wrong moment.
 
 ## The strategy matrix
 

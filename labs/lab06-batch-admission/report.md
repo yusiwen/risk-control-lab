@@ -10,7 +10,7 @@ is named from the dataset hash, so an identical run lands in an identical path.
 | loaded | 2,260,668 (33 rows with an unparseable issue date, reported rather than guessed) |
 | matured | 453,809 before 2015-01, 894,290 after |
 | bad rate | 0.1925 in the fit window, 0.2148 in the test window |
-| runtime | 16 s load, 41 s as-of pass, 2 s fit |
+| runtime | 16 s load, 40 s as-of pass, 2 s fit |
 | **base edits** | **none** — `git diff rcf/` is empty |
 
 ## The scorecard
@@ -88,12 +88,15 @@ export offers for the population the model never sees.
 | 2014Q2 | 52,456 | 0.186 |
 | 2016Q2 | 62,949 | 0.254 |
 | 2018Q2 | 18,449 | 0.181 |
+| 2018Q4 | 5,030 | 0.024 |
 
 The fall after 2016 is not a policy success. Those cohorts are the least matured, so their losses have
 not happened yet — and the export carries a terminal status rather than a payment history, so cohorts
-cannot be compared at equal age. That caveat is in `metrics.json`, in the bundle notes, and here,
-because a vintage chart read without it is an argument for loosening policy at exactly the wrong
-moment.
+cannot be compared at equal age. The last row is the sharpest form of the warning: 5,030 loans in
+2018Q4 have reached a terminal status at all, and only the fast-resolving ones have, which is why the
+cohort reads 2.4% instead of something near 20%. That caveat is in `metrics.json`, in the bundle
+notes, and here, because a vintage chart read without it is an argument for loosening policy at
+exactly the wrong moment.
 
 ## What this run cannot say
 
