@@ -53,6 +53,15 @@ table by band, vintage chart, and `git diff` on base directories containing only
 Falsifier: the base diff is non-empty. Stop the phase, fix the base, record the defect in `10`.
 This milestone is where the repository's central claim is either supported or refuted. Effort 5–7.
 
+*Done 2026-12-10, and the falsifier passed: `git diff rcf/` is empty after the second surface went
+green. The manifest gate, the event contract, both feature-store implementations with their consistency
+checker (3,000 as-of reads, zero mismatches), the decision log and the evidence bundle were used as
+written; WOE bins, calibration, PSI and vintages live in `admission/monitor.py`, which is where
+surface metrics belong. Three surface-level findings are recorded in `10`: the export is sorted
+newest-first so the pass needs an explicit chronological order, `member_id` is blank so the entity key
+had to change, and 2,749 policy-exception rows are invisible to exact-match label mapping. Numbers and
+the honest limits are in `labs/lab06-batch-admission/report.md`.*
+
 **M4 — policy and monitoring.** Exit: strategy matrix loads from config and changes outcomes without a
 code change; reject inference runs and its output is labelled conditional; KS and PSI regenerate per
 cohort. Falsifier: the matrix cannot express a decision without a code path — then it is not a policy

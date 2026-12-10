@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b0cb4915.js";
+            window.path_to_searchindex_js = "searchindex-f6803c19.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e4e90bd9.js"></script>
@@ -224,10 +224,10 @@ when there is no live opponent.</li>
 <tr><th>item</th><th>value</th></tr>
 </thead>
 <tbody>
-<tr><td>chapters</td><td>13, of which 6 have prose and 7 are outlines</td></tr>
-<tr><td>words of prose</td><td>5,783 (average 444 per chapter; target depth 2,500–3,000)</td></tr>
-<tr><td>written</td><td>01, 02, 03, 08, 12, 13</td></tr>
-<tr><td>still outlines</td><td>04, 05, 06, 07, 09, 10, 11</td></tr>
+<tr><td>chapters</td><td>13, of which 7 have prose and 6 are outlines</td></tr>
+<tr><td>words of prose</td><td>7,239 (average 556 per chapter; target depth 2,500–3,000)</td></tr>
+<tr><td>written</td><td>01, 02, 03, 07, 08, 12, 13</td></tr>
+<tr><td>still outlines</td><td>04, 05, 06, 09, 10, 11</td></tr>
 </tbody>
 </table>
 </div>
@@ -540,30 +540,182 @@ cases, each with an answer fixed in configuration in advance.</li>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="chapter-7--batch-as-of-semantics-and-scorecards"><a class="header" href="#chapter-7--batch-as-of-semantics-and-scorecards">Chapter 7 · Batch: as-of semantics and scorecards</a></h1>
 <blockquote>
-<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
+<p><strong>Status</strong>: written. Every number below comes from <code>labs/lab06-batch-admission/report.md</code>, on the
+full Lending Club export (2,260,701 applications, 2007–2018).</p>
 </blockquote>
 <h2 id="the-question-it-answers-3"><a class="header" href="#the-question-it-answers-3">The question it answers</a></h2>
 <p>Why does the same model look excellent offline and behave like a different model in production?</p>
-<h2 id="outline-3"><a class="header" href="#outline-3">Outline</a></h2>
-<ol>
-<li><strong>What as-of means</strong> — every feature answers "what was this value at the instant of application". The
-implementation is feature versioning plus a snapshot at decision time, not a join against the latest
-table.</li>
-<li><strong>Two implementations, one definition</strong> — append-only observations offline, a preloaded point lookup
-online, and both must answer identically. <code>rcf.features.consistency_check</code> is that contract's checker.</li>
-<li><strong>Scorecard and gradient boosting, divided by job</strong> — one carries explanation and stability, the other
-carries discrimination. A large gap between them is a reason to investigate, not to keep the higher
-number.</li>
-<li><strong>Calibration</strong> — a score must become a probability, or pricing and provisioning are both wrong.
-Calibration error matters more than AUC.</li>
-<li><strong>The strategy matrix</strong> — not a single cut-off, but risk grade crossed with customer value and
-requested amount. It is a configuration asset owned jointly by business and risk.</li>
-<li><strong>Reject inference</strong> — the rejected population has no outcome; ignore that and the model
-systematically underestimates risk, increasingly so as the policy tightens.</li>
-</ol>
+<p>The usual answer is "the data drifted". That sentence is true and useless. This chapter is about the
+three mechanisms that produce it, in the order they bite: the as-of join, the entity key, and the
+label vocabulary. All three were found by building the second decision surface, not by reasoning
+about it.</p>
+<h2 id="what-as-of-means"><a class="header" href="#what-as-of-means">What as-of means</a></h2>
+<p>Every feature answers one question: <strong>what was this value at the instant the decision was made</strong>.
+Not "what is it now", not "what is it in the table that gets refreshed nightly".</p>
+<p>The implementation has two halves that must agree:</p>
+<ul>
+<li><strong>Offline</strong>, observations are append-only. Each row carries the instant it became true.</li>
+<li><strong>Online</strong>, the same observations are preloaded and read as a point lookup at the decision instant.</li>
+</ul>
+<p>The contract is not "both implementations exist". It is "both answer identically", and that is
+checkable: feed both the same observations, then ask both the same questions and compare. On this
+surface, 3,000 as-of reads across 50 subjects and 20 instants produced zero mismatches — using the
+base's checker unchanged, on a surface that did not exist when the checker was written.</p>
+<p>The pass itself is three lines of discipline:</p>
+<pre><code class="language-python">snapshot = store.snapshot(event.subject, AS_OF_FEATURES, event.event_time)  # read
+frame.prior_loans[row] = loans                                              # use
+store.put(event.subject, "prior_loans", event.event_time, loans + 1)        # then write
+</code></pre>
+<p>Reverse the first and last line and the feature knows about the loan it is predicting. The offline
+numbers become excellent for a reason nobody can reproduce in production, and the code still looks
+like feature engineering.</p>
+<h2 id="trap-1--the-file-order-is-not-chronological"><a class="header" href="#trap-1--the-file-order-is-not-chronological">Trap 1 · the file order is not chronological</a></h2>
+<p>The first version of this pass walked the export row by row. The export is sorted <strong>newest-first</strong>:
+row one is <code>Dec-2015</code>. So every application was read <em>after</em> the loans that came later had been
+written into the store, and "prior activity" quietly meant "all activity".</p>
+<p>Nothing about the output looked wrong. The feature had a plausible distribution, the model fit, the
+KS was respectable. This is the worst kind of defect — one that leaves a number where it should
+leave a hole — and it is why the ordering lives in a named function with its own test:</p>
+<pre><code class="language-python">def chronological_order(apps):
+    """Row indices in issue order — which is not file order."""
+    return sorted(range(apps.rows), key=lambda index: (apps.issue_month[index], index))
+</code></pre>
+<p>A test asserts the sequence on a fixture whose rows are deliberately out of order. The test is not
+checking arithmetic; it is checking that the pass never assumes the file was nice.</p>
+<h2 id="trap-2--the-entity-key-may-not-exist"><a class="header" href="#trap-2--the-entity-key-may-not-exist">Trap 2 · the entity key may not exist</a></h2>
+<p>An as-of feature needs something to hang history on. On this export, <code>member_id</code> — the obvious
+candidate — is <strong>blank for every row</strong>. There is no borrower key, so borrower-level history cannot be
+computed at all.</p>
+<p>The pass was re-keyed on <code>addr_state</code>: 49 values, all repeating, so the mechanism runs. And it
+produces a feature that is partly a clock, because a state accumulates loans monotonically across
+eleven years. The model then learns "later" while believing it learned "riskier".</p>
+<p>Per-feature population stability index, fit window (2007–2014) against test window (2015–2018):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>feature</th><th>PSI</th></tr>
+</thead>
+<tbody>
+<tr><td><code>prior_bad</code></td><td><strong>0.855</strong></td></tr>
+<tr><td><code>prior_loans</code></td><td><strong>0.837</strong></td></tr>
+<tr><td><code>utilisation</code></td><td>0.058</td></tr>
+<tr><td><code>rate</code></td><td>0.047</td></tr>
+<tr><td><code>fico</code></td><td>0.020</td></tr>
+<tr><td>everything else</td><td>under 0.01</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two features sit 14 to 40 times above the next worst. A single score-level PSI of 0.024 would have
+hidden both completely — which is the practical argument for attributing drift per feature rather
+than per score.</p>
+<p>The lesson is not "key on geography". It is that <strong>the value of an as-of feature is bounded by the
+quality of its entity key</strong>, and that a key which exists but does not mean what you want produces a
+feature that passes every mechanical check. If this dataset had carried <code>member_id</code>, the same pass
+would have produced a genuinely useful feature. It did not, and the honest move is to publish the
+PSI table rather than quietly drop the column and claim the mechanism works.</p>
+<h2 id="trap-3--the-label-vocabulary-hides-rows"><a class="header" href="#trap-3--the-label-vocabulary-hides-rows">Trap 3 · the label vocabulary hides rows</a></h2>
+<p>2,749 rows carry <code>Does not meet the credit policy. Status:Charged Off</code> and
+<code>… Status:Fully Paid</code>. Matched against a list of exact statuses they become "unknown" and are
+dropped. They are in fact the only funded-but-policy-rejected slice in the export — the nearest
+thing to a reject sample this data contains, and the only rows that say anything about the
+population the model never sees.</p>
+<p>Reading the label by substring keeps them. Thirty-three rows with an unparseable issue date are
+counted and reported, not silently repaired.</p>
+<h2 id="the-scorecard-and-the-strongest-feature-being-a-decision"><a class="header" href="#the-scorecard-and-the-strongest-feature-being-a-decision">The scorecard, and the strongest feature being a decision</a></h2>
+<p>Quantile bins, then weight of evidence, then Newton–Raphson on the binned design. On the fit window:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>metric</th><th>value</th></tr>
+</thead>
+<tbody>
+<tr><td>matured applications</td><td>453,809 fit / 894,290 test</td></tr>
+<tr><td>KS</td><td>0.300</td></tr>
+<tr><td>Brier</td><td>0.1544 (0.1687 for a constant base-rate prediction)</td></tr>
+<tr><td>score PSI</td><td>0.024</td></tr>
+</tbody>
+</table>
+</div>
+<p>IV by feature: <code>rate</code> 0.537, <code>term</code> 0.239, <code>grade</code> 0.116, <code>fico</code> 0.102, <code>dti</code> 0.089, everything else
+under 0.06.</p>
+<p><code>rate</code> dominating is worth stating rather than tuning away. The interest rate was set by the lender
+<em>using its own risk assessment</em>, so the strongest input to this model is a previous scoring decision.
+For a model of "who defaults among those accepted" that is legitimate. For a model of "who should be
+accepted" it is circular — it encodes the very decision the model is supposed to inform.</p>
+<h2 id="calibration-is-the-number-that-gets-used"><a class="header" href="#calibration-is-the-number-that-gets-used">Calibration is the number that gets used</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>band</th><th>loans</th><th>predicted</th><th>actual</th></tr>
+</thead>
+<tbody>
+<tr><td>0.020–0.048</td><td>89,429</td><td>0.0375</td><td>0.0448</td></tr>
+<tr><td>0.075–0.097</td><td>89,429</td><td>0.0864</td><td>0.1176</td></tr>
+<tr><td>0.145–0.179</td><td>89,429</td><td>0.1609</td><td>0.2107</td></tr>
+<tr><td>0.285–0.376</td><td>89,429</td><td>0.3271</td><td>0.3550</td></tr>
+<tr><td>0.376–0.628</td><td>89,429</td><td>0.4511</td><td>0.4662</td></tr>
+</tbody>
+</table>
+</div>
+<p>Worst band error 0.0498, mean 0.033 — and <strong>every band under-predicts</strong>. The cause is one number: the
+bad rate moved from 0.1925 in the fit window to 0.2148 in the test window.</p>
+<p>So the model is not mis-specified. The world moved between the two windows, and a scorecard fitted on
+the earlier one will under-price the later one until it is recalibrated. That is why calibration is a
+<em>monitoring</em> number rather than a one-off validation: it is the instrument that notices the
+population changed, and it notices it long before ranking metrics do. A model can keep a KS of 0.30
+for years while its calibration drifts past anything a pricing committee would accept.</p>
+<p>Vintages make the same point from the other side:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>cohort</th><th>loans</th><th>bad rate</th></tr>
+</thead>
+<tbody>
+<tr><td>2010Q2</td><td>3,006</td><td>0.147</td></tr>
+<tr><td>2014Q2</td><td>52,456</td><td>0.186</td></tr>
+<tr><td>2016Q2</td><td>62,949</td><td>0.254</td></tr>
+<tr><td>2018Q2</td><td>18,449</td><td>0.181</td></tr>
+</tbody>
+</table>
+</div>
+<p>The fall after 2016 is not a policy success. Those cohorts are the least matured, so their losses
+have not happened yet — and because the export carries a terminal status rather than a payment
+history, cohorts cannot be compared at equal age. A vintage chart read without that caveat is an
+argument for loosening policy at exactly the wrong moment.</p>
+<h2 id="the-strategy-matrix"><a class="header" href="#the-strategy-matrix">The strategy matrix</a></h2>
+<p>The output of a batch surface is not a cut-off. It is a matrix: risk grade crossed with customer
+value and requested amount, each cell naming an approve/decline/review decision plus an amount and a
+price. It is a configuration asset owned jointly by business and risk, versioned like code, and
+replayed like a decision — because when someone asks in March why a February applicant was declined,
+the answer has to be the matrix cell that was live in February, not the one that is live now.</p>
+<h2 id="reject-inference"><a class="header" href="#reject-inference">Reject inference</a></h2>
+<p>The export contains approved loans only: the rejected population has no outcome by construction. Any
+model fitted on it learns who defaulted among those already accepted, which is a different question
+from who should be accepted — and the difference grows as the policy tightens, because a tighter
+policy puts more of the funded population exactly at the boundary the model cannot see.</p>
+<p>Reject inference is a family of techniques for guessing at the missing outcomes. On this data it can
+be implemented and demonstrated; it cannot be validated, because there is nothing to validate against.
+That distinction belongs in the report, not in a footnote.</p>
+<h2 id="what-the-base-needed-nothing"><a class="header" href="#what-the-base-needed-nothing">What the base needed: nothing</a></h2>
+<p>The falsifier for this whole project was one command: <code>git diff rcf/</code> after the second surface went
+green. It came back empty.</p>
+<p>The manifest gate, the event contract, both feature-store implementations with their consistency
+checker, the decision log and the evidence bundle were used as written. What was new — WOE bins, the
+logistic fit, calibration bands, PSI, vintages — lives in <code>admission/monitor.py</code>, and that placement
+is also part of the result: these are batch-surface metrics, not kernel. Putting them in the base
+would have been the premature abstraction that a second surface is supposed to expose, not commit.</p>
 <h2 id="the-test-for-the-chapter-2"><a class="header" href="#the-test-for-the-chapter-2">The test for the chapter</a></h2>
-<p>You should finish able to write the line that answers "how many delinquencies did this customer have in
-the 90 days before 2025-03-01".</p>
+<p>You should finish able to write the line that answers <em>"how many delinquencies did this customer have
+in the 90 days before 2025-03-01"</em> — and to say why the answer is not a join:</p>
+<pre><code class="language-sql">SELECT count(*) FROM delinquency_events
+WHERE customer_id = :customer
+  AND occurred_at &gt;  :as_of - interval '90 days'
+  AND occurred_at &lt;= :as_of          -- both bounds, and the upper one is not optional
+  AND recorded_at  &lt;= :as_of         -- the row must have existed at decision time
+</code></pre>
+<p>The second bound stops the future leaking in. The third stops a backfill from rewriting the past.
+Both are consequences of the same rule: a feature may only know what the system knew, and "what the
+system knew" is a property of the timestamp, not of the table.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="chapter-8--post-hoc-ranking-is-the-scarce-resource"><a class="header" href="#chapter-8--post-hoc-ranking-is-the-scarce-resource">Chapter 8 · Post-hoc: ranking is the scarce resource</a></h1>
 <p>A reviewer can clear about forty cases a day. Out of half a million accounts, finding ten thousand
@@ -700,7 +852,7 @@ against methods we already knew.</strong></p>
 <h2 id="the-question-it-answers-4"><a class="header" href="#the-question-it-answers-4">The question it answers</a></h2>
 <p>Public datasets contain no live opponent; the labels are pre-assigned. Can "how hard is this to beat" be
 measured at all?</p>
-<h2 id="outline-4"><a class="header" href="#outline-4">Outline</a></h2>
+<h2 id="outline-3"><a class="header" href="#outline-3">Outline</a></h2>
 <ol>
 <li><strong>Give up one goal first</strong> — robustness is not provable. Even with a live opponent you can only measure
 degradation under a named attack family.</li>
@@ -725,7 +877,7 @@ measures — and which claims it still cannot support.</p>
 </blockquote>
 <h2 id="the-question-it-answers-5"><a class="header" href="#the-question-it-answers-5">The question it answers</a></h2>
 <p>How does "it costs an attacker money to get around us" become a number that can go in a report?</p>
-<h2 id="outline-5"><a class="header" href="#outline-5">Outline</a></h2>
+<h2 id="outline-4"><a class="header" href="#outline-4">Outline</a></h2>
 <ol>
 <li><strong>Cost units</strong> — months waited, money spent, throughput surrendered, labour hours, tooling changed,
 geography chosen. Blending them into one scalar is allowed for plotting only, with the weights printed
@@ -748,7 +900,7 @@ which numbers are behind it.</p>
 </blockquote>
 <h2 id="the-question-it-answers-6"><a class="header" href="#the-question-it-answers-6">The question it answers</a></h2>
 <p>When a new method is declared "better", better than what, and measured where?</p>
-<h2 id="outline-6"><a class="header" href="#outline-6">Outline</a></h2>
+<h2 id="outline-5"><a class="header" href="#outline-5">Outline</a></h2>
 <ol>
 <li><strong>Two baselines, never merged</strong> — a naive internal one that proves the complexity is earned, and the
 incumbent that proves the work has a reason to exist.</li>

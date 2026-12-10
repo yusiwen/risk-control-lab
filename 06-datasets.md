@@ -62,6 +62,17 @@ Header confirms the three fields this POC depends on: `issue_d` (origination mon
 `fico_range_low`, `fico_range_high`, `dti`, `annual_inc`, `grade`, `term`, `purpose`, `home_ownership`,
 `revol_util`.
 
+Measured on fetch (2026-12-10): **2,260,701 rows × 151 columns**, sha256 `3eae03c28fd9d2e8…`. Three
+facts settled by the download, each of which changed the surface:
+
+- **The file is sorted newest-first** — row one is `Dec-2015`. An as-of pass that walks the file order
+  is not chronological, and the feature it produces is "all activity" rather than "prior activity".
+- **`member_id` is blank for every row.** There is no borrower key, so borrower-level history does not
+  exist in this export and the as-of pass is keyed on `addr_state` instead.
+- **`loan_status` carries a policy-exception vocabulary.** 2,749 rows read
+  `Does not meet the credit policy. Status:Charged Off` and `… Status:Fully Paid`; exact-match label
+  mapping drops them as unrecognised, which discards the only funded-but-policy-rejected rows here.
+
 **Two caveats that change what the POC may claim.** First, rows with `Current` or otherwise immature
 status must be excluded as of the as-of date, and `issue_d` arrives as a `Mon-YYYY` string, so the
 exclusion rule is part of the pipeline, not a filter applied once. Second, **the file contains only
@@ -183,8 +194,8 @@ direction instead of describing the gap.
   licence claim and the mirror's own record are named — which is what the four sections above do.
 - `scripts/fetch_datasets.py` grows the cache and writes the manifest in the same pass: stream to a
   `.part` file, hash while writing, profile rows and columns from the bytes themselves, then record. As
-  of 2026-12-10 three of the four are fetched end to end; D2 is the only one still outstanding, and its
-  URL was verified by a ranged request rather than a full download.
+  of 2026-12-10 all four are fetched end to end, and the row and column counts in this file come from
+  profiling the bytes rather than from a publisher's description.
 - A dataset that does need a manual step is still permitted: the manifest records who, when and which
   archive, and everything downstream keys off the hash. The rule outlives the case that motivated it.
 - An access restriction documented by a publisher is a claim, not a finding. Probe the endpoint before
