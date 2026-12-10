@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 9 章 · 没有活对手时测什么 - 风控系统：从分类到落地</title>
+        <title>Chapter 9 · What to measure with no live opponent - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,23 +175,31 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-9-章--没有活对手时测什么"><a class="header" href="#第-9-章--没有活对手时测什么">第 9 章 · 没有活对手时测什么</a></h1>
+                        <h1 id="chapter-9--what-to-measure-with-no-live-opponent"><a class="header" href="#chapter-9--what-to-measure-with-no-live-opponent">Chapter 9 · What to measure with no live opponent</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题"><a class="header" href="#本章要回答的问题">本章要回答的问题</a></h2>
-<p>公开数据里没有活的对手，标签是提前标好的。那么"抗不抗打"这件事还能测吗？</p>
-<h2 id="提纲"><a class="header" href="#提纲">提纲</a></h2>
+<h2 id="the-question-it-answers"><a class="header" href="#the-question-it-answers">The question it answers</a></h2>
+<p>Public datasets contain no live opponent; the labels are pre-assigned. Can "how hard is this to beat" be
+measured at all?</p>
+<h2 id="outline"><a class="header" href="#outline">Outline</a></h2>
 <ol>
-<li><strong>先放弃一个目标</strong>：鲁棒性不可证。即使有活对手，你也只能测特定攻击族下的退化。</li>
-<li><strong>换一个问题</strong>：绕过要花多少钱、多久失效、会不会退化。三个都能测，且都可比。</li>
-<li><strong>为什么"写一个对手"是错的路</strong>：一个对手 = 一个假设；换模型数字就换。
-RL 会学出"数学最优、现实不存在"的扰动；LLM 会生成"看起来很像但执行不了"的攻击。</li>
-<li><strong>数据必须先具备的性质</strong>：语义化、有取值域的字段。匿名主成分上做扰动没有现实含义，
-成本函数定义不出来——这条决定了很多公开数据集根本不适合做对抗实验。</li>
-<li><strong>攻击注册表</strong>：每个手法一个固定种子的生成器，进 CI，对每个策略版本重跑。
-这是唯一能长期维持的形态：每次改策略，已知手法都不会悄悄失效。</li>
+<li><strong>Give up one goal first</strong> — robustness is not provable. Even with a live opponent you can only measure
+degradation under a named attack family.</li>
+<li><strong>Change the question</strong> — what does evasion cost, how fast does the policy decay, does it regress
+against known methods. All three are measurable and comparable.</li>
+<li><strong>Why "write an adversary" is the wrong path</strong> — one adversary is one assumption, and its numbers do
+not travel. Reinforcement learning finds perturbations that are optimal and impossible; an LLM writes
+attacks that are plausible and unexecutable.</li>
+<li><strong>The property the data must have</strong> — semantic features with stated domains. A perturbation of an
+anonymised component corresponds to nothing an attacker can buy, wait for or configure, so no cost
+function exists.</li>
+<li><strong>The attack registry</strong> — one fixed-seed generator per method, run in CI against every policy version.
+That is the durable form: known methods never quietly stop working.</li>
 </ol>
+<h2 id="the-test-for-the-chapter"><a class="header" href="#the-test-for-the-chapter">The test for the chapter</a></h2>
+<p>You should be able to say which of "cost to evade", "decay", "no regression" a proposed experiment
+measures — and which claims it still cannot support.</p>
 
                     </main>
 

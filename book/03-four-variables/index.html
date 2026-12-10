@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 3 章 · 决定架构的四个变量 - 风控系统：从分类到落地</title>
+        <title>Chapter 3 · Four variables that decide the architecture - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,72 +175,78 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-3-章--决定架构的四个变量"><a class="header" href="#第-3-章--决定架构的四个变量">第 3 章 · 决定架构的四个变量</a></h1>
-<p>行业标签不能预测架构。两个都叫"反欺诈"的系统，如果一个要求四十毫秒、标签即时回流，另一个离线批量、
-标签一年才出现，它们的架构没有一处相同。</p>
-<p>真正决定架构的是四个变量。这一章把它们讲清楚，因为后面每一章的设计都写在它们的取值上。</p>
-<h2 id="变量一标签可得性与延迟"><a class="header" href="#变量一标签可得性与延迟">变量一：标签可得性与延迟</a></h2>
+                        <h1 id="chapter-3--four-variables-that-decide-the-architecture"><a class="header" href="#chapter-3--four-variables-that-decide-the-architecture">Chapter 3 · Four variables that decide the architecture</a></h1>
+<p>An industry label does not predict an architecture. Two systems both called "anti-fraud" — one with a
+forty-millisecond deadline and labels that return immediately, one offline and batch with labels that
+arrive a year later — have no architecture in common.</p>
+<p>Four variables do the predicting. This chapter states them, because every later design in this book hangs
+off their values.</p>
+<h2 id="variable-one-label-availability-and-delay"><a class="header" href="#variable-one-label-availability-and-delay">Variable one: label availability and delay</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>取值</th><th>典型场景</th><th>决定了什么</th></tr>
+<tr><th>value</th><th>typical case</th><th>what it fixes</th></tr>
 </thead>
 <tbody>
-<tr><td>即时（秒级）</td><td>内容审核、验证码挑战结果</td><td>可以做在线学习，能当天下结论</td></tr>
-<tr><td>数天</td><td>交易欺诈（拒付、投诉）</td><td>迭代以周为单位，必须靠规则先撑住</td></tr>
-<tr><td>数月</td><td>授信、信贷（表现期 6–12 个月）</td><td>迭代以季度为单位，校准与版本治理比模型重要</td></tr>
-<tr><td>永不可得</td><td>部分合规判定</td><td>只能做异常检测加人审，谈不上监督学习</td></tr>
+<tr><td>instant</td><td>content moderation, challenge outcomes</td><td>online learning is possible; conclusions today</td></tr>
+<tr><td>days</td><td>transaction fraud (chargebacks, complaints)</td><td>iteration in weeks; rules must hold the line meanwhile</td></tr>
+<tr><td>months</td><td>credit (a 6–12 month outcome window)</td><td>iteration in quarters; calibration and version governance dominate the model</td></tr>
+<tr><td>never</td><td>parts of compliance adjudication</td><td>anomaly detection plus review; supervised learning is not on the table</td></tr>
 </tbody>
 </table>
 </div>
-<p>这一条是四个变量里最硬的约束。没有标签，就没有监督学习；标签延迟多久，模型迭代就只能多快。
-任何声称"我们做了实时反欺诈模型"的系统，都要先问一句：实时回来的那个标签，真的是标签吗？</p>
-<h2 id="变量二决策时效"><a class="header" href="#变量二决策时效">变量二：决策时效</a></h2>
+<p>This is the hardest constraint of the four. No labels, no supervised learning; a month of label delay
+means the model can only be iterated monthly. Anyone claiming "we run a real-time anti-fraud model" should
+be asked one question: is the thing that comes back in real time actually a label?</p>
+<h2 id="variable-two-decision-latency"><a class="header" href="#variable-two-decision-latency">Variable two: decision latency</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>取值</th><th>预算</th><th>技术上限</th></tr>
+<tr><th>value</th><th>budget</th><th>ceiling on the stack</th></tr>
 </thead>
 <tbody>
-<tr><td>毫秒级</td><td>单笔 P99 100 ms，决策本身 30–50 ms</td><td>只允许点查与轻量模型；跨服务聚合、大模型概然出局</td></tr>
-<tr><td>秒级</td><td>1–10 s</td><td>可以多服务调用、可以图查询</td></tr>
-<tr><td>分钟级</td><td>可排队</td><td>可以调用重模型</td></tr>
-<tr><td>批量</td><td>T+1 或按需</td><td>可以全量重算、可以回测</td></tr>
+<tr><td>milliseconds</td><td>P99 100 ms end to end, 30–50 ms for the decision</td><td>point lookups and light models only; cross-service aggregation and LLMs are out before the discussion starts</td></tr>
+<tr><td>seconds</td><td>1–10 s</td><td>multiple service calls, graph queries</td></tr>
+<tr><td>minutes</td><td>queueable</td><td>a heavy model is affordable</td></tr>
+<tr><td>batch</td><td>T+1 or on demand</td><td>full recomputation, backtesting</td></tr>
 </tbody>
 </table>
 </div>
-<p>时效不是"越快越好"，而是<strong>越快越贵</strong>。把它写死在设计的第一天，是因为后面改不动：
-一个为批量设计的特征存储，没法回填成点查路径。</p>
-<h2 id="变量三对手是否主动适应"><a class="header" href="#变量三对手是否主动适应">变量三：对手是否主动适应</a></h2>
+<p>Faster is not better; faster is more expensive. It is written down on the first day because it cannot be
+changed later: a feature store designed for batch cannot be back-filled into a point-lookup path.</p>
+<h2 id="variable-three-does-the-opponent-adapt"><a class="header" href="#variable-three-does-the-opponent-adapt">Variable three: does the opponent adapt</a></h2>
 <ul>
-<li><strong>被动</strong>：违约、设备老化、工艺漂移。分布会变，但没有人对着你的策略调参数。</li>
-<li><strong>主动</strong>：欺诈、套现、薅羊毛、对抗性作弊。每上线一条策略，都是给对手出一道题。</li>
+<li><strong>Passive</strong> — default, wear, process drift. The distribution moves; nobody is tuning against your policy.</li>
+<li><strong>Active</strong> — fraud, cash-out, promotion abuse, adversarial cheating. Every policy you ship is a
+question the opponent answers.</li>
 </ul>
-<p>主动对手带来两个特殊要求：迭代必须按周计；监控必须包含"被绕过的迹象"。
-第二点尤其容易漏——损失金额通常是几周后才体现的指标，而"拒绝率突然下降、挑战通过率突然上升"是当天的指标。</p>
-<h2 id="变量四解释的强制性"><a class="header" href="#变量四解释的强制性">变量四：解释的强制性</a></h2>
+<p>An active opponent brings two extra requirements: iteration measured in weeks, and monitoring that
+includes the evidence of bypass. The second is the one usually missing — loss is a weeks-late metric,
+while "block rate dropped and challenge pass rate rose" is a same-day one.</p>
+<h2 id="variable-four-how-mandatory-explanation-is"><a class="header" href="#variable-four-how-mandatory-explanation-is">Variable four: how mandatory explanation is</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>取值</th><th>例子</th><th>模型族约束</th></tr>
+<tr><th>value</th><th>example</th><th>model family</th></tr>
 </thead>
 <tbody>
-<tr><td>监管要求逐条理由</td><td>授信拒绝、保险定价</td><td>评分卡、规则，或带约束的可解释模型</td></tr>
-<tr><td>内部审计可解释</td><td>支付风控</td><td>特征级归因即可，黑箱可接受但有成本</td></tr>
-<tr><td>无要求</td><td>内部实验、离线探索</td><td>自由</td></tr>
+<tr><td>a regulator requires a per-case reason</td><td>credit declines, insurance pricing</td><td>scorecard, rules, or a constrained interpretable model</td></tr>
+<tr><td>internal audit requires traceability</td><td>payment risk</td><td>feature-level attribution is enough; a black box is allowed but costs</td></tr>
+<tr><td>none</td><td>internal experiments, offline exploration</td><td>whatever works</td></tr>
 </tbody>
 </table>
 </div>
-<p>这一条经常被当成"软要求"，直到第一次监管检查。它决定的不只是模型选型，还有整个决策日志的粒度：
-要给出"依据哪条规则"，日志里就必须存规则版本；要给出"这个特征的贡献"，日志里就必须存特征快照。</p>
-<h2 id="四维一起看"><a class="header" href="#四维一起看">四维一起看</a></h2>
-<p>四个变量确定的不是"用什么算法"，而是<strong>什么不可能</strong>：</p>
+<p>This one is treated as a soft requirement until the first regulatory review. It fixes more than the model:
+it fixes the granularity of the decision log. To answer "which rule", the log has to store the rule
+version; to answer "what was this feature's contribution", it has to store the feature snapshot.</p>
+<h2 id="reading-the-four-together"><a class="header" href="#reading-the-four-together">Reading the four together</a></h2>
+<p>What the four fix is not "which algorithm", but <strong>what is impossible</strong>:</p>
 <ul>
-<li>毫秒级 + 主动对手 → 大模型不可能在决策主路上；</li>
-<li>数月标签 + 监管解释 → 深度模型在这个场景里收益小、成本高；</li>
-<li>永不可得标签 + 高误报成本 → 只能排序 + 人审，不能自动化处置。</li>
+<li>milliseconds plus an active opponent → an LLM cannot be on the decision path;</li>
+<li>months of label delay plus a regulatory reason → deep models bring little and cost a lot;</li>
+<li>no labels plus an expensive false alarm → ranking and human review, never automated disposition.</li>
 </ul>
-<p>下一章把这四个变量落到六类具体的系统上。</p>
+<p>The next chapter lands these four variables on six concrete systems.</p>
 
                     </main>
 

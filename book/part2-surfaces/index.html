@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 2 部分 · 三个决策面 - 风控系统：从分类到落地</title>
+        <title>Part 2 · The three decision surfaces - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,14 +175,18 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-2-部分--三个决策面"><a class="header" href="#第-2-部分--三个决策面">第 2 部分 · 三个决策面</a></h1>
-<p>这一部分按第 2 章的三条时间线，逐个讲设计。每一章的结构相同：先给约束，再给分层，再给"什么不能做"。</p>
+                        <h1 id="part-2--the-three-decision-surfaces"><a class="header" href="#part-2--the-three-decision-surfaces">Part 2 · The three decision surfaces</a></h1>
+<p>Following the three timelines from chapter 2, this part designs each surface in turn. Every chapter has
+the same shape: the constraint first, then the layering, then what the surface must not do.</p>
 <ul>
-<li>第 6 章：事中。四十毫秒的预算怎么花，特征分三层，漏斗为什么必须是漏斗。</li>
-<li>第 7 章：批量。as-of 的语义、评分卡与校准、策略矩阵与拒绝推断。</li>
-<li>第 8 章：事后。四种发现手段、排序为什么比发现更难、案件与人审工作台。</li>
+<li>Chapter 6: in-flight. How to spend forty milliseconds, three classes of feature, and why the funnel
+has to be a funnel.</li>
+<li>Chapter 7: batch. As-of semantics, scorecards and calibration, strategy matrices and reject inference.</li>
+<li>Chapter 8: post-hoc. Four ways to find, why ranking is harder than finding, cases and the review
+workbench.</li>
 </ul>
-<p>三章之间不要横向抄结构。它们的约束不同，能偷的懒也不同。</p>
+<p>Do not copy structure across the three. Their constraints differ, and so does what each one is allowed
+to get away with.</p>
 
                     </main>
 

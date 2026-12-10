@@ -30,15 +30,15 @@ def main() -> int:
     offline.put("customer-7", "segment", T0, None)
 
     questions = [T0 - timedelta(days=1), T0, T0 + timedelta(days=15), T0 + timedelta(days=30)]
-    print("客户 customer-7 的 delinq_90d，在不同申请时刻的答案：")
+    print("customer-7, delinq_90d, answered at different application instants:")
     for as_of in questions:
         print(f"  {as_of.date()}  ->  {show(offline.get('customer-7', 'delinq_90d', as_of))}")
 
-    print("\n同一个问题，问第二遍（模拟第二天再来查同一笔历史申请）：")
+    print("\nThe same questions again, as if asked the next day about the same applications:")
     for as_of in questions:
         print(f"  {as_of.date()}  ->  {show(offline.get('customer-7', 'delinq_90d', as_of))}")
 
-    print("\nsegment 的值是 None，从未观测的字段是 MISSING，两者可区分：")
+    print("\nsegment holds None; a field never observed is MISSING. The two stay distinguishable:")
     print("  segment        ->", show(offline.get("customer-7", "segment", T0)))
     print("  never_observed ->", show(offline.get("customer-7", "never_observed", T0)))
 
@@ -46,9 +46,9 @@ def main() -> int:
     report = consistency_check(
         offline, online, subjects=["customer-7"], names=["delinq_90d", "segment"], as_ofs=questions
     )
-    print("\n在线与离线的一致性检查：", report)
+    print("\nOnline versus offline:", report)
 
-    print("\n现在故意做一个漂移的在线副本（漏了一条观测）：")
+    print("\nNow a deliberately skewed online copy, missing one observation:")
     skewed = InMemoryFeatureStore()
     skewed.put("customer-7", "delinq_90d", T0, 0)
     broken = consistency_check(

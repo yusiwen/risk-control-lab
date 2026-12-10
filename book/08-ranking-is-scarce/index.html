@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 8 章 · 事后：排序才是稀缺资源 - 风控系统：从分类到落地</title>
+        <title>Chapter 8 · Post-hoc: ranking is the scarce resource - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,25 +175,30 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-8-章--事后排序才是稀缺资源"><a class="header" href="#第-8-章--事后排序才是稀缺资源">第 8 章 · 事后：排序才是稀缺资源</a></h1>
+                        <h1 id="chapter-8--post-hoc-ranking-is-the-scarce-resource"><a class="header" href="#chapter-8--post-hoc-ranking-is-the-scarce-resource">Chapter 8 · Post-hoc: ranking is the scarce resource</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题"><a class="header" href="#本章要回答的问题">本章要回答的问题</a></h2>
-<p>发现一万条可疑和发现十条可疑，为什么对人审没有区别？</p>
-<h2 id="提纲"><a class="header" href="#提纲">提纲</a></h2>
+<h2 id="the-question-it-answers"><a class="header" href="#the-question-it-answers">The question it answers</a></h2>
+<p>Finding ten thousand suspicious items and finding ten are the same output if a reviewer can clear forty a
+day. So what is the engineering work?</p>
+<h2 id="outline"><a class="header" href="#outline">Outline</a></h2>
 <ol>
-<li><strong>产能算术</strong>：人一天只能看四十条。所以工程的重点不是"找出来"，而是"排出去"。</li>
-<li><strong>四种发现手段</strong>：规则回溯、无监督异常、图挖掘、序列模式。各自擅长什么，各自的盲区。</li>
-<li><strong>排序函数</strong>：风险分 × 新颖度 × 金额影响 × 是否与已知团伙相连。最典型的失败是被金额绑架，
-小额但手法全新的案件永远排不上。</li>
-<li><strong>工作台</strong>：一屏内给出主体与关系图、时间线、关键流水、命中理由、相似历史案件。</li>
-<li><strong>标签回流</strong>：人审结论是整套体系唯一稳定的标签源；这条链路断掉，前两层三个月内退化。</li>
-<li><strong>漏报率</strong>：最该监控、最常缺失的指标——"事后发现的案件，当初有没有进过队列"。</li>
+<li><strong>The capacity arithmetic</strong> — forty cases a day. The work is therefore not discovery but ordering.</li>
+<li><strong>Four ways to find</strong> — retroactive rule sweeps, unsupervised anomaly detection, graph mining,
+sequence patterns. What each is good at, and what each cannot see.</li>
+<li><strong>The ranking function</strong> — risk score, novelty, monetary impact, proximity to a known ring. The
+characteristic failure is impact dominance: a small-value case using an unseen method never reaches
+the top.</li>
+<li><strong>The workbench</strong> — subject and graph, timeline, key transactions, the reason it was surfaced, similar
+historical cases, all on one screen.</li>
+<li><strong>Label return</strong> — reviewer conclusions are the only stable label source in the whole stack. Break
+that path and the other two surfaces degrade within a quarter.</li>
+<li><strong>The miss rate</strong> — the metric most worth having and most often absent: cases found later that had
+earlier entered the queue and were never worked.</li>
 </ol>
-<h2 id="配套代码"><a class="header" href="#配套代码">配套代码</a></h2>
-<p><code>rcf/evaluation.py</code> 的 operating point 口径，用在这里就是"在固定队列长度下的命中率"，
-而不是 AUC。</p>
+<h2 id="companion-code"><a class="header" href="#companion-code">Companion code</a></h2>
+<p>The operating-point discipline in <code>rcf.evaluation</code> means "precision at a fixed queue size" here, not AUC.</p>
 
                     </main>
 

@@ -1,9 +1,9 @@
 [book]
-title = "风控系统：从分类到落地"
+title = "Risk Control Systems: From Classification to Production"
 authors = ["Siwen Yu"]
-language = "zh-CN"
+language = "en"
 src = "src"
-description = "从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab"
+description = "Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs"
 
 [output.html]
 default-theme = "navy"

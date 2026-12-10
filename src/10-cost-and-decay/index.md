@@ -1,21 +1,25 @@
-# 第 10 章 · 成本曲线、弹性与半衰期
+# Chapter 10 · Cost curves, elasticity, half-life
 
-> **状态**：提纲。本章只有结构，正文未写。
+> **Status**: outline. This chapter has structure and no prose.
 
-## 本章要回答的问题
+## The question it answers
 
-"绕过要花多少钱"这句话，怎么变成一个能写进报告的数？
+How does "it costs an attacker money to get around us" become a number that can go in a report?
 
-## 提纲
+## Outline
 
-1. **成本单位**：等待的月数、花掉的钱、让掉的吞吐、投入的工时、更换的工具、选择的地域。
-   混成一个标量只允许用于画图，且必须把权重写在旁边。
-2. **EC@50%**：让某个手法的成功率到一半，所需的最小成本。报告成曲线，不是一个数。
-3. **成本弹性**：成功率对成本的斜率。陡，说明要花很多钱才见效。
-4. **半衰期**：在漂移重放下，损失降幅回落到一半所需的月数。只有两个评估期时，半衰期不可辨识——
-   报序列，别拟合两点。
-5. **反指标**：鲁棒性得分、对抗 AUC、单个手法成功率冒充整个攻击族、没有成本的无约束扰动。
+1. **Cost units** — months waited, money spent, throughput surrendered, labour hours, tooling changed,
+   geography chosen. Blending them into one scalar is allowed for plotting only, with the weights printed
+   beside it.
+2. **EC@50%** — the minimum cost at which a method reaches a 50 percent success rate. Reported as a curve,
+   never as one number.
+3. **Cost elasticity** — the slope of success against cost. Steep means expensive to beat.
+4. **Half-life** — months until the loss reduction falls to half its peak under drift replay. With only
+   two evaluation periods the half-life is unidentified: report the series, do not fit two points.
+5. **Anti-metrics** — a robustness score, an adversarial AUC, one method's success rate standing in for
+   the family, and any perturbation with no price.
 
-## 本章的判据
+## The test for the chapter
 
-读完能回答："我们的策略比上一版更难绕，但衰减更快"——这句话背后需要哪几个数。
+You should be able to defend the sentence "this policy is harder to bypass but decays faster", and say
+which numbers are behind it.

@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>序言 · 这本书要造什么 - 风控系统：从分类到落地</title>
+        <title>Preface · what this book builds - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-9a64e8f3.js"></script>
+        <script src="toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -175,49 +175,64 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="序言--这本书要造什么"><a class="header" href="#序言--这本书要造什么">序言 · 这本书要造什么</a></h1>
-<p>这本书讲的是<strong>风控系统</strong>：一类必须在别人想钻空子的时候替你做决定的系统。</p>
-<p>它可能是你在支付链路上见过的那一段——一笔交易进来，四十毫秒内必须回答"放行、挑战还是拦截"；
-可能是你在信贷审批里见过的那一张表——客户申请提交后，系统给出一个违约概率和一条额度；
-也可能是你在反洗钱团队里见过的那一个队列——一万条可疑线索排成队，人一天只能看四十条。</p>
-<p>这三件事在业务上相距很远，在这本书里被放在一起，原因只有一个：<strong>它们共用一套底座</strong>。同一个事件长什么样、
-"过去某一刻这个值是多少"怎么回答、一次决策怎么被记录下来以便将来解释、一个结论怎么算才能被复核——
-这些问题的答案与业务无关，只与约束有关。</p>
-<h2 id="这本书的立场"><a class="header" href="#这本书的立场">这本书的立场</a></h2>
-<p><strong>你要造的不是一个模型。</strong> 模型是这套系统里最容易替换、也最容易被高估的零件。真正决定一套风控系统能不能活的，
-是另外四件事：</p>
+                        <h1 id="preface--what-this-book-builds"><a class="header" href="#preface--what-this-book-builds">Preface · what this book builds</a></h1>
+<p>This is a book about <strong>risk control systems</strong>: the class of system that has to make a decision for you
+at the moment somebody is trying to get around it.</p>
+<p>It might be the segment you have seen in a payment path — a transaction arrives and something has to
+answer "allow, challenge or block" within forty milliseconds. It might be the table you have seen in
+lending — an application lands and the system returns a probability of default and a credit limit. It
+might be the queue you have seen in an anti-money-laundering team — ten thousand suspicious leads
+sorted into a line that a reviewer can only work through forty of in a day.</p>
+<p>Those three are far apart in business terms. They are in one book for a single reason: <strong>they share one
+base</strong>. What an event looks like, how you answer "what was this value at that past instant", how a
+decision is recorded so it can still be explained later, how a result is produced so it can be
+reviewed — none of those answers depends on the business. They depend on the constraints.</p>
+<h2 id="the-position-this-book-takes"><a class="header" href="#the-position-this-book-takes">The position this book takes</a></h2>
+<p><strong>You are not building a model.</strong> A model is the most replaceable and most overvalued component in the
+system. Four other things decide whether the system survives:</p>
 <ol>
-<li><strong>能不能回放。</strong> 三个月后有人问"为什么这笔被拒"，你能否用当时的特征、当时的策略版本，把这笔决策重放一遍。</li>
-<li><strong>能不能解释。</strong> 被拒的客户、监管的人、你自己的风控策略同学，各自需要不同粒度的理由，而它们必须来自同一个决策。</li>
-<li><strong>能不能维护。</strong> 标签半年才回来一次，对手每周变一次手法，系统靠什么在这样的节奏里不退化。</li>
-<li><strong>能不能降级。</strong> 特征服务挂了、模型服务挂了，那四十毫秒里系统该放行还是该拒绝，得有人事先决定。</li>
+<li><strong>Can it be replayed?</strong> When someone asks in three months why this decision was declined, can you
+recompute it from the features and the policy version that were in force at the time?</li>
+<li><strong>Can it be explained?</strong> The declined customer, the auditor and your own policy team each need a
+different granularity of reason, and all three must come out of the same decision.</li>
+<li><strong>Can it be maintained?</strong> Labels arrive twice a year, the opponent changes method every week. What
+keeps the system from decaying at that cadence?</li>
+<li><strong>Can it degrade?</strong> When the feature service is down and the model service is down, what does the
+system do inside those forty milliseconds? Somebody has to decide that in advance.</li>
 </ol>
-<p>这四件事没有一件能靠换模型解决，而任何一件做错，模型再好也白搭。</p>
-<h2 id="你会得到什么"><a class="header" href="#你会得到什么">你会得到什么</a></h2>
+<p>None of the four is solved by a better model, and any one of them done wrong makes a good model
+irrelevant.</p>
+<h2 id="what-you-get"><a class="header" href="#what-you-get">What you get</a></h2>
 <ul>
-<li><strong>一套分类学</strong>（第 1 部分）：不是按行业分，而是按四个变量分——标签多久回来、决策要多快、对手会不会主动适应、要不要向监管解释。</li>
-<li><strong>三个决策面的完整设计</strong>（第 2 部分）：事中的四十毫秒、批量的 as-of 与校准、事后的排序与人审。</li>
-<li><strong>一套对抗与评估的方法</strong>（第 3 部分）：没有活对手时，怎么把"被绕过的成本"测成一个数。</li>
-<li><strong>一个可运行的底座</strong>（第 4 部分）：仓库里的 <code>rcf/</code> 包，五个契约，<code>python3 -m rcf.selftest</code> 一条命令验完。</li>
+<li><strong>A classification</strong> (part 1): not by industry, but by four variables — how soon labels arrive, how
+fast the decision must be, whether the opponent adapts, and whether a regulator needs a reason.</li>
+<li><strong>Three complete surface designs</strong> (part 2): the in-flight forty milliseconds, batch as-of and
+calibration, and post-hoc ranking with human review.</li>
+<li><strong>A method for adversary and evaluation</strong> (part 3): how to turn "cost to get around us" into a number
+when there is no live opponent.</li>
+<li><strong>A base that runs</strong> (part 4): the <code>rcf</code> package in this repository, five contracts, verified by
+<code>python3 -m rcf.selftest</code>.</li>
 </ul>
-<h2 id="写作状态"><a class="header" href="#写作状态">写作状态</a></h2>
-<p>书在写，底座已经能跑。下表由 <code>scripts/gate.py --progress</code> 生成，手改会被门禁判红。</p>
+<h2 id="writing-state"><a class="header" href="#writing-state">Writing state</a></h2>
+<p>The book is being written; the base already runs. The table below is generated by
+<code>scripts/gate.py --progress</code>, and the gate fails if it is edited by hand.</p>
 <!-- progress:start -->
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>项</th><th>值</th></tr>
+<tr><th>item</th><th>value</th></tr>
 </thead>
 <tbody>
-<tr><td>章节</td><td>13 章，其中 5 章有正文、8 章为提纲</td></tr>
-<tr><td>正文汉字</td><td>6,728（平均 517 字/章，目标深度 5,000 字/章）</td></tr>
-<tr><td>有正文的章节</td><td>01, 02, 03, 12, 13</td></tr>
-<tr><td>仍为提纲的章节</td><td>04, 05, 06, 07, 08, 09, 10, 11</td></tr>
+<tr><td>chapters</td><td>13, of which 5 have prose and 8 are outlines</td></tr>
+<tr><td>words of prose</td><td>4,804 (average 369 per chapter; target depth 2,500–3,000)</td></tr>
+<tr><td>written</td><td>01, 02, 03, 12, 13</td></tr>
+<tr><td>still outlines</td><td>04, 05, 06, 07, 08, 09, 10, 11</td></tr>
 </tbody>
 </table>
 </div>
 <!-- progress:end -->
-<p>"提纲"意味着这一章只有结构、没有正文。本仓的规矩是：<strong>宁可标成提纲，也不把一段空话算成写完</strong>。</p>
+<p>"Outline" means the chapter has structure and no prose. The rule in this repository is that a chapter is
+never counted as written because it exists — only because it says something.</p>
 
                     </main>
 

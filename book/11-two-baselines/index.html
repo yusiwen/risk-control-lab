@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 11 章 · 两套基线与 operating point - 风控系统：从分类到落地</title>
+        <title>Chapter 11 · Two baselines and the operating point - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,24 +175,30 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-11-章--两套基线与-operating-point"><a class="header" href="#第-11-章--两套基线与-operating-point">第 11 章 · 两套基线与 operating point</a></h1>
+                        <h1 id="chapter-11--two-baselines-and-the-operating-point"><a class="header" href="#chapter-11--two-baselines-and-the-operating-point">Chapter 11 · Two baselines and the operating point</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题"><a class="header" href="#本章要回答的问题">本章要回答的问题</a></h2>
-<p>一个新方法"有效"，到底是对谁有效？</p>
-<h2 id="提纲"><a class="header" href="#提纲">提纲</a></h2>
+<h2 id="the-question-it-answers"><a class="header" href="#the-question-it-answers">The question it answers</a></h2>
+<p>When a new method is declared "better", better than what, and measured where?</p>
+<h2 id="outline"><a class="header" href="#outline">Outline</a></h2>
 <ol>
-<li><strong>两套基线，不能合并</strong>：朴素内部基线（证明复杂度是挣来的）与 incumbent（证明这个东西存在的理由）。</li>
-<li><strong>operating point 纪律</strong>：每个决策指标都挂在固定误拒率、固定通过率或固定队列长度上。</li>
-<li><strong>AUC 的位置</strong>：只能作为诊断，且必须和 operating point 数一起出现。</li>
-<li><strong>为什么事后的 AUC 是假的</strong>：标签来自人审，人审只看过队列里的东西，AUC 可以一直很好看而系统一直在漏。</li>
-<li><strong>切分协议</strong>：事中按时间切、批量按放款月切且同账龄比较、事后按案件整体切（不能按交易切，会漏）。</li>
-<li><strong>证据包</strong>：报告必须能从产物重新生成；手工敲进正文的数字不算结果。</li>
+<li><strong>Two baselines, never merged</strong> — a naive internal one that proves the complexity is earned, and the
+incumbent that proves the work has a reason to exist.</li>
+<li><strong>Operating-point discipline</strong> — every decision metric quoted at a fixed false-decline rate, a fixed
+approval rate, or a fixed queue size.</li>
+<li><strong>Where AUC belongs</strong> — as a diagnostic beside those numbers, never as the headline.</li>
+<li><strong>Why AUC is a lie for a review queue</strong> — labels come from reviewers who only saw what the ranker
+surfaced, so AUC can stay high while the queue misses most of what matters.</li>
+<li><strong>Split protocols</strong> — chronological for in-flight, as-of with equal-age cohorts for batch, and by case
+rather than by transaction for post-hoc.</li>
+<li><strong>Evidence bundles</strong> — a report must regenerate from artefacts; a number typed into prose is not a
+result.</li>
 </ol>
-<h2 id="配套代码"><a class="header" href="#配套代码">配套代码</a></h2>
-<p><code>rcf/evaluation.py</code> 提供 <code>confusion</code>、<code>threshold_at_false_decline</code>、<code>write_bundle</code> 与
-<code>render_report</code>；<code>render_report</code> 只读证据包，读不到就报错——这就是"数字必须来自产物"的实现。</p>
+<h2 id="companion-code"><a class="header" href="#companion-code">Companion code</a></h2>
+<p><code>rcf.evaluation</code> provides <code>confusion</code>, <code>threshold_at_false_decline</code>, <code>write_bundle</code> and
+<code>render_report</code>. The last one reads only the bundle and raises if a file is missing, which is what makes
+"the number came out of an artefact" testable.</p>
 
                     </main>
 

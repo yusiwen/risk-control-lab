@@ -1,6 +1,8 @@
-# 第 0 部分 · 出发前
+# Part 0 · Before you start
 
-这一部分只做两件事：先把"风控系统是什么"从模型里拆出来，再把三条时间线分开。
+Two chapters, two moves: first take "the risk control system" apart and see that the model is a small
+part of it, then separate the three timelines.
 
-读完这两章，你应该能回答两个问题：这个系统里哪些部件与业务无关、只与约束有关；以及你手上这个需求，
-到底属于事前、事中还是事后——因为它们的技术栈几乎没有交集。
+By the end you should be able to answer two questions — which components of the system depend only on
+constraints and not on the business, and whether the requirement in front of you is pre, in or post.
+The three have almost no technology in common.

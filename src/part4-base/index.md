@@ -1,6 +1,9 @@
-# 第 4 部分 · 底座
+# Part 4 · The base
 
-前三个部分讲的是三个面各自怎么设计。这一部分讲它们为什么能共用一套底座，以及这套底座到底包含什么。
+The first three parts are three designs. This part is why they can share one base, and what that base
+contains.
 
-- 第 12 章：五个契约。事件、as-of 特征、决策日志与回放、证据包、数据清单。
-- 第 13 章：一套底座能不能撑住三种延迟——这是整个仓库真正要回答的问题，也是它的证伪条件。
+- Chapter 12: five contracts — events, as-of features, the decision log and replay, evidence bundles,
+  and the dataset manifest.
+- Chapter 13: whether one base can hold three latencies. That is the question this repository actually
+  exists to answer, and it comes with a falsifier.

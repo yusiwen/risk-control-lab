@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 7 章 · 批量：as-of 与评分卡 - 风控系统：从分类到落地</title>
+        <title>Chapter 7 · Batch: as-of semantics and scorecards - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,25 +175,32 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-7-章--批量as-of-与评分卡"><a class="header" href="#第-7-章--批量as-of-与评分卡">第 7 章 · 批量：as-of 与评分卡</a></h1>
+                        <h1 id="chapter-7--batch-as-of-semantics-and-scorecards"><a class="header" href="#chapter-7--batch-as-of-semantics-and-scorecards">Chapter 7 · Batch: as-of semantics and scorecards</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题"><a class="header" href="#本章要回答的问题">本章要回答的问题</a></h2>
-<p>为什么同样的模型，离线看起来很好，上线之后却像换了一个人？</p>
-<h2 id="提纲"><a class="header" href="#提纲">提纲</a></h2>
+<h2 id="the-question-it-answers"><a class="header" href="#the-question-it-answers">The question it answers</a></h2>
+<p>Why does the same model look excellent offline and behave like a different model in production?</p>
+<h2 id="outline"><a class="header" href="#outline">Outline</a></h2>
 <ol>
-<li><strong>as-of 的语义</strong>：每个特征必须能回答"在申请那一刻，这个值是几"。做法是特征版本 + 申请时刻快照，
-而不是拿最新表 join 一下。</li>
-<li><strong>两类实现、一个定义</strong>：离线的追加式观测 + 在线的预加载点查，两者必须给出同一个答案。
-仓库里的 <code>consistency_check</code> 就是这条契约的检查器。</li>
-<li><strong>评分卡与 GBDT 的分工</strong>：一个负责解释与稳定，一个负责判别力与交叉验证；两者差距大时要查原因，不是取高的。</li>
-<li><strong>校准</strong>：分数必须能变成概率，否则定价与拨备全错。校准误差比 AUC 重要。</li>
-<li><strong>策略矩阵</strong>：不是一条 cutoff，而是风险等级 × 客户价值的矩阵；它是业务与风险共管的配置资产。</li>
-<li><strong>拒绝推断</strong>：被拒的人没有表现，不处理，模型会系统性低估风险，且越收越偏。</li>
+<li><strong>What as-of means</strong> — every feature answers "what was this value at the instant of application". The
+implementation is feature versioning plus a snapshot at decision time, not a join against the latest
+table.</li>
+<li><strong>Two implementations, one definition</strong> — append-only observations offline, a preloaded point lookup
+online, and both must answer identically. <code>rcf.features.consistency_check</code> is that contract's checker.</li>
+<li><strong>Scorecard and gradient boosting, divided by job</strong> — one carries explanation and stability, the other
+carries discrimination. A large gap between them is a reason to investigate, not to keep the higher
+number.</li>
+<li><strong>Calibration</strong> — a score must become a probability, or pricing and provisioning are both wrong.
+Calibration error matters more than AUC.</li>
+<li><strong>The strategy matrix</strong> — not a single cut-off, but risk grade crossed with customer value and
+requested amount. It is a configuration asset owned jointly by business and risk.</li>
+<li><strong>Reject inference</strong> — the rejected population has no outcome; ignore that and the model
+systematically underestimates risk, increasingly so as the policy tightens.</li>
 </ol>
-<h2 id="本章的判据"><a class="header" href="#本章的判据">本章的判据</a></h2>
-<p>读完能自己写出一行代码，回答"这个客户在 2025-03-01 申请时，他过去 90 天的逾期次数是多少"。</p>
+<h2 id="the-test-for-the-chapter"><a class="header" href="#the-test-for-the-chapter">The test for the chapter</a></h2>
+<p>You should finish able to write the line that answers "how many delinquencies did this customer have in
+the 90 days before 2025-03-01".</p>
 
                     </main>
 

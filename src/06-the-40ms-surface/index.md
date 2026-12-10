@@ -1,20 +1,25 @@
-# 第 6 章 · 事中：把 40 毫秒花在哪儿
+# Chapter 6 · In-flight: spending the 40 milliseconds
 
-> **状态**：提纲。本章只有结构，正文未写。
+> **Status**: outline. This chapter has structure and no prose.
 
-## 本章要回答的问题
+## The question it answers
 
-一个百毫秒的请求，扣掉网关、下游与网络，只剩三四毫秒给决策——这些时间该怎么分配？
+A hundred-millisecond request loses most of its budget to the gateway, the downstream calls and the
+network. What is left, and how is it allocated?
 
-## 提纲
+## Outline
 
-1. **预算表**：整链路 100 ms，网关 15，下行 20，网络抖动 15，决策剩 30–50。超了就是事故，不是慢。
-2. **特征分三层**：请求内（直接算）、近线（只准点查）、离线（允许滞后）。铁律：在线链路禁止聚合与 join。
-3. **漏斗**：名单 → 硬规则 → 轻模型 → 仅对可疑区间跑重模型。分层的意义是让 99% 的流量走最便宜的路径。
-4. **四个出口**：放行、挑战、拦截、转人工。挑战是独立出口，不是错误处理。
-5. **降级路径**：特征服务挂、模型服务挂、策略加载失败，三种情况的答案必须事先写死在配置里。
+1. **The budget table** — 100 ms end to end: gateway 15, downstream 20, network jitter 15, leaving 30–50
+   for the decision. Overrunning is an incident, not slowness.
+2. **Three feature classes** — in-request (computed inline), near-line (point lookups only), offline
+   (staleness tolerated). The rule: no aggregation and no join on the hot path.
+3. **The funnel** — lists, then hard rules, then a light model, then a heavy model on the suspicious band
+   only. The point is that most traffic takes the cheapest path.
+4. **Four outcomes** — allow, challenge, block, review. Challenge is a first-class outcome.
+5. **The degradation path** — feature service down, model service down, policy failing to load: three
+   cases, each with an answer fixed in configuration in advance.
 
-## 配套代码
+## Companion code
 
-`rcf/features.py` 的 `InMemoryFeatureStore` 是"只准点查"的实现：预加载、一次 bisect。
-`rcf/decisions.py` 的日志格式决定了这一层能不能被复算。
+`rcf.features.InMemoryFeatureStore` is the point-lookup-only implementation: preloaded, one bisect.
+`rcf.decisions` defines the log format that decides whether this layer can be recomputed at all.

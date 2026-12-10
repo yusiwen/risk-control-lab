@@ -1,8 +1,10 @@
-# Lab 01 · 数据清单凭什么能拦住实验
+# Lab 01 · Why a manifest can refuse an experiment
 
-**要回答的问题**：为什么"可复现性挂在哈希上，不挂在下载脚本上"？
+**The question**: why does "reproducibility attaches to the hash, not to the download script" hold?
 
-跑 `run.py`。如果 `data/manifest.json` 存在，它会把每个数据集的文件、字节、行数和许可列出来，
-再逐文件重算 sha256 与清单比对；如果不存在，它会打印清单应该长什么样，并告诉你用哪条命令生成。
+Run `run.py`. If `data/manifest.json` exists it lists every dataset's files, bytes, rows and licence, then
+recomputes each sha256 against the manifest. If it does not exist, it prints what a manifest entry looks
+like and the command that produces one.
 
-**要带走的一句话**：镜像会搬走，许可页会改，许可声明会变；但只要清单在，那次运行仍然能从它指名的字节复现。
+**What to take away**: mirrors move, licence pages change, licence claims get revised. But while the
+manifest exists, the run can still be reproduced from the bytes it names.

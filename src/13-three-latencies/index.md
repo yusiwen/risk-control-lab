@@ -1,44 +1,52 @@
-# 第 13 章 · 一套底座能不能撑住三种延迟
+# Chapter 13 · Can one base hold three latencies
 
-这是整个仓库真正要回答的问题，也是它的证伪条件。
+This is the question the repository actually exists to answer, and it comes with a falsifier.
 
-前面五个契约看起来都成立，但那是在"写下来"的意义上成立。真正的问题是：
-**第二个决策面上线的时候，需不需要动底座的内核？**
+The five contracts in chapter 12 look sound on paper. The real question is different: **when the second
+decision surface goes live, does it have to modify the base?**
 
-## 证伪条件
+## The falsifier
 
-验收只有一条，而且是一条可以机械执行的检查：
+There is one acceptance test, and it is mechanically executable:
 
+```bash
+git diff rcf/    # after the second surface exists, only additions
 ```
-git diff <base 目录>   # 第二个面上线后，只应出现新增
-```
 
-新增的是适配器、特征定义、配置。**如果出现对事件、特征、日志、评估四处代码的修改，底座就是错的。**
-那时候正确做法不是加一个特例，而是回去改底座，并把"当初哪里判断错了"记进决策日志。
+What should appear: adapters, feature definitions, configuration. **What must not appear is an edit to
+the event, feature, log or evaluation code.** If it does, the base was wrong. The correct response is not
+to add a special case; it is to fix the base and record in the decision log which judgement it missed.
 
-## 为什么这条检查比任何架构图都有用
+## Why this test is worth more than any architecture diagram
 
-架构图能表达"我们打算这样分层"，但它不能否决你。而 `git diff` 能。
+A diagram can express how you intend to layer things. It cannot veto you. `git diff` can.
 
-设计抽象的时候最常见的失败，是第一个面上线之后觉得自己看懂了，于是抽出一层"通用适配器"。
-第二个面一来，那一层的边界正好错在最需要改的地方——而因为它已经被两个面包裹，改动成本比不抽象更高。
-约束不会犯这个错：事件 schema、as-of 语义、日志格式，这三样是**定义**，不是**抽象**，
-第二个面只能适配它们，不能替它们做决定。
+The usual failure when designing an abstraction is this: the first surface ships, you believe you
+understand the shape, so you extract "a generic adapter layer". The second surface arrives and the seam
+sits exactly where the change needs to happen — and because two surfaces now wrap it, changing it costs
+more than not having abstracted at all.
 
-## 顺序：约束由最难的那个定，实现从最容易的开始
+Constraints do not fail that way. An event schema, as-of semantics and a log format are **definitions**,
+not abstractions. A second surface can adapt to them; it cannot negotiate with them.
 
-这里面有一个反直觉的安排：**四十毫秒那个面最后做，但它决定了底座的形状。**
+## Order: constraints from the hardest case, implementation from the easiest
 
-原因是特征存储。一个为 T+1 批量设计的存储，没法回填成点查路径——回填就是重写，
-而重写正好是底座存在的意义（避免 schema 反复重写）。
+There is a counter-intuitive arrangement here: **the forty-millisecond surface ships last, and it decides
+the shape of the base.**
 
-所以顺序是：
+The reason is the feature store. A store designed for T+1 batch cannot be back-filled into a
+point-lookup path — back-filling is rewriting, and rewriting is exactly what the base exists to prevent.
 
-1. 约束按最严的用例定（事中：点查、可回放、有降级）；
-2. 实现从最容易的开始（事后：标签最便宜、错误最便宜、调试最容易）；
-3. 事中最后接进来，此时底座已经扛过一个面。
+So the order is:
 
-## 这一章什么时候算写完
+1. constraints fixed by the strictest use case (in-flight: point lookups, replayable, with a degradation
+   path);
+2. implementation starting from the easiest (post-hoc: cheapest labels, cheapest mistakes, easiest to
+   debug);
+3. in-flight wired in last, against a base that has already survived one surface.
 
-当第二个面真的跑起来，`git diff` 是空的时候。在那之前，这一章的每一个字都是**待验证的论断**，
-不是结论。这也是为什么书里的话要标"判断"，而代码里的话要跑测试。
+## When this chapter is finished
+
+When the second surface actually runs and `git diff` is empty. Until then every sentence here is an
+**unverified claim**, not a conclusion. That is also why prose in this book gets labelled as judgement
+while code gets a test.

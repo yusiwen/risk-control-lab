@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 5 章 · 七种决策范式的失效边界 - 风控系统：从分类到落地</title>
+        <title>Chapter 5 · Seven decision paradigms and where each fails - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,24 +175,33 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-5-章--七种决策范式的失效边界"><a class="header" href="#第-5-章--七种决策范式的失效边界">第 5 章 · 七种决策范式的失效边界</a></h1>
+                        <h1 id="chapter-5--seven-decision-paradigms-and-where-each-fails"><a class="header" href="#chapter-5--seven-decision-paradigms-and-where-each-fails">Chapter 5 · Seven decision paradigms and where each fails</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题"><a class="header" href="#本章要回答的问题">本章要回答的问题</a></h2>
-<p>规则、评分卡、GBDT、异常检测、图、序列模型、运筹优化——每一种在什么条件下会失效？</p>
-<h2 id="提纲"><a class="header" href="#提纲">提纲</a></h2>
+<h2 id="the-question-it-answers"><a class="header" href="#the-question-it-answers">The question it answers</a></h2>
+<p>Rules, scorecards, gradient boosting, anomaly detection, graphs, sequence models, optimisation — under
+what conditions does each one stop working?</p>
+<h2 id="outline"><a class="header" href="#outline">Outline</a></h2>
 <ol>
-<li>规则与策略表：冷启动与强约束的唯一选择，失效于规则数量过百后的互相冲突。</li>
-<li>评分卡（LR + WOE）：可解释与稳定，失效于交互项与新型手法。</li>
-<li>监督 GBDT：表格数据的默认答案，失效于特征工程与标签质量。</li>
-<li>无监督异常检测：冷启动与新型手法，失效于没有绝对阈值、必须人审回流。</li>
-<li>图与关系推理：团伙、环路、担保圈，失效于构图成本与时效。</li>
-<li>行为序列模型：盗号、羊毛党，失效于埋点质量与解释性。</li>
-<li>运筹与策略搜索：限额分配、定价，失效于损失函数不可量化。</li>
+<li>Rules and policy tables: the only choice for a cold start and for hard constraints; they fail once the
+rule count passes a few hundred and the rules start contradicting each other.</li>
+<li>Scorecards (logistic regression with WOE): explainable and stable; weak on interactions and slow
+against new methods.</li>
+<li>Supervised gradient boosting: the default answer for tabular data; entirely dependent on features and
+label quality.</li>
+<li>Unsupervised anomaly detection: cold starts and novel methods; no absolute threshold, so it needs a
+review loop to close.</li>
+<li>Graph and relational inference: rings, cycles, guarantee circles; expensive to construct and to keep
+fresh.</li>
+<li>Behavioural sequence models: account takeover and promotion abuse; depends on event-level telemetry
+and explains poorly.</li>
+<li>Operations research and policy search: limit allocation and pricing; assumes the loss function is
+quantifiable, which in risk it frequently is not.</li>
 </ol>
-<h2 id="本章的判据"><a class="header" href="#本章的判据">本章的判据</a></h2>
-<p>每讲一种，都要给出一个"它看起来能用、其实已经失效"的真实形态。没有这一段的范式介绍，读了等于没读。</p>
+<h2 id="the-test-for-the-chapter"><a class="header" href="#the-test-for-the-chapter">The test for the chapter</a></h2>
+<p>Every paradigm needs one worked example of the shape where it <em>looks</em> applicable and has already failed.
+A section without that example is a table of contents, not a chapter.</p>
 
                     </main>
 

@@ -2,9 +2,9 @@
 
 A book, and a base that runs.
 
-**The book** (`src/`, written in Chinese) is 《风控系统：从分类到落地》 — three risk-control decision
-surfaces (a 40 ms in-flight block, a batch admission decision, a human case-review queue), why they
-look like one thing and are three systems, and what base they can share.
+**The book** (`src/`) is *Risk Control Systems: From Classification to Production* — three risk-control
+decision surfaces (a 40 ms in-flight block, a batch admission decision, a human case-review queue), why
+they look like one thing and are three systems, and what base they can share.
 
 **The base** (`rcf/`) is the executable form of five contracts: canonical events, as-of features, a
 decision log with replay, evidence bundles, and the dataset manifest. Standard library only.

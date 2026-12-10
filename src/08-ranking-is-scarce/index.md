@@ -1,22 +1,27 @@
-# 第 8 章 · 事后：排序才是稀缺资源
+# Chapter 8 · Post-hoc: ranking is the scarce resource
 
-> **状态**：提纲。本章只有结构，正文未写。
+> **Status**: outline. This chapter has structure and no prose.
 
-## 本章要回答的问题
+## The question it answers
 
-发现一万条可疑和发现十条可疑，为什么对人审没有区别？
+Finding ten thousand suspicious items and finding ten are the same output if a reviewer can clear forty a
+day. So what is the engineering work?
 
-## 提纲
+## Outline
 
-1. **产能算术**：人一天只能看四十条。所以工程的重点不是"找出来"，而是"排出去"。
-2. **四种发现手段**：规则回溯、无监督异常、图挖掘、序列模式。各自擅长什么，各自的盲区。
-3. **排序函数**：风险分 × 新颖度 × 金额影响 × 是否与已知团伙相连。最典型的失败是被金额绑架，
-   小额但手法全新的案件永远排不上。
-4. **工作台**：一屏内给出主体与关系图、时间线、关键流水、命中理由、相似历史案件。
-5. **标签回流**：人审结论是整套体系唯一稳定的标签源；这条链路断掉，前两层三个月内退化。
-6. **漏报率**：最该监控、最常缺失的指标——"事后发现的案件，当初有没有进过队列"。
+1. **The capacity arithmetic** — forty cases a day. The work is therefore not discovery but ordering.
+2. **Four ways to find** — retroactive rule sweeps, unsupervised anomaly detection, graph mining,
+   sequence patterns. What each is good at, and what each cannot see.
+3. **The ranking function** — risk score, novelty, monetary impact, proximity to a known ring. The
+   characteristic failure is impact dominance: a small-value case using an unseen method never reaches
+   the top.
+4. **The workbench** — subject and graph, timeline, key transactions, the reason it was surfaced, similar
+   historical cases, all on one screen.
+5. **Label return** — reviewer conclusions are the only stable label source in the whole stack. Break
+   that path and the other two surfaces degrade within a quarter.
+6. **The miss rate** — the metric most worth having and most often absent: cases found later that had
+   earlier entered the queue and were never worked.
 
-## 配套代码
+## Companion code
 
-`rcf/evaluation.py` 的 operating point 口径，用在这里就是"在固定队列长度下的命中率"，
-而不是 AUC。
+The operating-point discipline in `rcf.evaluation` means "precision at a fixed queue size" here, not AUC.

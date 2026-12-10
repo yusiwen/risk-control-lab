@@ -1,88 +1,103 @@
-# 第 12 章 · 五个契约
+# Chapter 12 · Five contracts
 
-这一章是全书的落点：前面讲的所有设计，最后都要收敛成几个**约束**。不是框架，不是插件体系，是约束——
-因为它们有一个共同特征：**晚做就得重写**。
+This chapter is where the book lands. Everything designed in the previous parts converges on a small set
+of **constraints**. Not a framework, not a plugin system — constraints, and they share one property:
+**deferred, they force a rewrite.**
 
-判断一个东西该不该进底座，只有一个测试：**推迟它，会不会逼着改 schema、改查询路径、改日志格式？**
-会，就现在做；不会，就等第二个真实用例出现。
+There is exactly one test for what belongs in the base: **would postponing this force a change to a
+schema, a query path or a log format?** If yes, it goes in now. If it only needs a customer, it waits for
+the second real use case.
 
-仓库里的 `rcf/` 就是这五个契约的可执行版本。
+The `rcf` package in this repository is the executable form of the five that pass that test.
 
-## 一、事件：一件事发生了，长什么样
+## One: the event — what "something happened" looks like
 
 `rcf/events.py`
 
-一条记录：谁、什么时候、多少钱、什么币种、什么渠道、对手是谁，外加一个保留原始报文的字段。
-三个面读同一份：事中读一次，批量做聚合，事后重建时间线。
+One record: who, when, how much, in which currency, through which channel, against which counterparty,
+plus a field that preserves the raw payload. Three surfaces read it: in-flight reads it once, batch
+aggregates it, post-hoc rebuilds a timeline from it.
 
-两个属性必须成立，否则后面全塌：
+Two properties have to hold or everything downstream collapses:
 
-- `event_time` 是**带时区的时刻**，不是一个字符串。裸时间戳不是时间点。
-- `to_record()` 是**规范化的**，所以两条相等的事件摘要相等。
+- `event_time` is a **timezone-aware instant**, not a string. A naive timestamp is not a point in time.
+- `to_record()` is **canonical**, so two equal events digest equal.
 
-还有一个细节值得单独说：`from_row` 用**按位置的列映射**，而不是按列名。原因很实在——某份公开数据集的交易表
-里有**两个都叫 `Account` 的列**（转出方与转入方）。按列名读会静默合并，最后画出一张边上方向全错的图。
+One detail deserves its own paragraph: `from_row` maps columns **by position**, not by name. The reason is
+concrete — one of the public datasets used here has two columns both called `Account`, one for the payer
+and one for the payee. Read by name, they collapse silently, and the resulting graph has half its edges
+reversed while looking entirely plausible.
 
-## 二、as-of 特征：过去某一刻，这个值是多少
+## Two: as-of features — what this value was, at that instant
 
 `rcf/features.py`
 
-契约不是"存特征"，而是"回答过去某一刻的值，并且在底层数据更新之后继续回答同一个值"。
+The contract is not "store features". It is "answer what this value was at a past instant, and keep
+answering the same thing after the underlying data changes".
 
-两个实现，一个定义：
+Two implementations of one definition:
 
-- `SqliteFeatureStore`：离线路径。追加式观测，一行一次观测，所以过去某个答案可以只靠表重建。
-- `InMemoryFeatureStore`：在线路径。预加载，一次 bisect，这是唯一装得进四十毫秒的形状。
+- `SqliteFeatureStore` — the offline path. Append-only observations, one row per observation, so a past
+  answer can be reconstructed from the table alone.
+- `InMemoryFeatureStore` — the online path. Preloaded, one bisect per field, which is the only shape that
+  fits inside forty milliseconds.
 
-`consistency_check` 在一组时间点上比较两者。**在线/离线漂移在造成损失之前是看不见的**，
-所以这个比较属于底座，不是"以后再说"。
+`consistency_check` compares them on a grid of instants. **An online/offline skew is invisible until it
+has already cost a quarter**, which is why the comparison belongs to the base rather than to a later
+nice-to-have.
 
-这里还有一条容易被忽略的设计：值用 JSON 存，所以 `None`、`0`、`False`、`""` 彼此可区分。
-**"值等于零"和"我们从未观测到"是两件事**，把两者合并，等于让一个默认值悄悄变成了策略变更。
-代码里用 `MISSING` 这个哨兵表示后者。
+There is a second design decision here worth naming: values are stored as JSON, so `None`, `0`, `False`
+and `""` remain distinguishable. **"The value is zero" and "we never observed this" are two different
+facts**, and merging them lets a default value become a silent policy change. The code uses a `MISSING`
+sentinel for the second one.
 
-## 三、决策日志与回放：为什么这笔被拒
+## Three: the decision log and replay — why this was declined
 
 `rcf/decisions.py`
 
-每条决策记录：事件 id、结论、分数、理由、**特征摘要**、策略版本、决策时刻。
+Each decision records the event id, the outcome, the score, the reasons, the **feature digest**, the
+policy version and the instant. Replay means: feed those back through the same policy and the same store
+and get the same outcome, the same score and the same digest. That property is testable, and it is
+precisely why a large language model cannot sit on the decision path: the same input does not give the
+same output, so replay fails at the root.
 
-回放的意思是：把这些重新喂回去，得到同一个结论、同一个分数、同一个特征摘要。这条性质可测，
-而且它正是大模型无法进入决策主路的根本原因——同一个输入给不出同一个输出，回放从根上不成立。
+Replay fails for only three reasons, and the code distinguishes them:
 
-回放失败只有三种可能，代码里刻意区分开：
+1. the policy version changed — an intended change, which re-baselines the log;
+2. a late observation was back-dated below the decision instant — a data defect, and the reason
+   `decided_at` is recorded rather than inferred;
+3. the decision was never reproducible — an unseeded random draw, a wall-clock read, a model call.
 
-1. 策略版本变了（预期内的变更，重设基线即可）；
-2. 有迟到观测被回填到决策时刻之前（数据缺陷，这正是"记录决策时刻"而不是"推断"的理由）；
-3. 这条决策从一开始就不可复现（未设种子的随机、读墙钟、调用了模型）。
-
-## 四、证据包：数字必须来自产物
+## Four: the evidence bundle — numbers come out of artefacts
 
 `rcf/evaluation.py`
 
-一个证据包是一个目录：`dataset.json`、`config.json`、`metrics.json`、`notes.md`。
-`render_report` 只读这个目录，**少一个文件就报错**。
+A bundle is a directory: `dataset.json`, `config.json`, `metrics.json`, `notes.md`. `render_report` reads
+only that directory and **raises if a file is missing**.
 
-这就是"报告里的数字必须来自产物"的实现方式：手工敲进正文的数字没有地方住。
-配套的还有 operating point：每个决策指标都挂在固定误拒率上，AUC 只能作为诊断出现在旁边。
+That is how "the number in the report came out of an artefact" becomes a mechanism instead of a promise:
+a sentence typed into prose has nowhere to live. Alongside it sits the operating point — every decision
+metric quoted at a fixed false-decline rate, with AUC only ever as a diagnostic beside it.
 
-## 五、数据清单：实验不许碰说不清来历的数据
+## Five: the dataset manifest — an experiment may not touch data it cannot account for
 
 `rcf/manifest.py`
 
-`scripts/fetch_datasets.py` 写清单：URL、sha256、字节数、行数、列名、抓取时间。
-实验入口先过 `require()`，没有条目就不许跑。
+`scripts/fetch_datasets.py` writes the manifest: URL, sha256, byte size, row count, columns, retrieval
+time. The experiment entry point passes through `require()` first; no entry, no run.
 
-这样做的原因是：**可复现性挂在哈希上，不挂在下载脚本上。** 镜像会搬走，许可页会改，
-但只要清单在，那次运行仍然可以从它指名的字节复现出来。
+The reason is that **reproducibility attaches to the hash, not to the download script.** Mirrors move and
+licence pages change, but as long as the manifest exists, the run can be reproduced from the bytes it
+names.
 
-## 一条命令验完
+## One command for all five
 
 ```bash
 python3 -m rcf.selftest
 ```
 
-五个检查，其中两个是**反向对照**：它们断言检查器本身能失败。一个已经悄悄失去"能否定自己"能力的检查器，
-比没有检查器更危险——它会给后面每一步都盖上绿灯。
+Five checks, two of them **negative controls**: they assert that the checkers themselves can fail. A
+consistency check that has quietly lost the ability to disagree with itself is more dangerous than no
+check at all, because it puts a green light on every step after it.
 
-下一章是最后一章，也是唯一一个可能推翻整个设计的测试。
+The next chapter is the last, and the only one that can refute this entire design.

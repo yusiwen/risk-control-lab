@@ -1,9 +1,11 @@
-# 第 3 部分 · 对抗与评估
+# Part 3 · Adversary and evaluation
 
-这一部分回答一个最容易被含糊过去的问题：这套东西到底有多抗打？
+This part answers the question most often left vague: how hard is this thing to beat?
 
-答案不是"很鲁棒"，也不是"无法测量"。诚实的答案是三个可比的数：**被绕过要花多少钱、策略多久失效、对已知手法会不会退化。**
+The answer is neither "it is robust" nor "it cannot be measured". The honest answer is three comparable
+numbers: **what it costs to get around us, how quickly the policy stops working, and whether we regress
+against methods we already knew.**
 
-- 第 9 章：为什么"写一个对手"是错的路，以及替代方案是什么。
-- 第 10 章：成本曲线、弹性与半衰期，三个指标各自的定义与陷阱。
-- 第 11 章：两套基线，以及为什么每个指标都必须挂在 operating point 上。
+- Chapter 9: why "write an adversary" is the wrong path, and what replaces it.
+- Chapter 10: cost curves, elasticity and half-life — definitions and traps.
+- Chapter 11: two baselines, and why every metric has to hang off an operating point.

@@ -16,7 +16,7 @@ Five checks, in the order that catches the most common defect first:
    so "how much is written" cannot be hand-edited into optimism.
 
 What it does not do: it cannot tell whether a chapter is *good*, whether a claim is true, or whether
-an outline labelled 提纲 has secretly become a real chapter three revisions ago.
+an outline labelled "outline" has secretly become a real chapter three revisions ago.
 
 Usage:
   python3 scripts/gate.py              five checks, verbose
@@ -36,15 +36,15 @@ SRC = ROOT / "src"
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
 HEADING = re.compile(r"^(#+)\s+(.*)$")
-CJK = re.compile(r"[\u4e00-\u9fff]")
 PLACEHOLDERS = ("TODO", "TBD", "FIXME", "lorem ipsum", "XXX:")
 PROGRESS_START = "<!-- progress:start -->"
 PROGRESS_END = "<!-- progress:end -->"
-WRITTEN_MIN_CJK = 600
+WRITTEN_MIN_WORDS = 350
 
 
-def cjk_count(text: str) -> int:
-    return len(CJK.findall(text))
+def word_count(text: str) -> int:
+    """Whitespace tokens. Crude, and deliberately so: it has to be reproducible by hand."""
+    return len(text.split())
 
 
 def chapter_dirs(src: Path) -> list[Path]:
@@ -127,18 +127,18 @@ def progress_block(src: Path) -> str:
     for directory in chapters:
         page = directory / "index.md"
         text = prose_of(page) if page.exists() else ""
-        chars = cjk_count(text)
-        rows.append((directory.name, chars, chars >= WRITTEN_MIN_CJK))
+        words = word_count(text)
+        rows.append((directory.name, words, words >= WRITTEN_MIN_WORDS))
     written = sum(1 for _, _, done in rows if done)
-    total_chars = sum(chars for _, chars, _ in rows)
-    average = total_chars // len(rows) if rows else 0
+    total_words = sum(words for _, words, _ in rows)
+    average = total_words // len(rows) if rows else 0
     lines = [
-        "| 项 | 值 |",
+        "| item | value |",
         "|---|---|",
-        f"| 章节 | {len(rows)} 章，其中 {written} 章有正文、{len(rows) - written} 章为提纲 |",
-        f"| 正文汉字 | {total_chars:,}（平均 {average:,} 字/章，目标深度 5,000 字/章） |",
-        f"| 有正文的章节 | {', '.join(name.split('-')[0] for name, _, done in rows if done) or '无'} |",
-        f"| 仍为提纲的章节 | {', '.join(name.split('-')[0] for name, _, done in rows if not done) or '无'} |",
+        f"| chapters | {len(rows)}, of which {written} have prose and {len(rows) - written} are outlines |",
+        f"| words of prose | {total_words:,} (average {average:,} per chapter; target depth 2,500–3,000) |",
+        f"| written | {', '.join(name.split('-')[0] for name, _, done in rows if done) or 'none'} |",
+        f"| still outlines | {', '.join(name.split('-')[0] for name, _, done in rows if not done) or 'none'} |",
     ]
     return "\n".join(lines)
 
@@ -180,8 +180,14 @@ def run(src: Path, quiet: bool) -> int:
         elif not quiet:
             print(f"ok   {name}")
     chapters = chapter_dirs(src)
-    written = sum(1 for d in chapters if cjk_count(prose_of(d / "index.md")) >= WRITTEN_MIN_CJK if (d / "index.md").exists())
-    print(f"\n{len(chapters)} chapters, {written} written, {sum(cjk_count(p.read_text(encoding='utf-8')) for p in src.rglob('*.md')):,} CJK characters in src/")
+    written = sum(
+        1
+        for directory in chapters
+        if (directory / "index.md").exists()
+        and word_count(prose_of(directory / "index.md")) >= WRITTEN_MIN_WORDS
+    )
+    total = sum(word_count(page.read_text(encoding="utf-8")) for page in src.rglob("*.md"))
+    print(f"\n{len(chapters)} chapters, {written} written, {total:,} words in src/")
     return 1 if failed else 0
 
 
@@ -204,16 +210,16 @@ def selftest() -> int:
     with tempfile.TemporaryDirectory() as scratch:
         src = Path(scratch) / "src"
         (src / "01-broken").mkdir(parents=True)
-        (src / "index.md").write_text(f"# 序言\n\n{PROGRESS_START}\nstale\n{PROGRESS_END}\n")
-        (src / "SUMMARY.md").write_text("# Summary\n\n- [第 1 章](01-broken/index.md)\n")
+        (src / "index.md").write_text(f"# Preface\n\n{PROGRESS_START}\nstale\n{PROGRESS_END}\n")
+        (src / "SUMMARY.md").write_text("# Summary\n\n- [Chapter 1](01-broken/index.md)\n")
         (src / "01-broken/index.md").write_text(
-            "# 第 1 章\n\n"
-            "TODO 这里还没写\n\n"
-            "[断链](missing.md)\n\n"
+            "# Chapter 1\n\n"
+            "TODO nothing written here yet\n\n"
+            "[broken link](missing.md)\n\n"
             "| a | b |\n|---|---|\n| 1 | 2 | 3 |\n"
         )
         (src / "02-unlisted").mkdir()
-        (src / "02-unlisted/index.md").write_text("# 第 2 章\n\n正文\n")
+        (src / "02-unlisted/index.md").write_text("# Chapter 2\n\nprose\n")
 
         expected = {
             "links resolve": "missing.md",

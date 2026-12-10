@@ -1,15 +1,18 @@
-# Lab 03 · 回放失败是什么样子
+# Lab 03 · What a failed replay looks like
 
-**要回答的问题**：为什么"能回放"是风控系统的第一条判据？
+**The question**: why is "can it be replayed" the first test of a risk-control system?
 
-`run.py` 走三步：
+`run.py` walks through three steps:
 
-1. 做三条决策，写进日志，回放一次 —— 三条全对。
-2. 再回放一次 —— 还是全对。这就是可复现。
-3. 往特征库里**回填一条迟到的观测**（时间戳落在决策时刻之前），再回放 —— 日志和现在算出来的不一致了。
+1. Make three decisions, write them to the log, replay once — all identical.
+2. Replay again — still identical. That is reproducibility.
+3. **Back-date one observation** into the feature store, with a timestamp below the decision instant, and
+   replay — the log and the recomputation now disagree.
 
-第三步是最重要的。它说明回放不是在检查代码写得对不对，而是在检查**数据有没有在被悄悄改写**。
-迟到的观测在真实系统里每天都在发生，而它们会让三个月的决策同时失去解释能力。
+The third step is the important one. It shows that replay is not checking whether the code is correct; it
+is checking whether **the data has been quietly rewritten**. Late observations happen every day in a real
+system, and they cost every decision in the affected window its explanation at once.
 
-**要带走的一句话**：回放失败只有三种可能——策略版本变了、迟到的数据被回填了、这条决策从一开始就不可复现。
-第三种就是大模型不该在决策主路上的原因。
+**What to take away**: replay fails for exactly three reasons — the policy version changed, late data was
+back-dated, or the decision was never reproducible. The third is why a large language model does not
+belong on the decision path.

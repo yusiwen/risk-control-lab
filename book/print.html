@@ -1,15 +1,15 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>风控系统：从分类到落地</title>
+        <title>Risk Control Systems: From Classification to Production</title>
         <meta name="robots" content="noindex">
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-9a64e8f3.js"></script>
+        <script src="toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -139,7 +139,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -176,485 +176,627 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="序言--这本书要造什么"><a class="header" href="#序言--这本书要造什么">序言 · 这本书要造什么</a></h1>
-<p>这本书讲的是<strong>风控系统</strong>：一类必须在别人想钻空子的时候替你做决定的系统。</p>
-<p>它可能是你在支付链路上见过的那一段——一笔交易进来，四十毫秒内必须回答"放行、挑战还是拦截"；
-可能是你在信贷审批里见过的那一张表——客户申请提交后，系统给出一个违约概率和一条额度；
-也可能是你在反洗钱团队里见过的那一个队列——一万条可疑线索排成队，人一天只能看四十条。</p>
-<p>这三件事在业务上相距很远，在这本书里被放在一起，原因只有一个：<strong>它们共用一套底座</strong>。同一个事件长什么样、
-"过去某一刻这个值是多少"怎么回答、一次决策怎么被记录下来以便将来解释、一个结论怎么算才能被复核——
-这些问题的答案与业务无关，只与约束有关。</p>
-<h2 id="这本书的立场"><a class="header" href="#这本书的立场">这本书的立场</a></h2>
-<p><strong>你要造的不是一个模型。</strong> 模型是这套系统里最容易替换、也最容易被高估的零件。真正决定一套风控系统能不能活的，
-是另外四件事：</p>
+                        <h1 id="preface--what-this-book-builds"><a class="header" href="#preface--what-this-book-builds">Preface · what this book builds</a></h1>
+<p>This is a book about <strong>risk control systems</strong>: the class of system that has to make a decision for you
+at the moment somebody is trying to get around it.</p>
+<p>It might be the segment you have seen in a payment path — a transaction arrives and something has to
+answer "allow, challenge or block" within forty milliseconds. It might be the table you have seen in
+lending — an application lands and the system returns a probability of default and a credit limit. It
+might be the queue you have seen in an anti-money-laundering team — ten thousand suspicious leads
+sorted into a line that a reviewer can only work through forty of in a day.</p>
+<p>Those three are far apart in business terms. They are in one book for a single reason: <strong>they share one
+base</strong>. What an event looks like, how you answer "what was this value at that past instant", how a
+decision is recorded so it can still be explained later, how a result is produced so it can be
+reviewed — none of those answers depends on the business. They depend on the constraints.</p>
+<h2 id="the-position-this-book-takes"><a class="header" href="#the-position-this-book-takes">The position this book takes</a></h2>
+<p><strong>You are not building a model.</strong> A model is the most replaceable and most overvalued component in the
+system. Four other things decide whether the system survives:</p>
 <ol>
-<li><strong>能不能回放。</strong> 三个月后有人问"为什么这笔被拒"，你能否用当时的特征、当时的策略版本，把这笔决策重放一遍。</li>
-<li><strong>能不能解释。</strong> 被拒的客户、监管的人、你自己的风控策略同学，各自需要不同粒度的理由，而它们必须来自同一个决策。</li>
-<li><strong>能不能维护。</strong> 标签半年才回来一次，对手每周变一次手法，系统靠什么在这样的节奏里不退化。</li>
-<li><strong>能不能降级。</strong> 特征服务挂了、模型服务挂了，那四十毫秒里系统该放行还是该拒绝，得有人事先决定。</li>
+<li><strong>Can it be replayed?</strong> When someone asks in three months why this decision was declined, can you
+recompute it from the features and the policy version that were in force at the time?</li>
+<li><strong>Can it be explained?</strong> The declined customer, the auditor and your own policy team each need a
+different granularity of reason, and all three must come out of the same decision.</li>
+<li><strong>Can it be maintained?</strong> Labels arrive twice a year, the opponent changes method every week. What
+keeps the system from decaying at that cadence?</li>
+<li><strong>Can it degrade?</strong> When the feature service is down and the model service is down, what does the
+system do inside those forty milliseconds? Somebody has to decide that in advance.</li>
 </ol>
-<p>这四件事没有一件能靠换模型解决，而任何一件做错，模型再好也白搭。</p>
-<h2 id="你会得到什么"><a class="header" href="#你会得到什么">你会得到什么</a></h2>
+<p>None of the four is solved by a better model, and any one of them done wrong makes a good model
+irrelevant.</p>
+<h2 id="what-you-get"><a class="header" href="#what-you-get">What you get</a></h2>
 <ul>
-<li><strong>一套分类学</strong>（第 1 部分）：不是按行业分，而是按四个变量分——标签多久回来、决策要多快、对手会不会主动适应、要不要向监管解释。</li>
-<li><strong>三个决策面的完整设计</strong>（第 2 部分）：事中的四十毫秒、批量的 as-of 与校准、事后的排序与人审。</li>
-<li><strong>一套对抗与评估的方法</strong>（第 3 部分）：没有活对手时，怎么把"被绕过的成本"测成一个数。</li>
-<li><strong>一个可运行的底座</strong>（第 4 部分）：仓库里的 <code>rcf/</code> 包，五个契约，<code>python3 -m rcf.selftest</code> 一条命令验完。</li>
+<li><strong>A classification</strong> (part 1): not by industry, but by four variables — how soon labels arrive, how
+fast the decision must be, whether the opponent adapts, and whether a regulator needs a reason.</li>
+<li><strong>Three complete surface designs</strong> (part 2): the in-flight forty milliseconds, batch as-of and
+calibration, and post-hoc ranking with human review.</li>
+<li><strong>A method for adversary and evaluation</strong> (part 3): how to turn "cost to get around us" into a number
+when there is no live opponent.</li>
+<li><strong>A base that runs</strong> (part 4): the <code>rcf</code> package in this repository, five contracts, verified by
+<code>python3 -m rcf.selftest</code>.</li>
 </ul>
-<h2 id="写作状态"><a class="header" href="#写作状态">写作状态</a></h2>
-<p>书在写，底座已经能跑。下表由 <code>scripts/gate.py --progress</code> 生成，手改会被门禁判红。</p>
+<h2 id="writing-state"><a class="header" href="#writing-state">Writing state</a></h2>
+<p>The book is being written; the base already runs. The table below is generated by
+<code>scripts/gate.py --progress</code>, and the gate fails if it is edited by hand.</p>
 <!-- progress:start -->
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>项</th><th>值</th></tr>
+<tr><th>item</th><th>value</th></tr>
 </thead>
 <tbody>
-<tr><td>章节</td><td>13 章，其中 5 章有正文、8 章为提纲</td></tr>
-<tr><td>正文汉字</td><td>6,728（平均 517 字/章，目标深度 5,000 字/章）</td></tr>
-<tr><td>有正文的章节</td><td>01, 02, 03, 12, 13</td></tr>
-<tr><td>仍为提纲的章节</td><td>04, 05, 06, 07, 08, 09, 10, 11</td></tr>
+<tr><td>chapters</td><td>13, of which 5 have prose and 8 are outlines</td></tr>
+<tr><td>words of prose</td><td>4,804 (average 369 per chapter; target depth 2,500–3,000)</td></tr>
+<tr><td>written</td><td>01, 02, 03, 12, 13</td></tr>
+<tr><td>still outlines</td><td>04, 05, 06, 07, 08, 09, 10, 11</td></tr>
 </tbody>
 </table>
 </div>
 <!-- progress:end -->
-<p>"提纲"意味着这一章只有结构、没有正文。本仓的规矩是：<strong>宁可标成提纲，也不把一段空话算成写完</strong>。</p>
+<p>"Outline" means the chapter has structure and no prose. The rule in this repository is that a chapter is
+never counted as written because it exists — only because it says something.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-0-部分--出发前"><a class="header" href="#第-0-部分--出发前">第 0 部分 · 出发前</a></h1>
-<p>这一部分只做两件事：先把"风控系统是什么"从模型里拆出来，再把三条时间线分开。</p>
-<p>读完这两章，你应该能回答两个问题：这个系统里哪些部件与业务无关、只与约束有关；以及你手上这个需求，
-到底属于事前、事中还是事后——因为它们的技术栈几乎没有交集。</p>
+<h1 id="part-0--before-you-start"><a class="header" href="#part-0--before-you-start">Part 0 · Before you start</a></h1>
+<p>Two chapters, two moves: first take "the risk control system" apart and see that the model is a small
+part of it, then separate the three timelines.</p>
+<p>By the end you should be able to answer two questions — which components of the system depend only on
+constraints and not on the business, and whether the requirement in front of you is pre, in or post.
+The three have almost no technology in common.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-1-章--你要造的不是一个模型"><a class="header" href="#第-1-章--你要造的不是一个模型">第 1 章 · 你要造的不是一个模型</a></h1>
-<p>一个刚接手风控项目的工程师，最常犯的错不是模型选错，而是<strong>把系统当成模型来做</strong>：找数据、训模型、算 AUC、
-上线。这套流程在学术数据集上能跑通，在真实业务里通常活不过一个季度。</p>
-<p>原因不复杂。真实的决策链路上，模型只占很小一段。</p>
-<h2 id="一次决策到底经过什么"><a class="header" href="#一次决策到底经过什么">一次决策到底经过什么</a></h2>
-<p>假设你在支付链路上。一笔请求进来，到系统给出答案，中间是这样的：</p>
+<h1 id="chapter-1--you-are-not-building-a-model"><a class="header" href="#chapter-1--you-are-not-building-a-model">Chapter 1 · You are not building a model</a></h1>
+<p>The most common mistake an engineer makes on their first risk-control project is not choosing the wrong
+model. It is <strong>treating the system as if it were a model</strong>: find data, train, compute AUC, ship. That
+sequence works on an academic dataset and usually does not survive a quarter in a real business.</p>
+<p>The reason is not mysterious. On a real decision path, the model occupies a small stretch of it.</p>
+<h2 id="what-one-decision-actually-goes-through"><a class="header" href="#what-one-decision-actually-goes-through">What one decision actually goes through</a></h2>
+<p>Suppose you are in a payment path. A request arrives, and by the time the system answers, this is what
+happens:</p>
 <ol>
-<li><strong>事件规范化</strong>：把网关送来的东西变成一条标准记录——谁、什么时候、多少钱、什么币种、什么渠道、对手是谁。</li>
-<li><strong>特征</strong>：三类。请求里自带的（金额、卡段、设备指纹）；近线的（这个用户近 6 小时申请了几次）；离线的（画像、历史风险等级）。</li>
-<li><strong>策略漏斗</strong>：名单和硬规则先筛一遍，筛剩的才进模型打分，分数落在可疑区间的才进重模型。</li>
-<li><strong>处置</strong>：放行、挑战（验证码/短信/人脸）、拦截、转人工。<strong>"挑战"是一个独立的出口，不是错误处理。</strong></li>
-<li><strong>记录</strong>：这次决策的依据、版本、特征快照，全部落盘。</li>
-<li><strong>反馈</strong>：几周后拒付和投诉回来，形成标签；标签回流，才有下一次训练。</li>
+<li><strong>Event normalisation</strong> — the gateway's payload becomes a standard record: who, when, how much, in
+which currency, through which channel, against which counterparty.</li>
+<li><strong>Features</strong> — three classes. Those carried in the request (amount, card segment, device
+fingerprint); near-line ones (how many times this subject applied in the last six hours); offline
+ones (profile, historical risk grade).</li>
+<li><strong>A policy funnel</strong> — lists and hard rules first, then a model score on what survives, then a heavy
+model only on the suspicious band.</li>
+<li><strong>Disposition</strong> — allow, challenge (step-up authentication), block, manual review. <strong>"Challenge" is an
+outcome in its own right, not error handling.</strong></li>
+<li><strong>The record</strong> — the evidence, the versions, the feature snapshot, all written down.</li>
+<li><strong>The feedback</strong> — weeks later the chargebacks and complaints arrive and become labels; labels flow
+back, and only then is there a next training set.</li>
 </ol>
-<p>模型在第 3 步里，占整条链路的一小段；在四十毫秒的预算里，通常只分到二十毫秒。</p>
-<h2 id="一个反例"><a class="header" href="#一个反例">一个反例</a></h2>
-<p>离线 AUC 0.85，上线之后欺诈损失没降。这类故事有三种常见原因，每一种都比"模型不够好"更可能：</p>
+<p>The model is inside step 3, and it occupies a stretch of the path. Inside a forty-millisecond budget it
+typically gets twenty.</p>
+<h2 id="a-familiar-counter-example"><a class="header" href="#a-familiar-counter-example">A familiar counter-example</a></h2>
+<p>Offline AUC of 0.85, and fraud loss does not fall after launch. Three causes are more likely than "the
+model was not good enough":</p>
 <ul>
-<li><strong>特征穿越</strong>：训练时用了一个 T+1 才有的字段，上线时那个字段是空的或者滞后一天。离线看起来很强，线上等于没这个特征。</li>
-<li><strong>样本选择偏差</strong>：训练集里只有被批准的人，而策略收紧后，被拒的那部分人群从来没进过模型。</li>
-<li><strong>口径错位</strong>：离线评估的是"这笔交易是不是欺诈"，上线考核的是"这个月的损失下降了多少"。前者是排序问题，后者是阈值问题加人群问题。</li>
+<li><strong>Feature leakage across the time axis.</strong> Training used a field that only settles at T+1. In
+production that field is empty or a day stale, so offline the feature was strong and online it does
+not exist.</li>
+<li><strong>Selection bias in the labels.</strong> The training set contains only applicants who were approved. Once
+the policy tightens, the population it rejected has never been in any model.</li>
+<li><strong>A mismatch of definitions.</strong> Offline you measured "is this transaction fraudulent"; online you are
+held to "how much did loss fall this month". The first is a ranking question, the second is a
+threshold question on top of a population question.</li>
 </ul>
-<p>三种原因，没有一种能靠调模型解决。它们分别属于特征的时间语义、标签的可得性、指标的口径——也就是这本书前两部分要讲的东西。</p>
-<h2 id="三条判据"><a class="header" href="#三条判据">三条判据</a></h2>
-<p>判断一套风控系统做没做对，我建议用这三条，而不是 AUC：</p>
-<p><strong>能不能回放。</strong> 从日志里取出一条三个月前的决策，用当时的特征快照和当时的策略版本重算，能不能得到完全相同的结论。
-做不到，就意味着任何一次争议都无法解释，任何一次事故都无法归因。这也是为什么大模型不该出现在决策主路上：
-同一个输入给不出同一个输出，回放这件事从根上就不成立。</p>
-<p><strong>能不能解释。</strong> 同一个决策要能同时回答三种问法：给客户的"为什么被拒"、给审计的"依据哪条规则"、
-给策略同学的"这个特征的边际贡献是多少"。三份答案必须来自同一次决策，不能各写一套。</p>
-<p><strong>能不能维护。</strong> 标签半年才回来，对手每周变一次。系统的维护成本主要花在"发现策略失效"上，
-而这需要监控指标里包含"被绕过的迹象"，而不只是"损失金额"。</p>
-<h2 id="这本书怎么读"><a class="header" href="#这本书怎么读">这本书怎么读</a></h2>
+<p>None of the three is fixed by tuning the model. They belong to the time semantics of features, the
+availability of labels, and the definition of the metric — which is what the first two parts of this
+book are about.</p>
+<h2 id="three-tests-worth-more-than-auc"><a class="header" href="#three-tests-worth-more-than-auc">Three tests worth more than AUC</a></h2>
+<p><strong>Can it be replayed?</strong> Take a decision from three months ago, recompute it with the feature snapshot and
+the policy version that were in force, and get exactly the same conclusion. If you cannot, then no dispute
+can be explained and no incident can be attributed. This is also the structural reason a large language
+model does not belong on a decision path: the same input does not produce the same output, so replay
+fails at the root.</p>
+<p><strong>Can it be explained?</strong> One decision has to answer three different questions: the customer's "why was I
+declined", the auditor's "which rule", and the policy team's "what was this feature's contribution".
+All three must come out of the same decision, not from three separate write-ups.</p>
+<p><strong>Can it be maintained?</strong> Labels arrive twice a year; the opponent changes method every week. Most of the
+maintenance cost is spent discovering that a policy has stopped working, which requires the monitoring to
+include evidence of bypass, not only loss.</p>
+<h2 id="how-to-read-this-book"><a class="header" href="#how-to-read-this-book">How to read this book</a></h2>
 <ul>
-<li>只想快速判断自己的需求属于哪一类：读第 2 章和第 3 章。</li>
-<li>正在做事中决策：第 2 部分从第 6 章起，配 <code>rcf</code> 的 <code>events</code> 与 <code>features</code> 两个模块。</li>
-<li>正在做批量准入：第 7 章，重点在 as-of 和校准。</li>
-<li>正在做反洗钱或人审队列：第 8 章。</li>
-<li>要回答"这套东西到底有多抗打"：第 3 部分。</li>
-<li>要看清仓库里的代码为什么长这样：第 12 章，五个契约。</li>
+<li>Only need to classify your own requirement: chapters 2 and 3.</li>
+<li>Building an in-flight decision: part 2 from chapter 6, with <code>rcf.events</code> and <code>rcf.features</code>.</li>
+<li>Building batch admission: chapter 7, especially as-of and calibration.</li>
+<li>Building an AML or review queue: chapter 8.</li>
+<li>Need to answer "how hard is this to beat": part 3.</li>
+<li>Want to know why the code in this repository looks the way it does: chapter 12, the five contracts.</li>
 </ul>
-<p>下一章先把三条时间线分开。它们看起来是同一个系统的三个页面，实际上是三套系统。</p>
+<p>The next chapter separates the three timelines. They look like three pages of one system and are, in
+fact, three systems.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-2-章--三条时间线事前事中事后"><a class="header" href="#第-2-章--三条时间线事前事中事后">第 2 章 · 三条时间线：事前、事中、事后</a></h1>
-<p>同一个风险域里，"事前、事中、事后"经常被当成同一个系统的三个页面。它们其实是三套系统，
-技术栈几乎没有交集，唯一的共同点是它们管的是同一种风险。</p>
-<h2 id="三套系统一张对照表"><a class="header" href="#三套系统一张对照表">三套系统，一张对照表</a></h2>
+<h1 id="chapter-2--three-timelines-pre-in-post"><a class="header" href="#chapter-2--three-timelines-pre-in-post">Chapter 2 · Three timelines: pre, in, post</a></h1>
+<p>Pre-decision, in-decision and post-decision are routinely treated as three pages of one system. They are
+three systems. Their technology has almost no overlap; the only thing they share is the kind of risk
+they manage.</p>
+<h2 id="three-systems-one-table"><a class="header" href="#three-systems-one-table">Three systems, one table</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th></th><th>事前（准入、授信、审批）</th><th>事中（拦截、限额、二次验证）</th><th>事后（稽核、调查、追偿）</th></tr>
+<tr><th></th><th>Pre (admission, credit, approval)</th><th>In (block, limit, step-up)</th><th>Post (audit, investigation, recovery)</th></tr>
 </thead>
 <tbody>
-<tr><td>输入</td><td>申请信息、外部数据、历史</td><td>实时事件流</td><td>全量流水、关系图</td></tr>
-<tr><td>时效</td><td>秒到分钟，吞吐优先</td><td>百毫秒以内，尾延迟优先</td><td>小时到天，人决定节奏</td></tr>
-<tr><td>产出</td><td>分数、额度、策略矩阵</td><td>通过 / 挑战 / 拦截 / 转人工</td><td>案件</td></tr>
-<tr><td>技术形态</td><td>批量评分、策略表</td><td>低延迟决策服务、特征存储</td><td>图分析、序列回溯、工作台</td></tr>
-<tr><td>主要成本</td><td>坏账，加上解释成本</td><td>误拒，直接伤营收</td><td>人力产能，加上漏报</td></tr>
+<tr><td>input</td><td>application, external data, history</td><td>real-time event stream</td><td>full ledger, relationship graph</td></tr>
+<tr><td>latency</td><td>seconds to minutes; throughput first</td><td>under a hundred milliseconds; tail first</td><td>hours to days; a human sets the pace</td></tr>
+<tr><td>output</td><td>a score, a limit, a strategy matrix</td><td>allow / challenge / block / review</td><td><strong>a case</strong></td></tr>
+<tr><td>shape</td><td>batch scoring, policy tables</td><td>low-latency decision service, feature store</td><td>graph analysis, sequence backtracking, workbench</td></tr>
+<tr><td>dominant cost</td><td>bad debt, plus the cost of explaining</td><td>false declines, which hit revenue directly</td><td>reviewer capacity, plus the misses</td></tr>
 </tbody>
 </table>
 </div>
-<p>三行里最容易看错的是最后一列。前两列的产出是"一个判断"，最后一列的产出是"一个案件"——
-案件有证据、有处置动作、有签字的人。把它当成又一层打分服务来做，通常意味着这一层永远无法承担它的真正职能。</p>
-<h2 id="事后那一层是标签的源头"><a class="header" href="#事后那一层是标签的源头">事后那一层是标签的源头</a></h2>
-<p>这是三条时间线里最容易被忽略、也最致命的关系：<strong>标签只在事后产生。</strong></p>
+<p>The column easiest to misread is the last one. The first two produce <em>a judgement</em>; the last produces <em>a
+case</em> — with evidence, an action and a signature. Built as one more scoring service, that layer never
+carries its real function.</p>
+<h2 id="the-post-layer-is-where-labels-are-made"><a class="header" href="#the-post-layer-is-where-labels-are-made">The post layer is where labels are made</a></h2>
+<p>This is the relationship most often missed, and the most consequential: <strong>labels are only produced after
+the fact.</strong></p>
 <ul>
-<li>事中决策产生的是拒绝和挑战，拒绝本身不是标签，拒付和投诉才是；它们几周后才回来。</li>
-<li>批量准入产生的是审批结论，违约与否要等六到十二个月。</li>
-<li>事后稽核产生的是人审结论——确认、排除、移交。这是三者里唯一稳定、及时、可结构化的标签来源。</li>
+<li>The in-flight layer emits declines and challenges. A decline is not a label; a chargeback and a
+complaint are, and they arrive weeks later.</li>
+<li>The batch layer emits approval decisions. Whether the loan defaults takes six to twelve months to know.</li>
+<li>The post layer emits reviewer conclusions — confirmed, dismissed, escalated. It is the only stable,
+timely, structured source of labels among the three.</li>
 </ul>
-<p>由此推出一条工程结论：<strong>没有事后层，前两层三个月内就会退化。</strong> 模型不是被对手打败的，
-是被"没有新标签"饿死的。这也是为什么本书的落地顺序是事后 → 批量 → 事中：
-标签最便宜的地方先做，最贵的地方最后做。</p>
-<h2 id="时间线决定了什么可以偷懒"><a class="header" href="#时间线决定了什么可以偷懒">时间线决定了什么可以偷懒</a></h2>
-<p>三条线上，能偷的懒不一样：</p>
+<p>One engineering consequence follows: <strong>without the post layer, the other two decay within a quarter.</strong>
+Models are not defeated by opponents; they starve because no new labels arrive. It is also why the
+shipping order in this book is post, then batch, then in: start where labels are cheapest, finish where
+they are most expensive.</p>
+<h2 id="what-each-timeline-is-allowed-to-get-away-with"><a class="header" href="#what-each-timeline-is-allowed-to-get-away-with">What each timeline is allowed to get away with</a></h2>
 <ul>
-<li><strong>事前</strong>可以慢，所以可以解释、可以复核、可以让人签字。代价是解释必须真的存在，不能事后补。</li>
-<li><strong>事中</strong>可以不准，但不能慢、不能挂。所以它接受"降级到规则"，接受"可疑就挑战"，接受模型只覆盖 5% 的流量。</li>
-<li><strong>事后</strong>可以粗，但不能漏。所以它的核心指标不是准确率，而是"漏掉的那些案件，当初有没有进过队列"。</li>
+<li><strong>Pre</strong> can be slow, therefore it can explain, review and be signed. The price is that the explanation
+has to genuinely exist, not be reconstructed afterwards.</li>
+<li><strong>In</strong> can be inaccurate, but it cannot be slow and it cannot be down. So it accepts degrading to
+rules, accepts challenging anything suspicious, and accepts a model that only sees five percent of
+traffic.</li>
+<li><strong>Post</strong> can be coarse, but it cannot miss. Its headline metric is therefore not accuracy but "were the
+cases we later found ever in the queue at the time".</li>
 </ul>
-<p>一句话：<strong>事前买解释，事中买速度，事后买覆盖。</strong> 三样东西互相冲突，所以才要三套系统。</p>
-<h2 id="交界处的两个坑"><a class="header" href="#交界处的两个坑">交界处的两个坑</a></h2>
-<p><strong>第一个坑：把事后的标签当实时的用。</strong> 一个字段 T+1 才更新，被当成实时特征，离线指标会非常好看。
-这是第 7 章 as-of 那一节要解决的核心问题。</p>
-<p><strong>第二个坑：用事中的口径考核事后。</strong> 事中的 KPI 是"固定误拒率下的损失下降"，
-事后的 KPI 是"队列里的人审通过率"和"漏报率"。把两者平均成一个"风控准确率"，
-得到的数字既不能指导策略，也不能指导排班。</p>
-<p>下一部分回到分类本身：到底是什么在决定一套风控系统长什么样。</p>
+<p>In one line: <strong>pre buys explanation, in buys speed, post buys coverage.</strong> The three conflict, which is
+why there are three systems.</p>
+<h2 id="two-traps-at-the-boundary"><a class="header" href="#two-traps-at-the-boundary">Two traps at the boundary</a></h2>
+<p><strong>The first trap: using a post-hoc label as if it were real-time.</strong> A field that settles at T+1 is
+treated as a live feature, and the offline numbers become beautiful. Chapter 7 exists to prevent this.</p>
+<p><strong>The second trap: holding post to an in-flight metric.</strong> The in-flight KPI is loss reduction at a fixed
+false-decline rate; the post KPI is queue precision and miss rate. Average them into one "risk accuracy"
+and you get a number that guides neither policy nor staffing.</p>
+<p>The next part goes back to classification: what actually decides what a risk-control system looks like.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-1-部分--先分类再设计"><a class="header" href="#第-1-部分--先分类再设计">第 1 部分 · 先分类，再设计</a></h1>
-<p>设计一套风控系统之前，第一件事不是选模型，而是判断它属于哪一类。这一部分给出一套不按行业划分的分类法：</p>
+<h1 id="part-1--classify-before-you-design"><a class="header" href="#part-1--classify-before-you-design">Part 1 · Classify before you design</a></h1>
+<p>Before choosing a model, decide what kind of system this is. This part offers a classification that is
+not organised by industry:</p>
 <ul>
-<li>第 3 章：四个变量。标签多久回来、决策要多快、对手会不会主动适应、要不要向监管解释。</li>
-<li>第 4 章：六类风险系统。同一个"风控"，可以是预测、排序、算数、判定四种完全不同的机器。</li>
-<li>第 5 章：七种决策范式，以及每一种的失效边界。</li>
+<li>Chapter 3: four variables. How soon labels arrive, how fast the decision must be, whether the
+opponent adapts, whether a regulator needs a reason.</li>
+<li>Chapter 4: six archetypes. The same word covers four different machines — prediction, ranking,
+arithmetic and judgement.</li>
+<li>Chapter 5: seven decision paradigms, and the boundary where each one stops working.</li>
 </ul>
-<p>分类的意义在于：一旦四个变量的取值确定，架构基本就被确定了；而选错类别，后面每一个技术决定都会拧着来。</p>
+<p>The point of classifying is that once the four values are fixed, the architecture is largely fixed too.
+Pick the wrong class and every later technical decision fights the grain.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-3-章--决定架构的四个变量"><a class="header" href="#第-3-章--决定架构的四个变量">第 3 章 · 决定架构的四个变量</a></h1>
-<p>行业标签不能预测架构。两个都叫"反欺诈"的系统，如果一个要求四十毫秒、标签即时回流，另一个离线批量、
-标签一年才出现，它们的架构没有一处相同。</p>
-<p>真正决定架构的是四个变量。这一章把它们讲清楚，因为后面每一章的设计都写在它们的取值上。</p>
-<h2 id="变量一标签可得性与延迟"><a class="header" href="#变量一标签可得性与延迟">变量一：标签可得性与延迟</a></h2>
+<h1 id="chapter-3--four-variables-that-decide-the-architecture"><a class="header" href="#chapter-3--four-variables-that-decide-the-architecture">Chapter 3 · Four variables that decide the architecture</a></h1>
+<p>An industry label does not predict an architecture. Two systems both called "anti-fraud" — one with a
+forty-millisecond deadline and labels that return immediately, one offline and batch with labels that
+arrive a year later — have no architecture in common.</p>
+<p>Four variables do the predicting. This chapter states them, because every later design in this book hangs
+off their values.</p>
+<h2 id="variable-one-label-availability-and-delay"><a class="header" href="#variable-one-label-availability-and-delay">Variable one: label availability and delay</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>取值</th><th>典型场景</th><th>决定了什么</th></tr>
+<tr><th>value</th><th>typical case</th><th>what it fixes</th></tr>
 </thead>
 <tbody>
-<tr><td>即时（秒级）</td><td>内容审核、验证码挑战结果</td><td>可以做在线学习，能当天下结论</td></tr>
-<tr><td>数天</td><td>交易欺诈（拒付、投诉）</td><td>迭代以周为单位，必须靠规则先撑住</td></tr>
-<tr><td>数月</td><td>授信、信贷（表现期 6–12 个月）</td><td>迭代以季度为单位，校准与版本治理比模型重要</td></tr>
-<tr><td>永不可得</td><td>部分合规判定</td><td>只能做异常检测加人审，谈不上监督学习</td></tr>
+<tr><td>instant</td><td>content moderation, challenge outcomes</td><td>online learning is possible; conclusions today</td></tr>
+<tr><td>days</td><td>transaction fraud (chargebacks, complaints)</td><td>iteration in weeks; rules must hold the line meanwhile</td></tr>
+<tr><td>months</td><td>credit (a 6–12 month outcome window)</td><td>iteration in quarters; calibration and version governance dominate the model</td></tr>
+<tr><td>never</td><td>parts of compliance adjudication</td><td>anomaly detection plus review; supervised learning is not on the table</td></tr>
 </tbody>
 </table>
 </div>
-<p>这一条是四个变量里最硬的约束。没有标签，就没有监督学习；标签延迟多久，模型迭代就只能多快。
-任何声称"我们做了实时反欺诈模型"的系统，都要先问一句：实时回来的那个标签，真的是标签吗？</p>
-<h2 id="变量二决策时效"><a class="header" href="#变量二决策时效">变量二：决策时效</a></h2>
+<p>This is the hardest constraint of the four. No labels, no supervised learning; a month of label delay
+means the model can only be iterated monthly. Anyone claiming "we run a real-time anti-fraud model" should
+be asked one question: is the thing that comes back in real time actually a label?</p>
+<h2 id="variable-two-decision-latency"><a class="header" href="#variable-two-decision-latency">Variable two: decision latency</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>取值</th><th>预算</th><th>技术上限</th></tr>
+<tr><th>value</th><th>budget</th><th>ceiling on the stack</th></tr>
 </thead>
 <tbody>
-<tr><td>毫秒级</td><td>单笔 P99 100 ms，决策本身 30–50 ms</td><td>只允许点查与轻量模型；跨服务聚合、大模型概然出局</td></tr>
-<tr><td>秒级</td><td>1–10 s</td><td>可以多服务调用、可以图查询</td></tr>
-<tr><td>分钟级</td><td>可排队</td><td>可以调用重模型</td></tr>
-<tr><td>批量</td><td>T+1 或按需</td><td>可以全量重算、可以回测</td></tr>
+<tr><td>milliseconds</td><td>P99 100 ms end to end, 30–50 ms for the decision</td><td>point lookups and light models only; cross-service aggregation and LLMs are out before the discussion starts</td></tr>
+<tr><td>seconds</td><td>1–10 s</td><td>multiple service calls, graph queries</td></tr>
+<tr><td>minutes</td><td>queueable</td><td>a heavy model is affordable</td></tr>
+<tr><td>batch</td><td>T+1 or on demand</td><td>full recomputation, backtesting</td></tr>
 </tbody>
 </table>
 </div>
-<p>时效不是"越快越好"，而是<strong>越快越贵</strong>。把它写死在设计的第一天，是因为后面改不动：
-一个为批量设计的特征存储，没法回填成点查路径。</p>
-<h2 id="变量三对手是否主动适应"><a class="header" href="#变量三对手是否主动适应">变量三：对手是否主动适应</a></h2>
+<p>Faster is not better; faster is more expensive. It is written down on the first day because it cannot be
+changed later: a feature store designed for batch cannot be back-filled into a point-lookup path.</p>
+<h2 id="variable-three-does-the-opponent-adapt"><a class="header" href="#variable-three-does-the-opponent-adapt">Variable three: does the opponent adapt</a></h2>
 <ul>
-<li><strong>被动</strong>：违约、设备老化、工艺漂移。分布会变，但没有人对着你的策略调参数。</li>
-<li><strong>主动</strong>：欺诈、套现、薅羊毛、对抗性作弊。每上线一条策略，都是给对手出一道题。</li>
+<li><strong>Passive</strong> — default, wear, process drift. The distribution moves; nobody is tuning against your policy.</li>
+<li><strong>Active</strong> — fraud, cash-out, promotion abuse, adversarial cheating. Every policy you ship is a
+question the opponent answers.</li>
 </ul>
-<p>主动对手带来两个特殊要求：迭代必须按周计；监控必须包含"被绕过的迹象"。
-第二点尤其容易漏——损失金额通常是几周后才体现的指标，而"拒绝率突然下降、挑战通过率突然上升"是当天的指标。</p>
-<h2 id="变量四解释的强制性"><a class="header" href="#变量四解释的强制性">变量四：解释的强制性</a></h2>
+<p>An active opponent brings two extra requirements: iteration measured in weeks, and monitoring that
+includes the evidence of bypass. The second is the one usually missing — loss is a weeks-late metric,
+while "block rate dropped and challenge pass rate rose" is a same-day one.</p>
+<h2 id="variable-four-how-mandatory-explanation-is"><a class="header" href="#variable-four-how-mandatory-explanation-is">Variable four: how mandatory explanation is</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>取值</th><th>例子</th><th>模型族约束</th></tr>
+<tr><th>value</th><th>example</th><th>model family</th></tr>
 </thead>
 <tbody>
-<tr><td>监管要求逐条理由</td><td>授信拒绝、保险定价</td><td>评分卡、规则，或带约束的可解释模型</td></tr>
-<tr><td>内部审计可解释</td><td>支付风控</td><td>特征级归因即可，黑箱可接受但有成本</td></tr>
-<tr><td>无要求</td><td>内部实验、离线探索</td><td>自由</td></tr>
+<tr><td>a regulator requires a per-case reason</td><td>credit declines, insurance pricing</td><td>scorecard, rules, or a constrained interpretable model</td></tr>
+<tr><td>internal audit requires traceability</td><td>payment risk</td><td>feature-level attribution is enough; a black box is allowed but costs</td></tr>
+<tr><td>none</td><td>internal experiments, offline exploration</td><td>whatever works</td></tr>
 </tbody>
 </table>
 </div>
-<p>这一条经常被当成"软要求"，直到第一次监管检查。它决定的不只是模型选型，还有整个决策日志的粒度：
-要给出"依据哪条规则"，日志里就必须存规则版本；要给出"这个特征的贡献"，日志里就必须存特征快照。</p>
-<h2 id="四维一起看"><a class="header" href="#四维一起看">四维一起看</a></h2>
-<p>四个变量确定的不是"用什么算法"，而是<strong>什么不可能</strong>：</p>
+<p>This one is treated as a soft requirement until the first regulatory review. It fixes more than the model:
+it fixes the granularity of the decision log. To answer "which rule", the log has to store the rule
+version; to answer "what was this feature's contribution", it has to store the feature snapshot.</p>
+<h2 id="reading-the-four-together"><a class="header" href="#reading-the-four-together">Reading the four together</a></h2>
+<p>What the four fix is not "which algorithm", but <strong>what is impossible</strong>:</p>
 <ul>
-<li>毫秒级 + 主动对手 → 大模型不可能在决策主路上；</li>
-<li>数月标签 + 监管解释 → 深度模型在这个场景里收益小、成本高；</li>
-<li>永不可得标签 + 高误报成本 → 只能排序 + 人审，不能自动化处置。</li>
+<li>milliseconds plus an active opponent → an LLM cannot be on the decision path;</li>
+<li>months of label delay plus a regulatory reason → deep models bring little and cost a lot;</li>
+<li>no labels plus an expensive false alarm → ranking and human review, never automated disposition.</li>
 </ul>
-<p>下一章把这四个变量落到六类具体的系统上。</p>
+<p>The next chapter lands these four variables on six concrete systems.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-4-章--六类风险系统同一个词不同的机器"><a class="header" href="#第-4-章--六类风险系统同一个词不同的机器">第 4 章 · 六类风险系统：同一个词，不同的机器</a></h1>
+<h1 id="chapter-4--six-archetypes-one-word-different-machines"><a class="header" href="#chapter-4--six-archetypes-one-word-different-machines">Chapter 4 · Six archetypes: one word, different machines</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题"><a class="header" href="#本章要回答的问题">本章要回答的问题</a></h2>
-<p>同样是"风控系统"，为什么有些要预测、有些要排序、有些只要算数？</p>
-<h2 id="提纲"><a class="header" href="#提纲">提纲</a></h2>
+<h2 id="the-question-it-answers"><a class="header" href="#the-question-it-answers">The question it answers</a></h2>
+<p>Why do some systems called "risk control" need prediction, others need ranking, and others need nothing
+but arithmetic?</p>
+<h2 id="outline"><a class="header" href="#outline">Outline</a></h2>
 <ol>
-<li><strong>信用风险</strong>：稀疏标签、表现期长、拒绝样本缺失；评分卡与校准。</li>
-<li><strong>交易与账户欺诈</strong>：极稀正样本、毫秒时效、主动对手；漏斗、挑战、图特征。</li>
-<li><strong>反洗钱与制裁筛查</strong>：名单确定、可疑模糊、人审产能是瓶颈；排序与案件。</li>
-<li><strong>市场与流动性风险</strong>：数值连续、可回测、口径由监管定义；这是算数问题，不是预测问题。</li>
-<li><strong>合规与内控</strong>：事件型、事后可见；解释与留痕是硬约束，不是加分项。</li>
-<li><strong>工业与质量风险</strong>：传感器与图像标签、误报的代价是停机；机理模型 + 异常检测。</li>
+<li><strong>Credit risk</strong> — sparse labels, a long outcome window, a missing rejected population; scorecards and
+calibration.</li>
+<li><strong>Transaction and account fraud</strong> — very sparse positives, a millisecond deadline, an active opponent;
+funnels, challenges, graph features.</li>
+<li><strong>AML and sanctions screening</strong> — a certain list, uncertain suspicion, reviewer capacity as the
+bottleneck; ranking and cases.</li>
+<li><strong>Market and liquidity risk</strong> — continuous, backtestable, defined by a regulator; an arithmetic
+problem, not a prediction one.</li>
+<li><strong>Compliance and internal control</strong> — event-shaped and visible only afterwards; explanation and the
+audit trail are constraints, not extras.</li>
+<li><strong>Industrial and quality risk</strong> — sensor and image labels, where a false alarm means stopping the
+line; mechanistic models plus anomaly detection.</li>
 </ol>
-<h2 id="本章的判据"><a class="header" href="#本章的判据">本章的判据</a></h2>
-<p>读完之后，你应该能把一个陌生需求在三十秒内归到某一类，并说出它最重要的那个约束。</p>
+<h2 id="the-test-for-the-chapter"><a class="header" href="#the-test-for-the-chapter">The test for the chapter</a></h2>
+<p>After reading it you should be able to place an unfamiliar requirement in one of the six within thirty
+seconds, and name its governing constraint.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-5-章--七种决策范式的失效边界"><a class="header" href="#第-5-章--七种决策范式的失效边界">第 5 章 · 七种决策范式的失效边界</a></h1>
+<h1 id="chapter-5--seven-decision-paradigms-and-where-each-fails"><a class="header" href="#chapter-5--seven-decision-paradigms-and-where-each-fails">Chapter 5 · Seven decision paradigms and where each fails</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题-1"><a class="header" href="#本章要回答的问题-1">本章要回答的问题</a></h2>
-<p>规则、评分卡、GBDT、异常检测、图、序列模型、运筹优化——每一种在什么条件下会失效？</p>
-<h2 id="提纲-1"><a class="header" href="#提纲-1">提纲</a></h2>
+<h2 id="the-question-it-answers-1"><a class="header" href="#the-question-it-answers-1">The question it answers</a></h2>
+<p>Rules, scorecards, gradient boosting, anomaly detection, graphs, sequence models, optimisation — under
+what conditions does each one stop working?</p>
+<h2 id="outline-1"><a class="header" href="#outline-1">Outline</a></h2>
 <ol>
-<li>规则与策略表：冷启动与强约束的唯一选择，失效于规则数量过百后的互相冲突。</li>
-<li>评分卡（LR + WOE）：可解释与稳定，失效于交互项与新型手法。</li>
-<li>监督 GBDT：表格数据的默认答案，失效于特征工程与标签质量。</li>
-<li>无监督异常检测：冷启动与新型手法，失效于没有绝对阈值、必须人审回流。</li>
-<li>图与关系推理：团伙、环路、担保圈，失效于构图成本与时效。</li>
-<li>行为序列模型：盗号、羊毛党，失效于埋点质量与解释性。</li>
-<li>运筹与策略搜索：限额分配、定价，失效于损失函数不可量化。</li>
+<li>Rules and policy tables: the only choice for a cold start and for hard constraints; they fail once the
+rule count passes a few hundred and the rules start contradicting each other.</li>
+<li>Scorecards (logistic regression with WOE): explainable and stable; weak on interactions and slow
+against new methods.</li>
+<li>Supervised gradient boosting: the default answer for tabular data; entirely dependent on features and
+label quality.</li>
+<li>Unsupervised anomaly detection: cold starts and novel methods; no absolute threshold, so it needs a
+review loop to close.</li>
+<li>Graph and relational inference: rings, cycles, guarantee circles; expensive to construct and to keep
+fresh.</li>
+<li>Behavioural sequence models: account takeover and promotion abuse; depends on event-level telemetry
+and explains poorly.</li>
+<li>Operations research and policy search: limit allocation and pricing; assumes the loss function is
+quantifiable, which in risk it frequently is not.</li>
 </ol>
-<h2 id="本章的判据-1"><a class="header" href="#本章的判据-1">本章的判据</a></h2>
-<p>每讲一种，都要给出一个"它看起来能用、其实已经失效"的真实形态。没有这一段的范式介绍，读了等于没读。</p>
+<h2 id="the-test-for-the-chapter-1"><a class="header" href="#the-test-for-the-chapter-1">The test for the chapter</a></h2>
+<p>Every paradigm needs one worked example of the shape where it <em>looks</em> applicable and has already failed.
+A section without that example is a table of contents, not a chapter.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-2-部分--三个决策面"><a class="header" href="#第-2-部分--三个决策面">第 2 部分 · 三个决策面</a></h1>
-<p>这一部分按第 2 章的三条时间线，逐个讲设计。每一章的结构相同：先给约束，再给分层，再给"什么不能做"。</p>
+<h1 id="part-2--the-three-decision-surfaces"><a class="header" href="#part-2--the-three-decision-surfaces">Part 2 · The three decision surfaces</a></h1>
+<p>Following the three timelines from chapter 2, this part designs each surface in turn. Every chapter has
+the same shape: the constraint first, then the layering, then what the surface must not do.</p>
 <ul>
-<li>第 6 章：事中。四十毫秒的预算怎么花，特征分三层，漏斗为什么必须是漏斗。</li>
-<li>第 7 章：批量。as-of 的语义、评分卡与校准、策略矩阵与拒绝推断。</li>
-<li>第 8 章：事后。四种发现手段、排序为什么比发现更难、案件与人审工作台。</li>
+<li>Chapter 6: in-flight. How to spend forty milliseconds, three classes of feature, and why the funnel
+has to be a funnel.</li>
+<li>Chapter 7: batch. As-of semantics, scorecards and calibration, strategy matrices and reject inference.</li>
+<li>Chapter 8: post-hoc. Four ways to find, why ranking is harder than finding, cases and the review
+workbench.</li>
 </ul>
-<p>三章之间不要横向抄结构。它们的约束不同，能偷的懒也不同。</p>
+<p>Do not copy structure across the three. Their constraints differ, and so does what each one is allowed
+to get away with.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-6-章--事中把-40-毫秒花在哪儿"><a class="header" href="#第-6-章--事中把-40-毫秒花在哪儿">第 6 章 · 事中：把 40 毫秒花在哪儿</a></h1>
+<h1 id="chapter-6--in-flight-spending-the-40-milliseconds"><a class="header" href="#chapter-6--in-flight-spending-the-40-milliseconds">Chapter 6 · In-flight: spending the 40 milliseconds</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题-2"><a class="header" href="#本章要回答的问题-2">本章要回答的问题</a></h2>
-<p>一个百毫秒的请求，扣掉网关、下游与网络，只剩三四毫秒给决策——这些时间该怎么分配？</p>
-<h2 id="提纲-2"><a class="header" href="#提纲-2">提纲</a></h2>
+<h2 id="the-question-it-answers-2"><a class="header" href="#the-question-it-answers-2">The question it answers</a></h2>
+<p>A hundred-millisecond request loses most of its budget to the gateway, the downstream calls and the
+network. What is left, and how is it allocated?</p>
+<h2 id="outline-2"><a class="header" href="#outline-2">Outline</a></h2>
 <ol>
-<li><strong>预算表</strong>：整链路 100 ms，网关 15，下行 20，网络抖动 15，决策剩 30–50。超了就是事故，不是慢。</li>
-<li><strong>特征分三层</strong>：请求内（直接算）、近线（只准点查）、离线（允许滞后）。铁律：在线链路禁止聚合与 join。</li>
-<li><strong>漏斗</strong>：名单 → 硬规则 → 轻模型 → 仅对可疑区间跑重模型。分层的意义是让 99% 的流量走最便宜的路径。</li>
-<li><strong>四个出口</strong>：放行、挑战、拦截、转人工。挑战是独立出口，不是错误处理。</li>
-<li><strong>降级路径</strong>：特征服务挂、模型服务挂、策略加载失败，三种情况的答案必须事先写死在配置里。</li>
+<li><strong>The budget table</strong> — 100 ms end to end: gateway 15, downstream 20, network jitter 15, leaving 30–50
+for the decision. Overrunning is an incident, not slowness.</li>
+<li><strong>Three feature classes</strong> — in-request (computed inline), near-line (point lookups only), offline
+(staleness tolerated). The rule: no aggregation and no join on the hot path.</li>
+<li><strong>The funnel</strong> — lists, then hard rules, then a light model, then a heavy model on the suspicious band
+only. The point is that most traffic takes the cheapest path.</li>
+<li><strong>Four outcomes</strong> — allow, challenge, block, review. Challenge is a first-class outcome.</li>
+<li><strong>The degradation path</strong> — feature service down, model service down, policy failing to load: three
+cases, each with an answer fixed in configuration in advance.</li>
 </ol>
-<h2 id="配套代码"><a class="header" href="#配套代码">配套代码</a></h2>
-<p><code>rcf/features.py</code> 的 <code>InMemoryFeatureStore</code> 是"只准点查"的实现：预加载、一次 bisect。
-<code>rcf/decisions.py</code> 的日志格式决定了这一层能不能被复算。</p>
+<h2 id="companion-code"><a class="header" href="#companion-code">Companion code</a></h2>
+<p><code>rcf.features.InMemoryFeatureStore</code> is the point-lookup-only implementation: preloaded, one bisect.
+<code>rcf.decisions</code> defines the log format that decides whether this layer can be recomputed at all.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-7-章--批量as-of-与评分卡"><a class="header" href="#第-7-章--批量as-of-与评分卡">第 7 章 · 批量：as-of 与评分卡</a></h1>
+<h1 id="chapter-7--batch-as-of-semantics-and-scorecards"><a class="header" href="#chapter-7--batch-as-of-semantics-and-scorecards">Chapter 7 · Batch: as-of semantics and scorecards</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题-3"><a class="header" href="#本章要回答的问题-3">本章要回答的问题</a></h2>
-<p>为什么同样的模型，离线看起来很好，上线之后却像换了一个人？</p>
-<h2 id="提纲-3"><a class="header" href="#提纲-3">提纲</a></h2>
+<h2 id="the-question-it-answers-3"><a class="header" href="#the-question-it-answers-3">The question it answers</a></h2>
+<p>Why does the same model look excellent offline and behave like a different model in production?</p>
+<h2 id="outline-3"><a class="header" href="#outline-3">Outline</a></h2>
 <ol>
-<li><strong>as-of 的语义</strong>：每个特征必须能回答"在申请那一刻，这个值是几"。做法是特征版本 + 申请时刻快照，
-而不是拿最新表 join 一下。</li>
-<li><strong>两类实现、一个定义</strong>：离线的追加式观测 + 在线的预加载点查，两者必须给出同一个答案。
-仓库里的 <code>consistency_check</code> 就是这条契约的检查器。</li>
-<li><strong>评分卡与 GBDT 的分工</strong>：一个负责解释与稳定，一个负责判别力与交叉验证；两者差距大时要查原因，不是取高的。</li>
-<li><strong>校准</strong>：分数必须能变成概率，否则定价与拨备全错。校准误差比 AUC 重要。</li>
-<li><strong>策略矩阵</strong>：不是一条 cutoff，而是风险等级 × 客户价值的矩阵；它是业务与风险共管的配置资产。</li>
-<li><strong>拒绝推断</strong>：被拒的人没有表现，不处理，模型会系统性低估风险，且越收越偏。</li>
+<li><strong>What as-of means</strong> — every feature answers "what was this value at the instant of application". The
+implementation is feature versioning plus a snapshot at decision time, not a join against the latest
+table.</li>
+<li><strong>Two implementations, one definition</strong> — append-only observations offline, a preloaded point lookup
+online, and both must answer identically. <code>rcf.features.consistency_check</code> is that contract's checker.</li>
+<li><strong>Scorecard and gradient boosting, divided by job</strong> — one carries explanation and stability, the other
+carries discrimination. A large gap between them is a reason to investigate, not to keep the higher
+number.</li>
+<li><strong>Calibration</strong> — a score must become a probability, or pricing and provisioning are both wrong.
+Calibration error matters more than AUC.</li>
+<li><strong>The strategy matrix</strong> — not a single cut-off, but risk grade crossed with customer value and
+requested amount. It is a configuration asset owned jointly by business and risk.</li>
+<li><strong>Reject inference</strong> — the rejected population has no outcome; ignore that and the model
+systematically underestimates risk, increasingly so as the policy tightens.</li>
 </ol>
-<h2 id="本章的判据-2"><a class="header" href="#本章的判据-2">本章的判据</a></h2>
-<p>读完能自己写出一行代码，回答"这个客户在 2025-03-01 申请时，他过去 90 天的逾期次数是多少"。</p>
+<h2 id="the-test-for-the-chapter-2"><a class="header" href="#the-test-for-the-chapter-2">The test for the chapter</a></h2>
+<p>You should finish able to write the line that answers "how many delinquencies did this customer have in
+the 90 days before 2025-03-01".</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-8-章--事后排序才是稀缺资源"><a class="header" href="#第-8-章--事后排序才是稀缺资源">第 8 章 · 事后：排序才是稀缺资源</a></h1>
+<h1 id="chapter-8--post-hoc-ranking-is-the-scarce-resource"><a class="header" href="#chapter-8--post-hoc-ranking-is-the-scarce-resource">Chapter 8 · Post-hoc: ranking is the scarce resource</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题-4"><a class="header" href="#本章要回答的问题-4">本章要回答的问题</a></h2>
-<p>发现一万条可疑和发现十条可疑，为什么对人审没有区别？</p>
-<h2 id="提纲-4"><a class="header" href="#提纲-4">提纲</a></h2>
+<h2 id="the-question-it-answers-4"><a class="header" href="#the-question-it-answers-4">The question it answers</a></h2>
+<p>Finding ten thousand suspicious items and finding ten are the same output if a reviewer can clear forty a
+day. So what is the engineering work?</p>
+<h2 id="outline-4"><a class="header" href="#outline-4">Outline</a></h2>
 <ol>
-<li><strong>产能算术</strong>：人一天只能看四十条。所以工程的重点不是"找出来"，而是"排出去"。</li>
-<li><strong>四种发现手段</strong>：规则回溯、无监督异常、图挖掘、序列模式。各自擅长什么，各自的盲区。</li>
-<li><strong>排序函数</strong>：风险分 × 新颖度 × 金额影响 × 是否与已知团伙相连。最典型的失败是被金额绑架，
-小额但手法全新的案件永远排不上。</li>
-<li><strong>工作台</strong>：一屏内给出主体与关系图、时间线、关键流水、命中理由、相似历史案件。</li>
-<li><strong>标签回流</strong>：人审结论是整套体系唯一稳定的标签源；这条链路断掉，前两层三个月内退化。</li>
-<li><strong>漏报率</strong>：最该监控、最常缺失的指标——"事后发现的案件，当初有没有进过队列"。</li>
+<li><strong>The capacity arithmetic</strong> — forty cases a day. The work is therefore not discovery but ordering.</li>
+<li><strong>Four ways to find</strong> — retroactive rule sweeps, unsupervised anomaly detection, graph mining,
+sequence patterns. What each is good at, and what each cannot see.</li>
+<li><strong>The ranking function</strong> — risk score, novelty, monetary impact, proximity to a known ring. The
+characteristic failure is impact dominance: a small-value case using an unseen method never reaches
+the top.</li>
+<li><strong>The workbench</strong> — subject and graph, timeline, key transactions, the reason it was surfaced, similar
+historical cases, all on one screen.</li>
+<li><strong>Label return</strong> — reviewer conclusions are the only stable label source in the whole stack. Break
+that path and the other two surfaces degrade within a quarter.</li>
+<li><strong>The miss rate</strong> — the metric most worth having and most often absent: cases found later that had
+earlier entered the queue and were never worked.</li>
 </ol>
-<h2 id="配套代码-1"><a class="header" href="#配套代码-1">配套代码</a></h2>
-<p><code>rcf/evaluation.py</code> 的 operating point 口径，用在这里就是"在固定队列长度下的命中率"，
-而不是 AUC。</p>
+<h2 id="companion-code-1"><a class="header" href="#companion-code-1">Companion code</a></h2>
+<p>The operating-point discipline in <code>rcf.evaluation</code> means "precision at a fixed queue size" here, not AUC.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-3-部分--对抗与评估"><a class="header" href="#第-3-部分--对抗与评估">第 3 部分 · 对抗与评估</a></h1>
-<p>这一部分回答一个最容易被含糊过去的问题：这套东西到底有多抗打？</p>
-<p>答案不是"很鲁棒"，也不是"无法测量"。诚实的答案是三个可比的数：<strong>被绕过要花多少钱、策略多久失效、对已知手法会不会退化。</strong></p>
+<h1 id="part-3--adversary-and-evaluation"><a class="header" href="#part-3--adversary-and-evaluation">Part 3 · Adversary and evaluation</a></h1>
+<p>This part answers the question most often left vague: how hard is this thing to beat?</p>
+<p>The answer is neither "it is robust" nor "it cannot be measured". The honest answer is three comparable
+numbers: <strong>what it costs to get around us, how quickly the policy stops working, and whether we regress
+against methods we already knew.</strong></p>
 <ul>
-<li>第 9 章：为什么"写一个对手"是错的路，以及替代方案是什么。</li>
-<li>第 10 章：成本曲线、弹性与半衰期，三个指标各自的定义与陷阱。</li>
-<li>第 11 章：两套基线，以及为什么每个指标都必须挂在 operating point 上。</li>
-</ul>
-<div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-9-章--没有活对手时测什么"><a class="header" href="#第-9-章--没有活对手时测什么">第 9 章 · 没有活对手时测什么</a></h1>
-<blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
-</blockquote>
-<h2 id="本章要回答的问题-5"><a class="header" href="#本章要回答的问题-5">本章要回答的问题</a></h2>
-<p>公开数据里没有活的对手，标签是提前标好的。那么"抗不抗打"这件事还能测吗？</p>
-<h2 id="提纲-5"><a class="header" href="#提纲-5">提纲</a></h2>
-<ol>
-<li><strong>先放弃一个目标</strong>：鲁棒性不可证。即使有活对手，你也只能测特定攻击族下的退化。</li>
-<li><strong>换一个问题</strong>：绕过要花多少钱、多久失效、会不会退化。三个都能测，且都可比。</li>
-<li><strong>为什么"写一个对手"是错的路</strong>：一个对手 = 一个假设；换模型数字就换。
-RL 会学出"数学最优、现实不存在"的扰动；LLM 会生成"看起来很像但执行不了"的攻击。</li>
-<li><strong>数据必须先具备的性质</strong>：语义化、有取值域的字段。匿名主成分上做扰动没有现实含义，
-成本函数定义不出来——这条决定了很多公开数据集根本不适合做对抗实验。</li>
-<li><strong>攻击注册表</strong>：每个手法一个固定种子的生成器，进 CI，对每个策略版本重跑。
-这是唯一能长期维持的形态：每次改策略，已知手法都不会悄悄失效。</li>
-</ol>
-<div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-10-章--成本曲线弹性与半衰期"><a class="header" href="#第-10-章--成本曲线弹性与半衰期">第 10 章 · 成本曲线、弹性与半衰期</a></h1>
-<blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
-</blockquote>
-<h2 id="本章要回答的问题-6"><a class="header" href="#本章要回答的问题-6">本章要回答的问题</a></h2>
-<p>"绕过要花多少钱"这句话，怎么变成一个能写进报告的数？</p>
-<h2 id="提纲-6"><a class="header" href="#提纲-6">提纲</a></h2>
-<ol>
-<li><strong>成本单位</strong>：等待的月数、花掉的钱、让掉的吞吐、投入的工时、更换的工具、选择的地域。
-混成一个标量只允许用于画图，且必须把权重写在旁边。</li>
-<li><strong>EC@50%</strong>：让某个手法的成功率到一半，所需的最小成本。报告成曲线，不是一个数。</li>
-<li><strong>成本弹性</strong>：成功率对成本的斜率。陡，说明要花很多钱才见效。</li>
-<li><strong>半衰期</strong>：在漂移重放下，损失降幅回落到一半所需的月数。只有两个评估期时，半衰期不可辨识——
-报序列，别拟合两点。</li>
-<li><strong>反指标</strong>：鲁棒性得分、对抗 AUC、单个手法成功率冒充整个攻击族、没有成本的无约束扰动。</li>
-</ol>
-<h2 id="本章的判据-3"><a class="header" href="#本章的判据-3">本章的判据</a></h2>
-<p>读完能回答："我们的策略比上一版更难绕，但衰减更快"——这句话背后需要哪几个数。</p>
-<div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-11-章--两套基线与-operating-point"><a class="header" href="#第-11-章--两套基线与-operating-point">第 11 章 · 两套基线与 operating point</a></h1>
-<blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
-</blockquote>
-<h2 id="本章要回答的问题-7"><a class="header" href="#本章要回答的问题-7">本章要回答的问题</a></h2>
-<p>一个新方法"有效"，到底是对谁有效？</p>
-<h2 id="提纲-7"><a class="header" href="#提纲-7">提纲</a></h2>
-<ol>
-<li><strong>两套基线，不能合并</strong>：朴素内部基线（证明复杂度是挣来的）与 incumbent（证明这个东西存在的理由）。</li>
-<li><strong>operating point 纪律</strong>：每个决策指标都挂在固定误拒率、固定通过率或固定队列长度上。</li>
-<li><strong>AUC 的位置</strong>：只能作为诊断，且必须和 operating point 数一起出现。</li>
-<li><strong>为什么事后的 AUC 是假的</strong>：标签来自人审，人审只看过队列里的东西，AUC 可以一直很好看而系统一直在漏。</li>
-<li><strong>切分协议</strong>：事中按时间切、批量按放款月切且同账龄比较、事后按案件整体切（不能按交易切，会漏）。</li>
-<li><strong>证据包</strong>：报告必须能从产物重新生成；手工敲进正文的数字不算结果。</li>
-</ol>
-<h2 id="配套代码-2"><a class="header" href="#配套代码-2">配套代码</a></h2>
-<p><code>rcf/evaluation.py</code> 提供 <code>confusion</code>、<code>threshold_at_false_decline</code>、<code>write_bundle</code> 与
-<code>render_report</code>；<code>render_report</code> 只读证据包，读不到就报错——这就是"数字必须来自产物"的实现。</p>
-<div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-4-部分--底座"><a class="header" href="#第-4-部分--底座">第 4 部分 · 底座</a></h1>
-<p>前三个部分讲的是三个面各自怎么设计。这一部分讲它们为什么能共用一套底座，以及这套底座到底包含什么。</p>
-<ul>
-<li>第 12 章：五个契约。事件、as-of 特征、决策日志与回放、证据包、数据清单。</li>
-<li>第 13 章：一套底座能不能撑住三种延迟——这是整个仓库真正要回答的问题，也是它的证伪条件。</li>
+<li>Chapter 9: why "write an adversary" is the wrong path, and what replaces it.</li>
+<li>Chapter 10: cost curves, elasticity and half-life — definitions and traps.</li>
+<li>Chapter 11: two baselines, and why every metric has to hang off an operating point.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-12-章--五个契约"><a class="header" href="#第-12-章--五个契约">第 12 章 · 五个契约</a></h1>
-<p>这一章是全书的落点：前面讲的所有设计，最后都要收敛成几个<strong>约束</strong>。不是框架，不是插件体系，是约束——
-因为它们有一个共同特征：<strong>晚做就得重写</strong>。</p>
-<p>判断一个东西该不该进底座，只有一个测试：<strong>推迟它，会不会逼着改 schema、改查询路径、改日志格式？</strong>
-会，就现在做；不会，就等第二个真实用例出现。</p>
-<p>仓库里的 <code>rcf/</code> 就是这五个契约的可执行版本。</p>
-<h2 id="一事件一件事发生了长什么样"><a class="header" href="#一事件一件事发生了长什么样">一、事件：一件事发生了，长什么样</a></h2>
+<h1 id="chapter-9--what-to-measure-with-no-live-opponent"><a class="header" href="#chapter-9--what-to-measure-with-no-live-opponent">Chapter 9 · What to measure with no live opponent</a></h1>
+<blockquote>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
+</blockquote>
+<h2 id="the-question-it-answers-5"><a class="header" href="#the-question-it-answers-5">The question it answers</a></h2>
+<p>Public datasets contain no live opponent; the labels are pre-assigned. Can "how hard is this to beat" be
+measured at all?</p>
+<h2 id="outline-5"><a class="header" href="#outline-5">Outline</a></h2>
+<ol>
+<li><strong>Give up one goal first</strong> — robustness is not provable. Even with a live opponent you can only measure
+degradation under a named attack family.</li>
+<li><strong>Change the question</strong> — what does evasion cost, how fast does the policy decay, does it regress
+against known methods. All three are measurable and comparable.</li>
+<li><strong>Why "write an adversary" is the wrong path</strong> — one adversary is one assumption, and its numbers do
+not travel. Reinforcement learning finds perturbations that are optimal and impossible; an LLM writes
+attacks that are plausible and unexecutable.</li>
+<li><strong>The property the data must have</strong> — semantic features with stated domains. A perturbation of an
+anonymised component corresponds to nothing an attacker can buy, wait for or configure, so no cost
+function exists.</li>
+<li><strong>The attack registry</strong> — one fixed-seed generator per method, run in CI against every policy version.
+That is the durable form: known methods never quietly stop working.</li>
+</ol>
+<h2 id="the-test-for-the-chapter-3"><a class="header" href="#the-test-for-the-chapter-3">The test for the chapter</a></h2>
+<p>You should be able to say which of "cost to evade", "decay", "no regression" a proposed experiment
+measures — and which claims it still cannot support.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="chapter-10--cost-curves-elasticity-half-life"><a class="header" href="#chapter-10--cost-curves-elasticity-half-life">Chapter 10 · Cost curves, elasticity, half-life</a></h1>
+<blockquote>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
+</blockquote>
+<h2 id="the-question-it-answers-6"><a class="header" href="#the-question-it-answers-6">The question it answers</a></h2>
+<p>How does "it costs an attacker money to get around us" become a number that can go in a report?</p>
+<h2 id="outline-6"><a class="header" href="#outline-6">Outline</a></h2>
+<ol>
+<li><strong>Cost units</strong> — months waited, money spent, throughput surrendered, labour hours, tooling changed,
+geography chosen. Blending them into one scalar is allowed for plotting only, with the weights printed
+beside it.</li>
+<li><strong>EC@50%</strong> — the minimum cost at which a method reaches a 50 percent success rate. Reported as a curve,
+never as one number.</li>
+<li><strong>Cost elasticity</strong> — the slope of success against cost. Steep means expensive to beat.</li>
+<li><strong>Half-life</strong> — months until the loss reduction falls to half its peak under drift replay. With only
+two evaluation periods the half-life is unidentified: report the series, do not fit two points.</li>
+<li><strong>Anti-metrics</strong> — a robustness score, an adversarial AUC, one method's success rate standing in for
+the family, and any perturbation with no price.</li>
+</ol>
+<h2 id="the-test-for-the-chapter-4"><a class="header" href="#the-test-for-the-chapter-4">The test for the chapter</a></h2>
+<p>You should be able to defend the sentence "this policy is harder to bypass but decays faster", and say
+which numbers are behind it.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="chapter-11--two-baselines-and-the-operating-point"><a class="header" href="#chapter-11--two-baselines-and-the-operating-point">Chapter 11 · Two baselines and the operating point</a></h1>
+<blockquote>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
+</blockquote>
+<h2 id="the-question-it-answers-7"><a class="header" href="#the-question-it-answers-7">The question it answers</a></h2>
+<p>When a new method is declared "better", better than what, and measured where?</p>
+<h2 id="outline-7"><a class="header" href="#outline-7">Outline</a></h2>
+<ol>
+<li><strong>Two baselines, never merged</strong> — a naive internal one that proves the complexity is earned, and the
+incumbent that proves the work has a reason to exist.</li>
+<li><strong>Operating-point discipline</strong> — every decision metric quoted at a fixed false-decline rate, a fixed
+approval rate, or a fixed queue size.</li>
+<li><strong>Where AUC belongs</strong> — as a diagnostic beside those numbers, never as the headline.</li>
+<li><strong>Why AUC is a lie for a review queue</strong> — labels come from reviewers who only saw what the ranker
+surfaced, so AUC can stay high while the queue misses most of what matters.</li>
+<li><strong>Split protocols</strong> — chronological for in-flight, as-of with equal-age cohorts for batch, and by case
+rather than by transaction for post-hoc.</li>
+<li><strong>Evidence bundles</strong> — a report must regenerate from artefacts; a number typed into prose is not a
+result.</li>
+</ol>
+<h2 id="companion-code-2"><a class="header" href="#companion-code-2">Companion code</a></h2>
+<p><code>rcf.evaluation</code> provides <code>confusion</code>, <code>threshold_at_false_decline</code>, <code>write_bundle</code> and
+<code>render_report</code>. The last one reads only the bundle and raises if a file is missing, which is what makes
+"the number came out of an artefact" testable.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="part-4--the-base"><a class="header" href="#part-4--the-base">Part 4 · The base</a></h1>
+<p>The first three parts are three designs. This part is why they can share one base, and what that base
+contains.</p>
+<ul>
+<li>Chapter 12: five contracts — events, as-of features, the decision log and replay, evidence bundles,
+and the dataset manifest.</li>
+<li>Chapter 13: whether one base can hold three latencies. That is the question this repository actually
+exists to answer, and it comes with a falsifier.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="chapter-12--five-contracts"><a class="header" href="#chapter-12--five-contracts">Chapter 12 · Five contracts</a></h1>
+<p>This chapter is where the book lands. Everything designed in the previous parts converges on a small set
+of <strong>constraints</strong>. Not a framework, not a plugin system — constraints, and they share one property:
+<strong>deferred, they force a rewrite.</strong></p>
+<p>There is exactly one test for what belongs in the base: <strong>would postponing this force a change to a
+schema, a query path or a log format?</strong> If yes, it goes in now. If it only needs a customer, it waits for
+the second real use case.</p>
+<p>The <code>rcf</code> package in this repository is the executable form of the five that pass that test.</p>
+<h2 id="one-the-event--what-something-happened-looks-like"><a class="header" href="#one-the-event--what-something-happened-looks-like">One: the event — what "something happened" looks like</a></h2>
 <p><code>rcf/events.py</code></p>
-<p>一条记录：谁、什么时候、多少钱、什么币种、什么渠道、对手是谁，外加一个保留原始报文的字段。
-三个面读同一份：事中读一次，批量做聚合，事后重建时间线。</p>
-<p>两个属性必须成立，否则后面全塌：</p>
+<p>One record: who, when, how much, in which currency, through which channel, against which counterparty,
+plus a field that preserves the raw payload. Three surfaces read it: in-flight reads it once, batch
+aggregates it, post-hoc rebuilds a timeline from it.</p>
+<p>Two properties have to hold or everything downstream collapses:</p>
 <ul>
-<li><code>event_time</code> 是<strong>带时区的时刻</strong>，不是一个字符串。裸时间戳不是时间点。</li>
-<li><code>to_record()</code> 是<strong>规范化的</strong>，所以两条相等的事件摘要相等。</li>
+<li><code>event_time</code> is a <strong>timezone-aware instant</strong>, not a string. A naive timestamp is not a point in time.</li>
+<li><code>to_record()</code> is <strong>canonical</strong>, so two equal events digest equal.</li>
 </ul>
-<p>还有一个细节值得单独说：<code>from_row</code> 用<strong>按位置的列映射</strong>，而不是按列名。原因很实在——某份公开数据集的交易表
-里有<strong>两个都叫 <code>Account</code> 的列</strong>（转出方与转入方）。按列名读会静默合并，最后画出一张边上方向全错的图。</p>
-<h2 id="二as-of-特征过去某一刻这个值是多少"><a class="header" href="#二as-of-特征过去某一刻这个值是多少">二、as-of 特征：过去某一刻，这个值是多少</a></h2>
+<p>One detail deserves its own paragraph: <code>from_row</code> maps columns <strong>by position</strong>, not by name. The reason is
+concrete — one of the public datasets used here has two columns both called <code>Account</code>, one for the payer
+and one for the payee. Read by name, they collapse silently, and the resulting graph has half its edges
+reversed while looking entirely plausible.</p>
+<h2 id="two-as-of-features--what-this-value-was-at-that-instant"><a class="header" href="#two-as-of-features--what-this-value-was-at-that-instant">Two: as-of features — what this value was, at that instant</a></h2>
 <p><code>rcf/features.py</code></p>
-<p>契约不是"存特征"，而是"回答过去某一刻的值，并且在底层数据更新之后继续回答同一个值"。</p>
-<p>两个实现，一个定义：</p>
+<p>The contract is not "store features". It is "answer what this value was at a past instant, and keep
+answering the same thing after the underlying data changes".</p>
+<p>Two implementations of one definition:</p>
 <ul>
-<li><code>SqliteFeatureStore</code>：离线路径。追加式观测，一行一次观测，所以过去某个答案可以只靠表重建。</li>
-<li><code>InMemoryFeatureStore</code>：在线路径。预加载，一次 bisect，这是唯一装得进四十毫秒的形状。</li>
+<li><code>SqliteFeatureStore</code> — the offline path. Append-only observations, one row per observation, so a past
+answer can be reconstructed from the table alone.</li>
+<li><code>InMemoryFeatureStore</code> — the online path. Preloaded, one bisect per field, which is the only shape that
+fits inside forty milliseconds.</li>
 </ul>
-<p><code>consistency_check</code> 在一组时间点上比较两者。<strong>在线/离线漂移在造成损失之前是看不见的</strong>，
-所以这个比较属于底座，不是"以后再说"。</p>
-<p>这里还有一条容易被忽略的设计：值用 JSON 存，所以 <code>None</code>、<code>0</code>、<code>False</code>、<code>""</code> 彼此可区分。
-<strong>"值等于零"和"我们从未观测到"是两件事</strong>，把两者合并，等于让一个默认值悄悄变成了策略变更。
-代码里用 <code>MISSING</code> 这个哨兵表示后者。</p>
-<h2 id="三决策日志与回放为什么这笔被拒"><a class="header" href="#三决策日志与回放为什么这笔被拒">三、决策日志与回放：为什么这笔被拒</a></h2>
+<p><code>consistency_check</code> compares them on a grid of instants. <strong>An online/offline skew is invisible until it
+has already cost a quarter</strong>, which is why the comparison belongs to the base rather than to a later
+nice-to-have.</p>
+<p>There is a second design decision here worth naming: values are stored as JSON, so <code>None</code>, <code>0</code>, <code>False</code>
+and <code>""</code> remain distinguishable. <strong>"The value is zero" and "we never observed this" are two different
+facts</strong>, and merging them lets a default value become a silent policy change. The code uses a <code>MISSING</code>
+sentinel for the second one.</p>
+<h2 id="three-the-decision-log-and-replay--why-this-was-declined"><a class="header" href="#three-the-decision-log-and-replay--why-this-was-declined">Three: the decision log and replay — why this was declined</a></h2>
 <p><code>rcf/decisions.py</code></p>
-<p>每条决策记录：事件 id、结论、分数、理由、<strong>特征摘要</strong>、策略版本、决策时刻。</p>
-<p>回放的意思是：把这些重新喂回去，得到同一个结论、同一个分数、同一个特征摘要。这条性质可测，
-而且它正是大模型无法进入决策主路的根本原因——同一个输入给不出同一个输出，回放从根上不成立。</p>
-<p>回放失败只有三种可能，代码里刻意区分开：</p>
+<p>Each decision records the event id, the outcome, the score, the reasons, the <strong>feature digest</strong>, the
+policy version and the instant. Replay means: feed those back through the same policy and the same store
+and get the same outcome, the same score and the same digest. That property is testable, and it is
+precisely why a large language model cannot sit on the decision path: the same input does not give the
+same output, so replay fails at the root.</p>
+<p>Replay fails for only three reasons, and the code distinguishes them:</p>
 <ol>
-<li>策略版本变了（预期内的变更，重设基线即可）；</li>
-<li>有迟到观测被回填到决策时刻之前（数据缺陷，这正是"记录决策时刻"而不是"推断"的理由）；</li>
-<li>这条决策从一开始就不可复现（未设种子的随机、读墙钟、调用了模型）。</li>
+<li>the policy version changed — an intended change, which re-baselines the log;</li>
+<li>a late observation was back-dated below the decision instant — a data defect, and the reason
+<code>decided_at</code> is recorded rather than inferred;</li>
+<li>the decision was never reproducible — an unseeded random draw, a wall-clock read, a model call.</li>
 </ol>
-<h2 id="四证据包数字必须来自产物"><a class="header" href="#四证据包数字必须来自产物">四、证据包：数字必须来自产物</a></h2>
+<h2 id="four-the-evidence-bundle--numbers-come-out-of-artefacts"><a class="header" href="#four-the-evidence-bundle--numbers-come-out-of-artefacts">Four: the evidence bundle — numbers come out of artefacts</a></h2>
 <p><code>rcf/evaluation.py</code></p>
-<p>一个证据包是一个目录：<code>dataset.json</code>、<code>config.json</code>、<code>metrics.json</code>、<code>notes.md</code>。
-<code>render_report</code> 只读这个目录，<strong>少一个文件就报错</strong>。</p>
-<p>这就是"报告里的数字必须来自产物"的实现方式：手工敲进正文的数字没有地方住。
-配套的还有 operating point：每个决策指标都挂在固定误拒率上，AUC 只能作为诊断出现在旁边。</p>
-<h2 id="五数据清单实验不许碰说不清来历的数据"><a class="header" href="#五数据清单实验不许碰说不清来历的数据">五、数据清单：实验不许碰说不清来历的数据</a></h2>
+<p>A bundle is a directory: <code>dataset.json</code>, <code>config.json</code>, <code>metrics.json</code>, <code>notes.md</code>. <code>render_report</code> reads
+only that directory and <strong>raises if a file is missing</strong>.</p>
+<p>That is how "the number in the report came out of an artefact" becomes a mechanism instead of a promise:
+a sentence typed into prose has nowhere to live. Alongside it sits the operating point — every decision
+metric quoted at a fixed false-decline rate, with AUC only ever as a diagnostic beside it.</p>
+<h2 id="five-the-dataset-manifest--an-experiment-may-not-touch-data-it-cannot-account-for"><a class="header" href="#five-the-dataset-manifest--an-experiment-may-not-touch-data-it-cannot-account-for">Five: the dataset manifest — an experiment may not touch data it cannot account for</a></h2>
 <p><code>rcf/manifest.py</code></p>
-<p><code>scripts/fetch_datasets.py</code> 写清单：URL、sha256、字节数、行数、列名、抓取时间。
-实验入口先过 <code>require()</code>，没有条目就不许跑。</p>
-<p>这样做的原因是：<strong>可复现性挂在哈希上，不挂在下载脚本上。</strong> 镜像会搬走，许可页会改，
-但只要清单在，那次运行仍然可以从它指名的字节复现出来。</p>
-<h2 id="一条命令验完"><a class="header" href="#一条命令验完">一条命令验完</a></h2>
+<p><code>scripts/fetch_datasets.py</code> writes the manifest: URL, sha256, byte size, row count, columns, retrieval
+time. The experiment entry point passes through <code>require()</code> first; no entry, no run.</p>
+<p>The reason is that <strong>reproducibility attaches to the hash, not to the download script.</strong> Mirrors move and
+licence pages change, but as long as the manifest exists, the run can be reproduced from the bytes it
+names.</p>
+<h2 id="one-command-for-all-five"><a class="header" href="#one-command-for-all-five">One command for all five</a></h2>
 <pre><code class="language-bash">python3 -m rcf.selftest
 </code></pre>
-<p>五个检查，其中两个是<strong>反向对照</strong>：它们断言检查器本身能失败。一个已经悄悄失去"能否定自己"能力的检查器，
-比没有检查器更危险——它会给后面每一步都盖上绿灯。</p>
-<p>下一章是最后一章，也是唯一一个可能推翻整个设计的测试。</p>
+<p>Five checks, two of them <strong>negative controls</strong>: they assert that the checkers themselves can fail. A
+consistency check that has quietly lost the ability to disagree with itself is more dangerous than no
+check at all, because it puts a green light on every step after it.</p>
+<p>The next chapter is the last, and the only one that can refute this entire design.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="第-13-章--一套底座能不能撑住三种延迟"><a class="header" href="#第-13-章--一套底座能不能撑住三种延迟">第 13 章 · 一套底座能不能撑住三种延迟</a></h1>
-<p>这是整个仓库真正要回答的问题，也是它的证伪条件。</p>
-<p>前面五个契约看起来都成立，但那是在"写下来"的意义上成立。真正的问题是：
-<strong>第二个决策面上线的时候，需不需要动底座的内核？</strong></p>
-<h2 id="证伪条件"><a class="header" href="#证伪条件">证伪条件</a></h2>
-<p>验收只有一条，而且是一条可以机械执行的检查：</p>
-<pre><code>git diff &lt;base 目录&gt;   # 第二个面上线后，只应出现新增
+<h1 id="chapter-13--can-one-base-hold-three-latencies"><a class="header" href="#chapter-13--can-one-base-hold-three-latencies">Chapter 13 · Can one base hold three latencies</a></h1>
+<p>This is the question the repository actually exists to answer, and it comes with a falsifier.</p>
+<p>The five contracts in chapter 12 look sound on paper. The real question is different: <strong>when the second
+decision surface goes live, does it have to modify the base?</strong></p>
+<h2 id="the-falsifier"><a class="header" href="#the-falsifier">The falsifier</a></h2>
+<p>There is one acceptance test, and it is mechanically executable:</p>
+<pre><code class="language-bash">git diff rcf/    # after the second surface exists, only additions
 </code></pre>
-<p>新增的是适配器、特征定义、配置。<strong>如果出现对事件、特征、日志、评估四处代码的修改，底座就是错的。</strong>
-那时候正确做法不是加一个特例，而是回去改底座，并把"当初哪里判断错了"记进决策日志。</p>
-<h2 id="为什么这条检查比任何架构图都有用"><a class="header" href="#为什么这条检查比任何架构图都有用">为什么这条检查比任何架构图都有用</a></h2>
-<p>架构图能表达"我们打算这样分层"，但它不能否决你。而 <code>git diff</code> 能。</p>
-<p>设计抽象的时候最常见的失败，是第一个面上线之后觉得自己看懂了，于是抽出一层"通用适配器"。
-第二个面一来，那一层的边界正好错在最需要改的地方——而因为它已经被两个面包裹，改动成本比不抽象更高。
-约束不会犯这个错：事件 schema、as-of 语义、日志格式，这三样是<strong>定义</strong>，不是<strong>抽象</strong>，
-第二个面只能适配它们，不能替它们做决定。</p>
-<h2 id="顺序约束由最难的那个定实现从最容易的开始"><a class="header" href="#顺序约束由最难的那个定实现从最容易的开始">顺序：约束由最难的那个定，实现从最容易的开始</a></h2>
-<p>这里面有一个反直觉的安排：<strong>四十毫秒那个面最后做，但它决定了底座的形状。</strong></p>
-<p>原因是特征存储。一个为 T+1 批量设计的存储，没法回填成点查路径——回填就是重写，
-而重写正好是底座存在的意义（避免 schema 反复重写）。</p>
-<p>所以顺序是：</p>
+<p>What should appear: adapters, feature definitions, configuration. <strong>What must not appear is an edit to
+the event, feature, log or evaluation code.</strong> If it does, the base was wrong. The correct response is not
+to add a special case; it is to fix the base and record in the decision log which judgement it missed.</p>
+<h2 id="why-this-test-is-worth-more-than-any-architecture-diagram"><a class="header" href="#why-this-test-is-worth-more-than-any-architecture-diagram">Why this test is worth more than any architecture diagram</a></h2>
+<p>A diagram can express how you intend to layer things. It cannot veto you. <code>git diff</code> can.</p>
+<p>The usual failure when designing an abstraction is this: the first surface ships, you believe you
+understand the shape, so you extract "a generic adapter layer". The second surface arrives and the seam
+sits exactly where the change needs to happen — and because two surfaces now wrap it, changing it costs
+more than not having abstracted at all.</p>
+<p>Constraints do not fail that way. An event schema, as-of semantics and a log format are <strong>definitions</strong>,
+not abstractions. A second surface can adapt to them; it cannot negotiate with them.</p>
+<h2 id="order-constraints-from-the-hardest-case-implementation-from-the-easiest"><a class="header" href="#order-constraints-from-the-hardest-case-implementation-from-the-easiest">Order: constraints from the hardest case, implementation from the easiest</a></h2>
+<p>There is a counter-intuitive arrangement here: <strong>the forty-millisecond surface ships last, and it decides
+the shape of the base.</strong></p>
+<p>The reason is the feature store. A store designed for T+1 batch cannot be back-filled into a
+point-lookup path — back-filling is rewriting, and rewriting is exactly what the base exists to prevent.</p>
+<p>So the order is:</p>
 <ol>
-<li>约束按最严的用例定（事中：点查、可回放、有降级）；</li>
-<li>实现从最容易的开始（事后：标签最便宜、错误最便宜、调试最容易）；</li>
-<li>事中最后接进来，此时底座已经扛过一个面。</li>
+<li>constraints fixed by the strictest use case (in-flight: point lookups, replayable, with a degradation
+path);</li>
+<li>implementation starting from the easiest (post-hoc: cheapest labels, cheapest mistakes, easiest to
+debug);</li>
+<li>in-flight wired in last, against a base that has already survived one surface.</li>
 </ol>
-<h2 id="这一章什么时候算写完"><a class="header" href="#这一章什么时候算写完">这一章什么时候算写完</a></h2>
-<p>当第二个面真的跑起来，<code>git diff</code> 是空的时候。在那之前，这一章的每一个字都是<strong>待验证的论断</strong>，
-不是结论。这也是为什么书里的话要标"判断"，而代码里的话要跑测试。</p>
+<h2 id="when-this-chapter-is-finished"><a class="header" href="#when-this-chapter-is-finished">When this chapter is finished</a></h2>
+<p>When the second surface actually runs and <code>git diff</code> is empty. Until then every sentence here is an
+<strong>unverified claim</strong>, not a conclusion. That is also why prose in this book gets labelled as judgement
+while code gets a test.</p>
 
                     </main>
 

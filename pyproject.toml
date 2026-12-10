@@ -2,7 +2,7 @@
 name = "risk-control-lab"
 version = "0.1.0"
 license = {text = "Apache-2.0"}
-description = "《风控系统：从分类到落地》配套：底座框架 rcf（rcf/）与 3 个 Lab（labs/），实例为事中、批量与事后三个决策面"
+description = "Companion to 'Risk Control Systems: From Classification to Production': the rcf base package (rcf/) and three labs (labs/), exercised on three decision surfaces"
 requires-python = ">=3.10"
 # The base is deliberately dependency-free: a 40 ms path that needs numpy to answer a
 # lookup has already lost. Labs use the same stdlib surface.

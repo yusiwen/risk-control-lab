@@ -1,50 +1,59 @@
-# 第 2 章 · 三条时间线：事前、事中、事后
+# Chapter 2 · Three timelines: pre, in, post
 
-同一个风险域里，"事前、事中、事后"经常被当成同一个系统的三个页面。它们其实是三套系统，
-技术栈几乎没有交集，唯一的共同点是它们管的是同一种风险。
+Pre-decision, in-decision and post-decision are routinely treated as three pages of one system. They are
+three systems. Their technology has almost no overlap; the only thing they share is the kind of risk
+they manage.
 
-## 三套系统，一张对照表
+## Three systems, one table
 
-| | 事前（准入、授信、审批） | 事中（拦截、限额、二次验证） | 事后（稽核、调查、追偿） |
+| | Pre (admission, credit, approval) | In (block, limit, step-up) | Post (audit, investigation, recovery) |
 |---|---|---|---|
-| 输入 | 申请信息、外部数据、历史 | 实时事件流 | 全量流水、关系图 |
-| 时效 | 秒到分钟，吞吐优先 | 百毫秒以内，尾延迟优先 | 小时到天，人决定节奏 |
-| 产出 | 分数、额度、策略矩阵 | 通过 / 挑战 / 拦截 / 转人工 | 案件 |
-| 技术形态 | 批量评分、策略表 | 低延迟决策服务、特征存储 | 图分析、序列回溯、工作台 |
-| 主要成本 | 坏账，加上解释成本 | 误拒，直接伤营收 | 人力产能，加上漏报 |
+| input | application, external data, history | real-time event stream | full ledger, relationship graph |
+| latency | seconds to minutes; throughput first | under a hundred milliseconds; tail first | hours to days; a human sets the pace |
+| output | a score, a limit, a strategy matrix | allow / challenge / block / review | **a case** |
+| shape | batch scoring, policy tables | low-latency decision service, feature store | graph analysis, sequence backtracking, workbench |
+| dominant cost | bad debt, plus the cost of explaining | false declines, which hit revenue directly | reviewer capacity, plus the misses |
 
-三行里最容易看错的是最后一列。前两列的产出是"一个判断"，最后一列的产出是"一个案件"——
-案件有证据、有处置动作、有签字的人。把它当成又一层打分服务来做，通常意味着这一层永远无法承担它的真正职能。
+The column easiest to misread is the last one. The first two produce *a judgement*; the last produces *a
+case* — with evidence, an action and a signature. Built as one more scoring service, that layer never
+carries its real function.
 
-## 事后那一层是标签的源头
+## The post layer is where labels are made
 
-这是三条时间线里最容易被忽略、也最致命的关系：**标签只在事后产生。**
+This is the relationship most often missed, and the most consequential: **labels are only produced after
+the fact.**
 
-- 事中决策产生的是拒绝和挑战，拒绝本身不是标签，拒付和投诉才是；它们几周后才回来。
-- 批量准入产生的是审批结论，违约与否要等六到十二个月。
-- 事后稽核产生的是人审结论——确认、排除、移交。这是三者里唯一稳定、及时、可结构化的标签来源。
+- The in-flight layer emits declines and challenges. A decline is not a label; a chargeback and a
+  complaint are, and they arrive weeks later.
+- The batch layer emits approval decisions. Whether the loan defaults takes six to twelve months to know.
+- The post layer emits reviewer conclusions — confirmed, dismissed, escalated. It is the only stable,
+  timely, structured source of labels among the three.
 
-由此推出一条工程结论：**没有事后层，前两层三个月内就会退化。** 模型不是被对手打败的，
-是被"没有新标签"饿死的。这也是为什么本书的落地顺序是事后 → 批量 → 事中：
-标签最便宜的地方先做，最贵的地方最后做。
+One engineering consequence follows: **without the post layer, the other two decay within a quarter.**
+Models are not defeated by opponents; they starve because no new labels arrive. It is also why the
+shipping order in this book is post, then batch, then in: start where labels are cheapest, finish where
+they are most expensive.
 
-## 时间线决定了什么可以偷懒
+## What each timeline is allowed to get away with
 
-三条线上，能偷的懒不一样：
+- **Pre** can be slow, therefore it can explain, review and be signed. The price is that the explanation
+  has to genuinely exist, not be reconstructed afterwards.
+- **In** can be inaccurate, but it cannot be slow and it cannot be down. So it accepts degrading to
+  rules, accepts challenging anything suspicious, and accepts a model that only sees five percent of
+  traffic.
+- **Post** can be coarse, but it cannot miss. Its headline metric is therefore not accuracy but "were the
+  cases we later found ever in the queue at the time".
 
-- **事前**可以慢，所以可以解释、可以复核、可以让人签字。代价是解释必须真的存在，不能事后补。
-- **事中**可以不准，但不能慢、不能挂。所以它接受"降级到规则"，接受"可疑就挑战"，接受模型只覆盖 5% 的流量。
-- **事后**可以粗，但不能漏。所以它的核心指标不是准确率，而是"漏掉的那些案件，当初有没有进过队列"。
+In one line: **pre buys explanation, in buys speed, post buys coverage.** The three conflict, which is
+why there are three systems.
 
-一句话：**事前买解释，事中买速度，事后买覆盖。** 三样东西互相冲突，所以才要三套系统。
+## Two traps at the boundary
 
-## 交界处的两个坑
+**The first trap: using a post-hoc label as if it were real-time.** A field that settles at T+1 is
+treated as a live feature, and the offline numbers become beautiful. Chapter 7 exists to prevent this.
 
-**第一个坑：把事后的标签当实时的用。** 一个字段 T+1 才更新，被当成实时特征，离线指标会非常好看。
-这是第 7 章 as-of 那一节要解决的核心问题。
+**The second trap: holding post to an in-flight metric.** The in-flight KPI is loss reduction at a fixed
+false-decline rate; the post KPI is queue precision and miss rate. Average them into one "risk accuracy"
+and you get a number that guides neither policy nor staffing.
 
-**第二个坑：用事中的口径考核事后。** 事中的 KPI 是"固定误拒率下的损失下降"，
-事后的 KPI 是"队列里的人审通过率"和"漏报率"。把两者平均成一个"风控准确率"，
-得到的数字既不能指导策略，也不能指导排班。
-
-下一部分回到分类本身：到底是什么在决定一套风控系统长什么样。
+The next part goes back to classification: what actually decides what a risk-control system looks like.

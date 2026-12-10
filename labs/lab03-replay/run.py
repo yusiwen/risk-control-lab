@@ -44,19 +44,19 @@ def main() -> int:
             Decision(f"d{index}", event.event_id, outcome, score, ("velocity_6h",), feature_digest(snapshot), "policy@1", decided_at)
         )
 
-    print("1) 首次回放：")
+    print("1) first replay:")
     print("  ", replay(events=events, store=store, policy=policy, log=log, features_for=NAMES))
-    print("2) 再回放一次：")
+    print("2) replay again:")
     print("  ", replay(events=events, store=store, policy=policy, log=log, features_for=NAMES))
 
-    print("\n3) 回填一条迟到 30 分钟的观测（时间戳早于第一条决策）：")
+    print("\n3) back-date one observation, 30 minutes before the first decision:")
     store.put("acct-1", "velocity_6h", T0 + timedelta(minutes=30), 9.0)
     report = replay(events=events, store=store, policy=policy, log=log, features_for=NAMES)
     print("  ", report)
     if report.ok:
-        print("\n回放没有发现回填——这说明检查器失效了，不是数据没问题。")
+        print("\nReplay did not notice the back-dating, which means the checker is broken, not the data.")
         return 1
-    print("\n三条决策现在都无法解释，而代码一行没改。")
+    print("\nThree decisions are now unexplainable, and not one line of code changed.")
     return 0
 
 

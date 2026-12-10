@@ -1,16 +1,17 @@
-# labs/ — 三个 Lab，都不需要数据集
+# labs/ — three labs, none of which needs a dataset
 
-Lab 的目的不是演示代码能跑，而是让书里的三个抽象变得可触摸：as-of 是什么、回放失败长什么样、
-数据清单凭什么能拦住实验。
+A lab is not there to prove the code runs. It is there to make three abstractions touchable: what as-of
+means, what a failed replay looks like, and why a dataset manifest can refuse an experiment.
 
-**三个 Lab 都能在没有下载任何数据的情况下跑完**，只用标准库。这是刻意的：一个需要联网、需要凭据、
-需要 2 GB 数据的 Lab，读者第一次跑就会失败，然后跳过。
+**All three run without downloading anything**, on the standard library alone. That is deliberate: a lab
+that needs network access, credentials and 2 GB of data fails on the reader's first attempt, and then
+gets skipped.
 
-| Lab | 对应章节 | 跑什么 |
+| Lab | Chapters | What it runs |
 |---|---|---|
-| `lab01-manifest-and-fetch` | 第 12 章第五节 | 读数据清单、校验 sha256；没有数据时也能看懂清单结构 |
-| `lab02-point-in-time` | 第 7 章、第 12 章第二节 | 同一个问题问三次，看 as-of 的答案为什么不会变 |
-| `lab03-replay` | 第 12 章第三节 | 回放三次全对，然后回填一条迟到观测，看回放怎么报错 |
+| `lab01-manifest-and-fetch` | 12, section five | reads the manifest, re-checks each sha256; explains the structure when no data is present |
+| `lab02-point-in-time` | 7 and 12, section two | asks one question at four instants, and shows why a past answer does not change |
+| `lab03-replay` | 12, section three | replays three decisions cleanly, then back-dates one observation and watches replay fail |
 
 ```bash
 python3 labs/lab01-manifest-and-fetch/run.py

@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 13 章 · 一套底座能不能撑住三种延迟 - 风控系统：从分类到落地</title>
+        <title>Chapter 13 · Can one base hold three latencies - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,35 +175,42 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-13-章--一套底座能不能撑住三种延迟"><a class="header" href="#第-13-章--一套底座能不能撑住三种延迟">第 13 章 · 一套底座能不能撑住三种延迟</a></h1>
-<p>这是整个仓库真正要回答的问题，也是它的证伪条件。</p>
-<p>前面五个契约看起来都成立，但那是在"写下来"的意义上成立。真正的问题是：
-<strong>第二个决策面上线的时候，需不需要动底座的内核？</strong></p>
-<h2 id="证伪条件"><a class="header" href="#证伪条件">证伪条件</a></h2>
-<p>验收只有一条，而且是一条可以机械执行的检查：</p>
-<pre><code>git diff &lt;base 目录&gt;   # 第二个面上线后，只应出现新增
+                        <h1 id="chapter-13--can-one-base-hold-three-latencies"><a class="header" href="#chapter-13--can-one-base-hold-three-latencies">Chapter 13 · Can one base hold three latencies</a></h1>
+<p>This is the question the repository actually exists to answer, and it comes with a falsifier.</p>
+<p>The five contracts in chapter 12 look sound on paper. The real question is different: <strong>when the second
+decision surface goes live, does it have to modify the base?</strong></p>
+<h2 id="the-falsifier"><a class="header" href="#the-falsifier">The falsifier</a></h2>
+<p>There is one acceptance test, and it is mechanically executable:</p>
+<pre><code class="language-bash">git diff rcf/    # after the second surface exists, only additions
 </code></pre>
-<p>新增的是适配器、特征定义、配置。<strong>如果出现对事件、特征、日志、评估四处代码的修改，底座就是错的。</strong>
-那时候正确做法不是加一个特例，而是回去改底座，并把"当初哪里判断错了"记进决策日志。</p>
-<h2 id="为什么这条检查比任何架构图都有用"><a class="header" href="#为什么这条检查比任何架构图都有用">为什么这条检查比任何架构图都有用</a></h2>
-<p>架构图能表达"我们打算这样分层"，但它不能否决你。而 <code>git diff</code> 能。</p>
-<p>设计抽象的时候最常见的失败，是第一个面上线之后觉得自己看懂了，于是抽出一层"通用适配器"。
-第二个面一来，那一层的边界正好错在最需要改的地方——而因为它已经被两个面包裹，改动成本比不抽象更高。
-约束不会犯这个错：事件 schema、as-of 语义、日志格式，这三样是<strong>定义</strong>，不是<strong>抽象</strong>，
-第二个面只能适配它们，不能替它们做决定。</p>
-<h2 id="顺序约束由最难的那个定实现从最容易的开始"><a class="header" href="#顺序约束由最难的那个定实现从最容易的开始">顺序：约束由最难的那个定，实现从最容易的开始</a></h2>
-<p>这里面有一个反直觉的安排：<strong>四十毫秒那个面最后做，但它决定了底座的形状。</strong></p>
-<p>原因是特征存储。一个为 T+1 批量设计的存储，没法回填成点查路径——回填就是重写，
-而重写正好是底座存在的意义（避免 schema 反复重写）。</p>
-<p>所以顺序是：</p>
+<p>What should appear: adapters, feature definitions, configuration. <strong>What must not appear is an edit to
+the event, feature, log or evaluation code.</strong> If it does, the base was wrong. The correct response is not
+to add a special case; it is to fix the base and record in the decision log which judgement it missed.</p>
+<h2 id="why-this-test-is-worth-more-than-any-architecture-diagram"><a class="header" href="#why-this-test-is-worth-more-than-any-architecture-diagram">Why this test is worth more than any architecture diagram</a></h2>
+<p>A diagram can express how you intend to layer things. It cannot veto you. <code>git diff</code> can.</p>
+<p>The usual failure when designing an abstraction is this: the first surface ships, you believe you
+understand the shape, so you extract "a generic adapter layer". The second surface arrives and the seam
+sits exactly where the change needs to happen — and because two surfaces now wrap it, changing it costs
+more than not having abstracted at all.</p>
+<p>Constraints do not fail that way. An event schema, as-of semantics and a log format are <strong>definitions</strong>,
+not abstractions. A second surface can adapt to them; it cannot negotiate with them.</p>
+<h2 id="order-constraints-from-the-hardest-case-implementation-from-the-easiest"><a class="header" href="#order-constraints-from-the-hardest-case-implementation-from-the-easiest">Order: constraints from the hardest case, implementation from the easiest</a></h2>
+<p>There is a counter-intuitive arrangement here: <strong>the forty-millisecond surface ships last, and it decides
+the shape of the base.</strong></p>
+<p>The reason is the feature store. A store designed for T+1 batch cannot be back-filled into a
+point-lookup path — back-filling is rewriting, and rewriting is exactly what the base exists to prevent.</p>
+<p>So the order is:</p>
 <ol>
-<li>约束按最严的用例定（事中：点查、可回放、有降级）；</li>
-<li>实现从最容易的开始（事后：标签最便宜、错误最便宜、调试最容易）；</li>
-<li>事中最后接进来，此时底座已经扛过一个面。</li>
+<li>constraints fixed by the strictest use case (in-flight: point lookups, replayable, with a degradation
+path);</li>
+<li>implementation starting from the easiest (post-hoc: cheapest labels, cheapest mistakes, easiest to
+debug);</li>
+<li>in-flight wired in last, against a base that has already survived one surface.</li>
 </ol>
-<h2 id="这一章什么时候算写完"><a class="header" href="#这一章什么时候算写完">这一章什么时候算写完</a></h2>
-<p>当第二个面真的跑起来，<code>git diff</code> 是空的时候。在那之前，这一章的每一个字都是<strong>待验证的论断</strong>，
-不是结论。这也是为什么书里的话要标"判断"，而代码里的话要跑测试。</p>
+<h2 id="when-this-chapter-is-finished"><a class="header" href="#when-this-chapter-is-finished">When this chapter is finished</a></h2>
+<p>When the second surface actually runs and <code>git diff</code> is empty. Until then every sentence here is an
+<strong>unverified claim</strong>, not a conclusion. That is also why prose in this book gets labelled as judgement
+while code gets a test.</p>
 
                     </main>
 

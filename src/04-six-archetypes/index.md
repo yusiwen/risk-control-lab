@@ -1,20 +1,28 @@
-# 第 4 章 · 六类风险系统：同一个词，不同的机器
+# Chapter 4 · Six archetypes: one word, different machines
 
-> **状态**：提纲。本章只有结构，正文未写。
+> **Status**: outline. This chapter has structure and no prose.
 
-## 本章要回答的问题
+## The question it answers
 
-同样是"风控系统"，为什么有些要预测、有些要排序、有些只要算数？
+Why do some systems called "risk control" need prediction, others need ranking, and others need nothing
+but arithmetic?
 
-## 提纲
+## Outline
 
-1. **信用风险**：稀疏标签、表现期长、拒绝样本缺失；评分卡与校准。
-2. **交易与账户欺诈**：极稀正样本、毫秒时效、主动对手；漏斗、挑战、图特征。
-3. **反洗钱与制裁筛查**：名单确定、可疑模糊、人审产能是瓶颈；排序与案件。
-4. **市场与流动性风险**：数值连续、可回测、口径由监管定义；这是算数问题，不是预测问题。
-5. **合规与内控**：事件型、事后可见；解释与留痕是硬约束，不是加分项。
-6. **工业与质量风险**：传感器与图像标签、误报的代价是停机；机理模型 + 异常检测。
+1. **Credit risk** — sparse labels, a long outcome window, a missing rejected population; scorecards and
+   calibration.
+2. **Transaction and account fraud** — very sparse positives, a millisecond deadline, an active opponent;
+   funnels, challenges, graph features.
+3. **AML and sanctions screening** — a certain list, uncertain suspicion, reviewer capacity as the
+   bottleneck; ranking and cases.
+4. **Market and liquidity risk** — continuous, backtestable, defined by a regulator; an arithmetic
+   problem, not a prediction one.
+5. **Compliance and internal control** — event-shaped and visible only afterwards; explanation and the
+   audit trail are constraints, not extras.
+6. **Industrial and quality risk** — sensor and image labels, where a false alarm means stopping the
+   line; mechanistic models plus anomaly detection.
 
-## 本章的判据
+## The test for the chapter
 
-读完之后，你应该能把一个陌生需求在三十秒内归到某一类，并说出它最重要的那个约束。
+After reading it you should be able to place an unfamiliar requirement in one of the six within thirty
+seconds, and name its governing constraint.

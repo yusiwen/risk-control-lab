@@ -1,14 +1,17 @@
-# Lab 02 · 同一个问题，问三次
+# Lab 02 · One question, asked three times
 
-**要回答的问题**：as-of 到底保证了什么？
+**The question**: what exactly does as-of guarantee?
 
-`run.py` 建一个小特征库，写入三条观测，然后用同一组问题在五个时刻上问：
+`run.py` builds a small feature store, writes three observations, then asks the same set of questions at
+four instants:
 
-1. 某个时刻之前还没有观测，答案应该是什么？（不是 0，不是 None，是 `MISSING`）
-2. 两个观测之间的时刻，答案应该取哪个？
-3. 第二次观测写入之后，**第一次问题的答案会不会变？**（不会，这才是 as-of）
+1. Before the first observation, what should the answer be? (Not `0`, not `None` — `MISSING`.)
+2. Between two observations, which one applies?
+3. After the second observation is written, **does the first question's answer change?** (No. That is the
+   whole point.)
 
-最后它把离线实现和在线实现放在一起比一遍：两者必须给出同样的答案，否则就是"在线/离线漂移"。
+Finally it compares the offline and online implementations: they must agree, or you have an
+online/offline skew.
 
-**要带走的一句话**：`MISSING` 和 `None` 是两件事。把"值等于零"和"我们从未观测到"合并，
-等于让一个默认值悄悄变成了策略变更。
+**What to take away**: `MISSING` and `None` are different facts. Merging "the value is zero" with "we never
+observed this" lets a default value become a silent policy change.

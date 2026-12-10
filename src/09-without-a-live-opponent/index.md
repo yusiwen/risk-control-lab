@@ -1,18 +1,28 @@
-# 第 9 章 · 没有活对手时测什么
+# Chapter 9 · What to measure with no live opponent
 
-> **状态**：提纲。本章只有结构，正文未写。
+> **Status**: outline. This chapter has structure and no prose.
 
-## 本章要回答的问题
+## The question it answers
 
-公开数据里没有活的对手，标签是提前标好的。那么"抗不抗打"这件事还能测吗？
+Public datasets contain no live opponent; the labels are pre-assigned. Can "how hard is this to beat" be
+measured at all?
 
-## 提纲
+## Outline
 
-1. **先放弃一个目标**：鲁棒性不可证。即使有活对手，你也只能测特定攻击族下的退化。
-2. **换一个问题**：绕过要花多少钱、多久失效、会不会退化。三个都能测，且都可比。
-3. **为什么"写一个对手"是错的路**：一个对手 = 一个假设；换模型数字就换。
-   RL 会学出"数学最优、现实不存在"的扰动；LLM 会生成"看起来很像但执行不了"的攻击。
-4. **数据必须先具备的性质**：语义化、有取值域的字段。匿名主成分上做扰动没有现实含义，
-   成本函数定义不出来——这条决定了很多公开数据集根本不适合做对抗实验。
-5. **攻击注册表**：每个手法一个固定种子的生成器，进 CI，对每个策略版本重跑。
-   这是唯一能长期维持的形态：每次改策略，已知手法都不会悄悄失效。
+1. **Give up one goal first** — robustness is not provable. Even with a live opponent you can only measure
+   degradation under a named attack family.
+2. **Change the question** — what does evasion cost, how fast does the policy decay, does it regress
+   against known methods. All three are measurable and comparable.
+3. **Why "write an adversary" is the wrong path** — one adversary is one assumption, and its numbers do
+   not travel. Reinforcement learning finds perturbations that are optimal and impossible; an LLM writes
+   attacks that are plausible and unexecutable.
+4. **The property the data must have** — semantic features with stated domains. A perturbation of an
+   anonymised component corresponds to nothing an attacker can buy, wait for or configure, so no cost
+   function exists.
+5. **The attack registry** — one fixed-seed generator per method, run in CI against every policy version.
+   That is the durable form: known methods never quietly stop working.
+
+## The test for the chapter
+
+You should be able to say which of "cost to evade", "decay", "no regression" a proposed experiment
+measures — and which claims it still cannot support.

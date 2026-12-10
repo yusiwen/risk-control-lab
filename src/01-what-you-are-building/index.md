@@ -1,54 +1,74 @@
-# 第 1 章 · 你要造的不是一个模型
+# Chapter 1 · You are not building a model
 
-一个刚接手风控项目的工程师，最常犯的错不是模型选错，而是**把系统当成模型来做**：找数据、训模型、算 AUC、
-上线。这套流程在学术数据集上能跑通，在真实业务里通常活不过一个季度。
+The most common mistake an engineer makes on their first risk-control project is not choosing the wrong
+model. It is **treating the system as if it were a model**: find data, train, compute AUC, ship. That
+sequence works on an academic dataset and usually does not survive a quarter in a real business.
 
-原因不复杂。真实的决策链路上，模型只占很小一段。
+The reason is not mysterious. On a real decision path, the model occupies a small stretch of it.
 
-## 一次决策到底经过什么
+## What one decision actually goes through
 
-假设你在支付链路上。一笔请求进来，到系统给出答案，中间是这样的：
+Suppose you are in a payment path. A request arrives, and by the time the system answers, this is what
+happens:
 
-1. **事件规范化**：把网关送来的东西变成一条标准记录——谁、什么时候、多少钱、什么币种、什么渠道、对手是谁。
-2. **特征**：三类。请求里自带的（金额、卡段、设备指纹）；近线的（这个用户近 6 小时申请了几次）；离线的（画像、历史风险等级）。
-3. **策略漏斗**：名单和硬规则先筛一遍，筛剩的才进模型打分，分数落在可疑区间的才进重模型。
-4. **处置**：放行、挑战（验证码/短信/人脸）、拦截、转人工。**"挑战"是一个独立的出口，不是错误处理。**
-5. **记录**：这次决策的依据、版本、特征快照，全部落盘。
-6. **反馈**：几周后拒付和投诉回来，形成标签；标签回流，才有下一次训练。
+1. **Event normalisation** — the gateway's payload becomes a standard record: who, when, how much, in
+   which currency, through which channel, against which counterparty.
+2. **Features** — three classes. Those carried in the request (amount, card segment, device
+   fingerprint); near-line ones (how many times this subject applied in the last six hours); offline
+   ones (profile, historical risk grade).
+3. **A policy funnel** — lists and hard rules first, then a model score on what survives, then a heavy
+   model only on the suspicious band.
+4. **Disposition** — allow, challenge (step-up authentication), block, manual review. **"Challenge" is an
+   outcome in its own right, not error handling.**
+5. **The record** — the evidence, the versions, the feature snapshot, all written down.
+6. **The feedback** — weeks later the chargebacks and complaints arrive and become labels; labels flow
+   back, and only then is there a next training set.
 
-模型在第 3 步里，占整条链路的一小段；在四十毫秒的预算里，通常只分到二十毫秒。
+The model is inside step 3, and it occupies a stretch of the path. Inside a forty-millisecond budget it
+typically gets twenty.
 
-## 一个反例
+## A familiar counter-example
 
-离线 AUC 0.85，上线之后欺诈损失没降。这类故事有三种常见原因，每一种都比"模型不够好"更可能：
+Offline AUC of 0.85, and fraud loss does not fall after launch. Three causes are more likely than "the
+model was not good enough":
 
-- **特征穿越**：训练时用了一个 T+1 才有的字段，上线时那个字段是空的或者滞后一天。离线看起来很强，线上等于没这个特征。
-- **样本选择偏差**：训练集里只有被批准的人，而策略收紧后，被拒的那部分人群从来没进过模型。
-- **口径错位**：离线评估的是"这笔交易是不是欺诈"，上线考核的是"这个月的损失下降了多少"。前者是排序问题，后者是阈值问题加人群问题。
+- **Feature leakage across the time axis.** Training used a field that only settles at T+1. In
+  production that field is empty or a day stale, so offline the feature was strong and online it does
+  not exist.
+- **Selection bias in the labels.** The training set contains only applicants who were approved. Once
+  the policy tightens, the population it rejected has never been in any model.
+- **A mismatch of definitions.** Offline you measured "is this transaction fraudulent"; online you are
+  held to "how much did loss fall this month". The first is a ranking question, the second is a
+  threshold question on top of a population question.
 
-三种原因，没有一种能靠调模型解决。它们分别属于特征的时间语义、标签的可得性、指标的口径——也就是这本书前两部分要讲的东西。
+None of the three is fixed by tuning the model. They belong to the time semantics of features, the
+availability of labels, and the definition of the metric — which is what the first two parts of this
+book are about.
 
-## 三条判据
+## Three tests worth more than AUC
 
-判断一套风控系统做没做对，我建议用这三条，而不是 AUC：
+**Can it be replayed?** Take a decision from three months ago, recompute it with the feature snapshot and
+the policy version that were in force, and get exactly the same conclusion. If you cannot, then no dispute
+can be explained and no incident can be attributed. This is also the structural reason a large language
+model does not belong on a decision path: the same input does not produce the same output, so replay
+fails at the root.
 
-**能不能回放。** 从日志里取出一条三个月前的决策，用当时的特征快照和当时的策略版本重算，能不能得到完全相同的结论。
-做不到，就意味着任何一次争议都无法解释，任何一次事故都无法归因。这也是为什么大模型不该出现在决策主路上：
-同一个输入给不出同一个输出，回放这件事从根上就不成立。
+**Can it be explained?** One decision has to answer three different questions: the customer's "why was I
+declined", the auditor's "which rule", and the policy team's "what was this feature's contribution".
+All three must come out of the same decision, not from three separate write-ups.
 
-**能不能解释。** 同一个决策要能同时回答三种问法：给客户的"为什么被拒"、给审计的"依据哪条规则"、
-给策略同学的"这个特征的边际贡献是多少"。三份答案必须来自同一次决策，不能各写一套。
+**Can it be maintained?** Labels arrive twice a year; the opponent changes method every week. Most of the
+maintenance cost is spent discovering that a policy has stopped working, which requires the monitoring to
+include evidence of bypass, not only loss.
 
-**能不能维护。** 标签半年才回来，对手每周变一次。系统的维护成本主要花在"发现策略失效"上，
-而这需要监控指标里包含"被绕过的迹象"，而不只是"损失金额"。
+## How to read this book
 
-## 这本书怎么读
+- Only need to classify your own requirement: chapters 2 and 3.
+- Building an in-flight decision: part 2 from chapter 6, with `rcf.events` and `rcf.features`.
+- Building batch admission: chapter 7, especially as-of and calibration.
+- Building an AML or review queue: chapter 8.
+- Need to answer "how hard is this to beat": part 3.
+- Want to know why the code in this repository looks the way it does: chapter 12, the five contracts.
 
-- 只想快速判断自己的需求属于哪一类：读第 2 章和第 3 章。
-- 正在做事中决策：第 2 部分从第 6 章起，配 `rcf` 的 `events` 与 `features` 两个模块。
-- 正在做批量准入：第 7 章，重点在 as-of 和校准。
-- 正在做反洗钱或人审队列：第 8 章。
-- 要回答"这套东西到底有多抗打"：第 3 部分。
-- 要看清仓库里的代码为什么长这样：第 12 章，五个契约。
-
-下一章先把三条时间线分开。它们看起来是同一个系统的三个页面，实际上是三套系统。
+The next chapter separates the three timelines. They look like three pages of one system and are, in
+fact, three systems.

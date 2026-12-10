@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 2 章 · 三条时间线：事前、事中、事后 - 风控系统：从分类到落地</title>
+        <title>Chapter 2 · Three timelines: pre, in, post - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,51 +175,61 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-2-章--三条时间线事前事中事后"><a class="header" href="#第-2-章--三条时间线事前事中事后">第 2 章 · 三条时间线：事前、事中、事后</a></h1>
-<p>同一个风险域里，"事前、事中、事后"经常被当成同一个系统的三个页面。它们其实是三套系统，
-技术栈几乎没有交集，唯一的共同点是它们管的是同一种风险。</p>
-<h2 id="三套系统一张对照表"><a class="header" href="#三套系统一张对照表">三套系统，一张对照表</a></h2>
+                        <h1 id="chapter-2--three-timelines-pre-in-post"><a class="header" href="#chapter-2--three-timelines-pre-in-post">Chapter 2 · Three timelines: pre, in, post</a></h1>
+<p>Pre-decision, in-decision and post-decision are routinely treated as three pages of one system. They are
+three systems. Their technology has almost no overlap; the only thing they share is the kind of risk
+they manage.</p>
+<h2 id="three-systems-one-table"><a class="header" href="#three-systems-one-table">Three systems, one table</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th></th><th>事前（准入、授信、审批）</th><th>事中（拦截、限额、二次验证）</th><th>事后（稽核、调查、追偿）</th></tr>
+<tr><th></th><th>Pre (admission, credit, approval)</th><th>In (block, limit, step-up)</th><th>Post (audit, investigation, recovery)</th></tr>
 </thead>
 <tbody>
-<tr><td>输入</td><td>申请信息、外部数据、历史</td><td>实时事件流</td><td>全量流水、关系图</td></tr>
-<tr><td>时效</td><td>秒到分钟，吞吐优先</td><td>百毫秒以内，尾延迟优先</td><td>小时到天，人决定节奏</td></tr>
-<tr><td>产出</td><td>分数、额度、策略矩阵</td><td>通过 / 挑战 / 拦截 / 转人工</td><td>案件</td></tr>
-<tr><td>技术形态</td><td>批量评分、策略表</td><td>低延迟决策服务、特征存储</td><td>图分析、序列回溯、工作台</td></tr>
-<tr><td>主要成本</td><td>坏账，加上解释成本</td><td>误拒，直接伤营收</td><td>人力产能，加上漏报</td></tr>
+<tr><td>input</td><td>application, external data, history</td><td>real-time event stream</td><td>full ledger, relationship graph</td></tr>
+<tr><td>latency</td><td>seconds to minutes; throughput first</td><td>under a hundred milliseconds; tail first</td><td>hours to days; a human sets the pace</td></tr>
+<tr><td>output</td><td>a score, a limit, a strategy matrix</td><td>allow / challenge / block / review</td><td><strong>a case</strong></td></tr>
+<tr><td>shape</td><td>batch scoring, policy tables</td><td>low-latency decision service, feature store</td><td>graph analysis, sequence backtracking, workbench</td></tr>
+<tr><td>dominant cost</td><td>bad debt, plus the cost of explaining</td><td>false declines, which hit revenue directly</td><td>reviewer capacity, plus the misses</td></tr>
 </tbody>
 </table>
 </div>
-<p>三行里最容易看错的是最后一列。前两列的产出是"一个判断"，最后一列的产出是"一个案件"——
-案件有证据、有处置动作、有签字的人。把它当成又一层打分服务来做，通常意味着这一层永远无法承担它的真正职能。</p>
-<h2 id="事后那一层是标签的源头"><a class="header" href="#事后那一层是标签的源头">事后那一层是标签的源头</a></h2>
-<p>这是三条时间线里最容易被忽略、也最致命的关系：<strong>标签只在事后产生。</strong></p>
+<p>The column easiest to misread is the last one. The first two produce <em>a judgement</em>; the last produces <em>a
+case</em> — with evidence, an action and a signature. Built as one more scoring service, that layer never
+carries its real function.</p>
+<h2 id="the-post-layer-is-where-labels-are-made"><a class="header" href="#the-post-layer-is-where-labels-are-made">The post layer is where labels are made</a></h2>
+<p>This is the relationship most often missed, and the most consequential: <strong>labels are only produced after
+the fact.</strong></p>
 <ul>
-<li>事中决策产生的是拒绝和挑战，拒绝本身不是标签，拒付和投诉才是；它们几周后才回来。</li>
-<li>批量准入产生的是审批结论，违约与否要等六到十二个月。</li>
-<li>事后稽核产生的是人审结论——确认、排除、移交。这是三者里唯一稳定、及时、可结构化的标签来源。</li>
+<li>The in-flight layer emits declines and challenges. A decline is not a label; a chargeback and a
+complaint are, and they arrive weeks later.</li>
+<li>The batch layer emits approval decisions. Whether the loan defaults takes six to twelve months to know.</li>
+<li>The post layer emits reviewer conclusions — confirmed, dismissed, escalated. It is the only stable,
+timely, structured source of labels among the three.</li>
 </ul>
-<p>由此推出一条工程结论：<strong>没有事后层，前两层三个月内就会退化。</strong> 模型不是被对手打败的，
-是被"没有新标签"饿死的。这也是为什么本书的落地顺序是事后 → 批量 → 事中：
-标签最便宜的地方先做，最贵的地方最后做。</p>
-<h2 id="时间线决定了什么可以偷懒"><a class="header" href="#时间线决定了什么可以偷懒">时间线决定了什么可以偷懒</a></h2>
-<p>三条线上，能偷的懒不一样：</p>
+<p>One engineering consequence follows: <strong>without the post layer, the other two decay within a quarter.</strong>
+Models are not defeated by opponents; they starve because no new labels arrive. It is also why the
+shipping order in this book is post, then batch, then in: start where labels are cheapest, finish where
+they are most expensive.</p>
+<h2 id="what-each-timeline-is-allowed-to-get-away-with"><a class="header" href="#what-each-timeline-is-allowed-to-get-away-with">What each timeline is allowed to get away with</a></h2>
 <ul>
-<li><strong>事前</strong>可以慢，所以可以解释、可以复核、可以让人签字。代价是解释必须真的存在，不能事后补。</li>
-<li><strong>事中</strong>可以不准，但不能慢、不能挂。所以它接受"降级到规则"，接受"可疑就挑战"，接受模型只覆盖 5% 的流量。</li>
-<li><strong>事后</strong>可以粗，但不能漏。所以它的核心指标不是准确率，而是"漏掉的那些案件，当初有没有进过队列"。</li>
+<li><strong>Pre</strong> can be slow, therefore it can explain, review and be signed. The price is that the explanation
+has to genuinely exist, not be reconstructed afterwards.</li>
+<li><strong>In</strong> can be inaccurate, but it cannot be slow and it cannot be down. So it accepts degrading to
+rules, accepts challenging anything suspicious, and accepts a model that only sees five percent of
+traffic.</li>
+<li><strong>Post</strong> can be coarse, but it cannot miss. Its headline metric is therefore not accuracy but "were the
+cases we later found ever in the queue at the time".</li>
 </ul>
-<p>一句话：<strong>事前买解释，事中买速度，事后买覆盖。</strong> 三样东西互相冲突，所以才要三套系统。</p>
-<h2 id="交界处的两个坑"><a class="header" href="#交界处的两个坑">交界处的两个坑</a></h2>
-<p><strong>第一个坑：把事后的标签当实时的用。</strong> 一个字段 T+1 才更新，被当成实时特征，离线指标会非常好看。
-这是第 7 章 as-of 那一节要解决的核心问题。</p>
-<p><strong>第二个坑：用事中的口径考核事后。</strong> 事中的 KPI 是"固定误拒率下的损失下降"，
-事后的 KPI 是"队列里的人审通过率"和"漏报率"。把两者平均成一个"风控准确率"，
-得到的数字既不能指导策略，也不能指导排班。</p>
-<p>下一部分回到分类本身：到底是什么在决定一套风控系统长什么样。</p>
+<p>In one line: <strong>pre buys explanation, in buys speed, post buys coverage.</strong> The three conflict, which is
+why there are three systems.</p>
+<h2 id="two-traps-at-the-boundary"><a class="header" href="#two-traps-at-the-boundary">Two traps at the boundary</a></h2>
+<p><strong>The first trap: using a post-hoc label as if it were real-time.</strong> A field that settles at T+1 is
+treated as a live feature, and the offline numbers become beautiful. Chapter 7 exists to prevent this.</p>
+<p><strong>The second trap: holding post to an in-flight metric.</strong> The in-flight KPI is loss reduction at a fixed
+false-decline rate; the post KPI is queue precision and miss rate. Average them into one "risk accuracy"
+and you get a number that guides neither policy nor staffing.</p>
+<p>The next part goes back to classification: what actually decides what a risk-control system looks like.</p>
 
                     </main>
 

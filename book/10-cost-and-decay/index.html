@@ -1,14 +1,14 @@
 <!DOCTYPE HTML>
-<html lang="zh-CN" class="navy sidebar-visible" dir="ltr">
+<html lang="en" class="navy sidebar-visible" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>第 10 章 · 成本曲线、弹性与半衰期 - 风控系统：从分类到落地</title>
+        <title>Chapter 10 · Cost curves, elasticity, half-life - Risk Control Systems: From Classification to Production</title>
 
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab">
+        <meta name="description" content="Three decision surfaces — a 40 ms in-flight block, a batch admission decision and a human case-review queue — why they look like one system and are three, and what base they can share. Companion to the rcf package and three labs">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6d2a38c.js";
+            window.path_to_searchindex_js = "../searchindex-233f323d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-9a64e8f3.js"></script>
+        <script src="../toc-e4e90bd9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -138,7 +138,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">风控系统：从分类到落地</h1>
+                    <h1 class="menu-title">Risk Control Systems: From Classification to Production</h1>
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
@@ -175,24 +175,28 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="第-10-章--成本曲线弹性与半衰期"><a class="header" href="#第-10-章--成本曲线弹性与半衰期">第 10 章 · 成本曲线、弹性与半衰期</a></h1>
+                        <h1 id="chapter-10--cost-curves-elasticity-half-life"><a class="header" href="#chapter-10--cost-curves-elasticity-half-life">Chapter 10 · Cost curves, elasticity, half-life</a></h1>
 <blockquote>
-<p><strong>状态</strong>：提纲。本章只有结构，正文未写。</p>
+<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="本章要回答的问题"><a class="header" href="#本章要回答的问题">本章要回答的问题</a></h2>
-<p>"绕过要花多少钱"这句话，怎么变成一个能写进报告的数？</p>
-<h2 id="提纲"><a class="header" href="#提纲">提纲</a></h2>
+<h2 id="the-question-it-answers"><a class="header" href="#the-question-it-answers">The question it answers</a></h2>
+<p>How does "it costs an attacker money to get around us" become a number that can go in a report?</p>
+<h2 id="outline"><a class="header" href="#outline">Outline</a></h2>
 <ol>
-<li><strong>成本单位</strong>：等待的月数、花掉的钱、让掉的吞吐、投入的工时、更换的工具、选择的地域。
-混成一个标量只允许用于画图，且必须把权重写在旁边。</li>
-<li><strong>EC@50%</strong>：让某个手法的成功率到一半，所需的最小成本。报告成曲线，不是一个数。</li>
-<li><strong>成本弹性</strong>：成功率对成本的斜率。陡，说明要花很多钱才见效。</li>
-<li><strong>半衰期</strong>：在漂移重放下，损失降幅回落到一半所需的月数。只有两个评估期时，半衰期不可辨识——
-报序列，别拟合两点。</li>
-<li><strong>反指标</strong>：鲁棒性得分、对抗 AUC、单个手法成功率冒充整个攻击族、没有成本的无约束扰动。</li>
+<li><strong>Cost units</strong> — months waited, money spent, throughput surrendered, labour hours, tooling changed,
+geography chosen. Blending them into one scalar is allowed for plotting only, with the weights printed
+beside it.</li>
+<li><strong>EC@50%</strong> — the minimum cost at which a method reaches a 50 percent success rate. Reported as a curve,
+never as one number.</li>
+<li><strong>Cost elasticity</strong> — the slope of success against cost. Steep means expensive to beat.</li>
+<li><strong>Half-life</strong> — months until the loss reduction falls to half its peak under drift replay. With only
+two evaluation periods the half-life is unidentified: report the series, do not fit two points.</li>
+<li><strong>Anti-metrics</strong> — a robustness score, an adversarial AUC, one method's success rate standing in for
+the family, and any perturbation with no price.</li>
 </ol>
-<h2 id="本章的判据"><a class="header" href="#本章的判据">本章的判据</a></h2>
-<p>读完能回答："我们的策略比上一版更难绕，但衰减更快"——这句话背后需要哪几个数。</p>
+<h2 id="the-test-for-the-chapter"><a class="header" href="#the-test-for-the-chapter">The test for the chapter</a></h2>
+<p>You should be able to defend the sentence "this policy is harder to bypass but decays faster", and say
+which numbers are behind it.</p>
 
                     </main>
 

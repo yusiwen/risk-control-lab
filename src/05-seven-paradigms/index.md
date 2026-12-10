@@ -1,21 +1,30 @@
-# 第 5 章 · 七种决策范式的失效边界
+# Chapter 5 · Seven decision paradigms and where each fails
 
-> **状态**：提纲。本章只有结构，正文未写。
+> **Status**: outline. This chapter has structure and no prose.
 
-## 本章要回答的问题
+## The question it answers
 
-规则、评分卡、GBDT、异常检测、图、序列模型、运筹优化——每一种在什么条件下会失效？
+Rules, scorecards, gradient boosting, anomaly detection, graphs, sequence models, optimisation — under
+what conditions does each one stop working?
 
-## 提纲
+## Outline
 
-1. 规则与策略表：冷启动与强约束的唯一选择，失效于规则数量过百后的互相冲突。
-2. 评分卡（LR + WOE）：可解释与稳定，失效于交互项与新型手法。
-3. 监督 GBDT：表格数据的默认答案，失效于特征工程与标签质量。
-4. 无监督异常检测：冷启动与新型手法，失效于没有绝对阈值、必须人审回流。
-5. 图与关系推理：团伙、环路、担保圈，失效于构图成本与时效。
-6. 行为序列模型：盗号、羊毛党，失效于埋点质量与解释性。
-7. 运筹与策略搜索：限额分配、定价，失效于损失函数不可量化。
+1. Rules and policy tables: the only choice for a cold start and for hard constraints; they fail once the
+   rule count passes a few hundred and the rules start contradicting each other.
+2. Scorecards (logistic regression with WOE): explainable and stable; weak on interactions and slow
+   against new methods.
+3. Supervised gradient boosting: the default answer for tabular data; entirely dependent on features and
+   label quality.
+4. Unsupervised anomaly detection: cold starts and novel methods; no absolute threshold, so it needs a
+   review loop to close.
+5. Graph and relational inference: rings, cycles, guarantee circles; expensive to construct and to keep
+   fresh.
+6. Behavioural sequence models: account takeover and promotion abuse; depends on event-level telemetry
+   and explains poorly.
+7. Operations research and policy search: limit allocation and pricing; assumes the loss function is
+   quantifiable, which in risk it frequently is not.
 
-## 本章的判据
+## The test for the chapter
 
-每讲一种，都要给出一个"它看起来能用、其实已经失效"的真实形态。没有这一段的范式介绍，读了等于没读。
+Every paradigm needs one worked example of the shape where it *looks* applicable and has already failed.
+A section without that example is a table of contents, not a chapter.
