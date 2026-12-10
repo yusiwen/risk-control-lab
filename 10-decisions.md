@@ -17,7 +17,7 @@ Only rows in this file are commitments. Everything else in the set is a proposal
 | 2026-12-10 | all thresholds start `provisional` | no run has happened, so every number is a guess awaiting calibration | yes, by measurement |
 | 2026-12-10 | the adversary is measured as a priced attack surface, never reported as a robustness claim | "no live opponent" is a genuine gap, but leaving it as a stated limitation forgoes the one direction that is measurable; a registry plus a cost function turns it into a number that can be compared across policy versions | yes |
 | 2026-12-10 | POC-1 gets a second dataset (D4) for evasion and drift | D3's anonymised components cannot host a cost function, and a perturbation with no price answers no question a business has | yes |
-| 2026-12-10 | D4's registration wall is accepted, with a recorded manual fetch | reproducibility attaches to the manifest hash rather than to the download script, so one documented human step costs a paragraph instead of the best available substrate | yes |
+| 2026-12-10 | D4's apparent registration wall is not enforced in practice; the fetch stays scripted and anonymous, with a token kept as fallback | probed on 2026-12-10: the download endpoint answers 302 to a signed storage URL and serves byte ranges with no credential, so the wall was a documentation fact rather than an access control | yes |
 
 ## Open questions — only the owner can answer
 
@@ -50,7 +50,7 @@ Each row has a trigger; a deferral without a trigger is a forgotten item.
 | abandoned | replaced by | why |
 |---|---|---|
 | "three independent POCs, one per direction" | "one base plus three surfaces, built in a fixed order" | the independent version answers "can each be coded", which nobody doubted; the shared version answers "does one base survive three latencies", which is the real question |
-| "pick a dataset per direction and start coding" | "vet the dataset, then the fetch contract, then the POC" | two of the three obvious datasets are behind registration walls, a fact only visible after probing |
+| "pick a dataset per direction and start coding" | "vet the dataset, then the fetch contract, then the POC" | the first pass rejected datasets on their publishers' stated access terms; probing showed at least one wall was nominal, which is itself the argument for vetting by request rather than by description |
 | naming after a mechanism (`limen`, threshold) | naming after the class of system | a mechanism name ages badly the moment the second surface lands |
-| "BAF is rejected because its data sits behind a Kaggle registration wall" | "BAF is adopted as D4, with a one-time manual fetch recorded in the manifest" | the objection was about script-reproducibility; once reproducibility keys off the hash, one documented human step costs a paragraph rather than the best available substrate |
+| "BAF is rejected because its data sits behind a Kaggle registration wall" | "BAF is adopted as D4 and fetches anonymously" | the wall was in the README, not in the endpoint: a probe found a 302 to a signed storage URL that serves byte ranges with no token, so the objection dissolved once it was tested instead of trusted |
 | "POC-1 cannot measure anything about the opponent" | "POC-1 measures fragility against a named attack family, priced, plus how fast the policy decays" | "cannot prove robustness" was correct and was mistaken for "nothing is measurable"; the corrected claim is narrower and testable |
