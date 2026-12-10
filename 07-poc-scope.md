@@ -3,7 +3,10 @@
 Four pieces of work: one base (P0) and three surfaces. Scope here; the numeric done bar is in `08`,
 the milestone order and effort in `09`.
 
-## P0 — the base (`poc/base/`)
+## P0 — the base (`rcf/`)
+
+Implemented as the `rcf` package: `events`, `features`, `decisions`, `evaluation`, `manifest`, with
+`python3 -m rcf.selftest` as the exit command. The book half of the repository (`src/`) explains it.
 
 **Question it answers:** can one set of constraints serve a 40 ms decision, a batch run and a review
 queue without the second surface editing the first?

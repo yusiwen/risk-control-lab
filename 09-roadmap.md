@@ -22,15 +22,15 @@ in `05`. Implementation order and constraint order are different things.
 
 ## Milestones
 
-**M0 — base contracts.** Exit: `python -m riskctl.base.selftest` prints five green checks covering
+**M0 — base contracts.** Exit: `python3 -m rcf.selftest` prints five green checks covering
 event round-trip, as-of consistency on a synthetic case, replay determinism, bundle regeneration and
 manifest presence for D1. Falsifier: the as-of store cannot express a feature the review surface needs
 without a schema change — then the schema was wrong and M0 is not done. Effort 6–8.
 
-**M1 — discovery and ranking.** Exit: `python -m riskctl.poc3.run --stage discover` writes a candidate
-table and a queue artefact reproducible from the manifest hash. Falsifier: fewer than two discovery
-methods produce non-empty candidate sets on D1 — then the graph construction or the rule sweep is broken,
-not the ranking. Effort 4–5.
+**M1 — discovery and ranking.** Exit: a discovery stage (planned as `labs/lab04-discovery/`, not yet
+implemented) writes a candidate table and a queue artefact reproducible from the manifest hash.
+Falsifier: fewer than two discovery methods produce non-empty candidate sets on D1 — then the graph
+construction or the rule sweep is broken, not the ranking. Effort 4–5.
 
 **M2 — case summary and queue.** Exit: the five POC-3 checks in `08` are all measured into one bundle;
 pointer coverage and numeric fidelity are hard gates. Falsifier: pointer coverage cannot reach 100%

@@ -1,0 +1,24 @@
+[book]
+title = "风控系统：从分类到落地"
+authors = ["Siwen Yu"]
+language = "zh-CN"
+src = "src"
+description = "从三类决策面出发，一步步造出一套能同时撑住 40 毫秒、批量与人工复核的风控底座：分类、特征、决策、对抗、评估与上线。配套框架 rcf/ 与 3 个 Lab"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+smart-punctuation = false
+mathjax-support = false
+additional-css = ["css/book.css"]
+
+[output.html.fold]
+enable = true
+level = 0
+
+[output.html.search]
+limit-results = 30
+expand = true
+
+[output.html.print]
+enable = true

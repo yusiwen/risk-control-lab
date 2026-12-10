@@ -26,14 +26,15 @@ moves there and this note disappears.
 ## Layout
 
 ```
-INDEX.md              entry point and read order
+README.md             the public entry point: what this is, how to verify, how it is licensed
+INDEX.md              the specification set's entry point and read order
 00..10                the specification set, one question per file
 WORKING-RULES.md      this file
-poc/base/             the five base contracts (event, features, log, evaluation, fetch)
-poc/poc3-review/      post-hoc review surface, built first
-poc/poc2-admission/   batch admission surface, built second
-poc/poc1-online/      online decision surface, built third
-scripts/              doc-set gate, fetch helpers
+src/                  the book (mdBook source); book/ is the generated site
+rcf/                  the base: five contracts, stdlib only
+rcf/tests/            the contract tests
+labs/                 three labs, all runnable with no dataset
+scripts/              gate.py, verify.sh, fetch_datasets.py, verify-docset.py
 data/                 gitignored dataset cache plus manifest.json
 ```
 

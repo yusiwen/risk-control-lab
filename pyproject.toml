@@ -1,0 +1,12 @@
+[project]
+name = "risk-control-lab"
+version = "0.1.0"
+license = {text = "Apache-2.0"}
+description = "《风控系统：从分类到落地》配套：底座框架 rcf（rcf/）与 3 个 Lab（labs/），实例为事中、批量与事后三个决策面"
+requires-python = ">=3.10"
+# The base is deliberately dependency-free: a 40 ms path that needs numpy to answer a
+# lookup has already lost. Labs use the same stdlib surface.
+dependencies = []
+
+[tool.uv]
+package = false
