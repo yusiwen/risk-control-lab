@@ -2,6 +2,10 @@
 data/*
 !data/.gitkeep
 
+# generated run artefacts — the report is committed, the queue is regenerated
+review_runs/
+rcf_runs/
+
 # python
 .venv/
 __pycache__/

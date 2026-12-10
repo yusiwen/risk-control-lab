@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-233f323d.js";
+            window.path_to_searchindex_js = "searchindex-773bb257.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e4e90bd9.js"></script>
@@ -224,10 +224,10 @@ when there is no live opponent.</li>
 <tr><th>item</th><th>value</th></tr>
 </thead>
 <tbody>
-<tr><td>chapters</td><td>13, of which 5 have prose and 8 are outlines</td></tr>
-<tr><td>words of prose</td><td>4,804 (average 369 per chapter; target depth 2,500–3,000)</td></tr>
-<tr><td>written</td><td>01, 02, 03, 12, 13</td></tr>
-<tr><td>still outlines</td><td>04, 05, 06, 07, 08, 09, 10, 11</td></tr>
+<tr><td>chapters</td><td>13, of which 6 have prose and 7 are outlines</td></tr>
+<tr><td>words of prose</td><td>5,415 (average 416 per chapter; target depth 2,500–3,000)</td></tr>
+<tr><td>written</td><td>01, 02, 03, 08, 12, 13</td></tr>
+<tr><td>still outlines</td><td>04, 05, 06, 07, 09, 10, 11</td></tr>
 </tbody>
 </table>
 </div>
@@ -566,29 +566,74 @@ systematically underestimates risk, increasingly so as the policy tightens.</li>
 the 90 days before 2025-03-01".</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="chapter-8--post-hoc-ranking-is-the-scarce-resource"><a class="header" href="#chapter-8--post-hoc-ranking-is-the-scarce-resource">Chapter 8 · Post-hoc: ranking is the scarce resource</a></h1>
-<blockquote>
-<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
-</blockquote>
-<h2 id="the-question-it-answers-4"><a class="header" href="#the-question-it-answers-4">The question it answers</a></h2>
-<p>Finding ten thousand suspicious items and finding ten are the same output if a reviewer can clear forty a
-day. So what is the engineering work?</p>
-<h2 id="outline-4"><a class="header" href="#outline-4">Outline</a></h2>
-<ol>
-<li><strong>The capacity arithmetic</strong> — forty cases a day. The work is therefore not discovery but ordering.</li>
-<li><strong>Four ways to find</strong> — retroactive rule sweeps, unsupervised anomaly detection, graph mining,
-sequence patterns. What each is good at, and what each cannot see.</li>
-<li><strong>The ranking function</strong> — risk score, novelty, monetary impact, proximity to a known ring. The
-characteristic failure is impact dominance: a small-value case using an unseen method never reaches
-the top.</li>
-<li><strong>The workbench</strong> — subject and graph, timeline, key transactions, the reason it was surfaced, similar
-historical cases, all on one screen.</li>
-<li><strong>Label return</strong> — reviewer conclusions are the only stable label source in the whole stack. Break
-that path and the other two surfaces degrade within a quarter.</li>
-<li><strong>The miss rate</strong> — the metric most worth having and most often absent: cases found later that had
-earlier entered the queue and were never worked.</li>
-</ol>
-<h2 id="companion-code-1"><a class="header" href="#companion-code-1">Companion code</a></h2>
-<p>The operating-point discipline in <code>rcf.evaluation</code> means "precision at a fixed queue size" here, not AUC.</p>
+<p>A reviewer can clear about forty cases a day. Out of half a million accounts, finding ten thousand
+suspicious ones and finding ten produce the same output. <strong>The engineering work is the ordering, not
+the discovery.</strong></p>
+<p>This is the first chapter in the book backed by a run rather than by a design. The numbers come from
+<code>labs/lab04-discovery/</code>, on the AMLworld ledger: 5.08 million transfers over eighteen days, 515,080
+accounts, 5,177 transfers marked as laundering, touching 6,357 accounts — 1.23% of the population.</p>
+<h2 id="two-ways-to-find"><a class="header" href="#two-ways-to-find">Two ways to find</a></h2>
+<p>The repository runs two families and treats them differently on purpose.</p>
+<p><strong>Rule signals</strong> describe behaviour: money in roughly equals money out across many counterparties; an
+account pays ten or more distinct parties; it collects from ten or more; it touches three currencies in
+both directions; twenty transfers per active day; a flow above the 99.9th percentile.</p>
+<p><strong>Graph signals</strong> describe position: how many counterparties send money back, and how many of this
+account's payees are themselves collection hubs. An account can be unremarkable on every behavioural
+measure and obvious once you notice it is the only route between two clusters.</p>
+<p>On this ledger the rules flagged 9,912 accounts and the graph signals 22,538. Both non-empty is the
+minimum bar: one family producing nothing means the plumbing is broken, not that the data is clean.</p>
+<p>Two further methods from the plan — unsupervised anomaly detection and sequence patterns — are not in
+this run. Saying so is part of the result: a chapter that lists four methods and shows two is honest; a
+chapter that shows two and implies four is not.</p>
+<h2 id="the-queue-measured"><a class="header" href="#the-queue-measured">The queue, measured</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>queue size</th><th>ranked by signals</th><th>sorted by money</th><th>random</th></tr>
+</thead>
+<tbody>
+<tr><td>100</td><td><strong>0.470</strong></td><td>0.090</td><td>0.0123</td></tr>
+<tr><td>500</td><td><strong>0.204</strong></td><td>0.044</td><td>0.0123</td></tr>
+<tr><td>2000</td><td><strong>0.088</strong></td><td>0.034</td><td>0.0123</td></tr>
+</tbody>
+</table>
+</div>
+<p>At the top of the queue the signals are five times better than ordering by money and thirty-eight times
+better than picking at random. That is the number that matters, because a reviewer sees the top of the
+queue and nothing else.</p>
+<p><strong>And the tie-break is deliberately not monetary impact.</strong> Ordering by amount is the mistake this
+chapter would otherwise have to assert; here it was measured instead. Money-ordering is not useless —
+0.090 is seven times the base rate — but it concentrates on large accounts, and a large account is
+usually large because it is a bank, a processor or a busy merchant.</p>
+<h2 id="two-numbers-worth-distrusting"><a class="header" href="#two-numbers-worth-distrusting">Two numbers worth distrusting</a></h2>
+<p><strong>Recall is 0.0074 at a queue of a hundred.</strong> Out of 6,357 positive accounts, one morning's work touches
+seven. The queue is not a detector, and quoting recall from a queue of a hundred is quoting a number
+nobody can act on. Coverage accumulates across weeks of work, not across one review session.</p>
+<p><strong>Graph-only cases are not monotonic in rank.</strong> They are 18% of the top 100, 3.6% of the top 500 and
+31.5% of the top 2000. A case surfaced only by structure — no rule fires — is the interesting one,
+because the rules are what an opponent already knows. That population sits in the middle band: real
+enough to matter, rarely large enough to reach the top. A queue ordered by impact would never reach it.</p>
+<h2 id="what-the-queue-cannot-do-yet"><a class="header" href="#what-the-queue-cannot-do-yet">What the queue cannot do yet</a></h2>
+<p>Three things are designed and not built, and they are exactly the three that make this a workbench
+rather than a spreadsheet:</p>
+<ul>
+<li><strong>The case object.</strong> One screen with the entity, its graph, the timeline, the key transfers, the reason
+it surfaced and similar historical cases. Today the row carries the reason and nothing else.</li>
+<li><strong>The label return path.</strong> Reviewer conclusions become the training labels the other two surfaces live
+on. Nothing in this repository produces one yet, which means the stack currently has no way to learn
+from its own work.</li>
+<li><strong>The miss rate.</strong> Cases found later that had earlier entered the queue and were never worked. It is
+the only metric that measures what the queue does badly, and it needs history this dataset lacks.</li>
+</ul>
+<h2 id="what-this-chapter-cannot-claim"><a class="header" href="#what-this-chapter-cannot-claim">What this chapter cannot claim</a></h2>
+<p>The labels are generous: an account counts as positive if it appears on either side of a laundering
+transfer, so the figure means "touched a laundering transfer", not "is a mule". There is no reviewer, so
+nothing here measures whether a human would agree. And the parameters were fixed from the shape of the
+data before anything was scored — none of them tuned against the labels — which keeps the numbers honest
+and also means they are a starting point, not a tuned policy.</p>
+<p>One more: this is a synthetic ledger that contains the methods it labels. The queue is good at finding
+what the generator put there. Whether it would find a method nobody has documented is the question
+chapter 9 refuses to answer with a number.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="part-3--adversary-and-evaluation"><a class="header" href="#part-3--adversary-and-evaluation">Part 3 · Adversary and evaluation</a></h1>
 <p>This part answers the question most often left vague: how hard is this thing to beat?</p>
@@ -605,10 +650,10 @@ against methods we already knew.</strong></p>
 <blockquote>
 <p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="the-question-it-answers-5"><a class="header" href="#the-question-it-answers-5">The question it answers</a></h2>
+<h2 id="the-question-it-answers-4"><a class="header" href="#the-question-it-answers-4">The question it answers</a></h2>
 <p>Public datasets contain no live opponent; the labels are pre-assigned. Can "how hard is this to beat" be
 measured at all?</p>
-<h2 id="outline-5"><a class="header" href="#outline-5">Outline</a></h2>
+<h2 id="outline-4"><a class="header" href="#outline-4">Outline</a></h2>
 <ol>
 <li><strong>Give up one goal first</strong> — robustness is not provable. Even with a live opponent you can only measure
 degradation under a named attack family.</li>
@@ -631,9 +676,9 @@ measures — and which claims it still cannot support.</p>
 <blockquote>
 <p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="the-question-it-answers-6"><a class="header" href="#the-question-it-answers-6">The question it answers</a></h2>
+<h2 id="the-question-it-answers-5"><a class="header" href="#the-question-it-answers-5">The question it answers</a></h2>
 <p>How does "it costs an attacker money to get around us" become a number that can go in a report?</p>
-<h2 id="outline-6"><a class="header" href="#outline-6">Outline</a></h2>
+<h2 id="outline-5"><a class="header" href="#outline-5">Outline</a></h2>
 <ol>
 <li><strong>Cost units</strong> — months waited, money spent, throughput surrendered, labour hours, tooling changed,
 geography chosen. Blending them into one scalar is allowed for plotting only, with the weights printed
@@ -654,9 +699,9 @@ which numbers are behind it.</p>
 <blockquote>
 <p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
 </blockquote>
-<h2 id="the-question-it-answers-7"><a class="header" href="#the-question-it-answers-7">The question it answers</a></h2>
+<h2 id="the-question-it-answers-6"><a class="header" href="#the-question-it-answers-6">The question it answers</a></h2>
 <p>When a new method is declared "better", better than what, and measured where?</p>
-<h2 id="outline-7"><a class="header" href="#outline-7">Outline</a></h2>
+<h2 id="outline-6"><a class="header" href="#outline-6">Outline</a></h2>
 <ol>
 <li><strong>Two baselines, never merged</strong> — a naive internal one that proves the complexity is earned, and the
 incumbent that proves the work has a reason to exist.</li>
@@ -670,7 +715,7 @@ rather than by transaction for post-hoc.</li>
 <li><strong>Evidence bundles</strong> — a report must regenerate from artefacts; a number typed into prose is not a
 result.</li>
 </ol>
-<h2 id="companion-code-2"><a class="header" href="#companion-code-2">Companion code</a></h2>
+<h2 id="companion-code-1"><a class="header" href="#companion-code-1">Companion code</a></h2>
 <p><code>rcf.evaluation</code> provides <code>confusion</code>, <code>threshold_at_false_decline</code>, <code>write_bundle</code> and
 <code>render_report</code>. The last one reads only the bundle and raises if a file is missing, which is what makes
 "the number came out of an artefact" testable.</p>

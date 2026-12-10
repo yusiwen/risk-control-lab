@@ -33,9 +33,12 @@ WORKING-RULES.md      this file
 src/                  the book (mdBook source); book/ is the generated site
 rcf/                  the base: five contracts, stdlib only
 rcf/tests/            the contract tests
-labs/                 three labs, all runnable with no dataset
+review/               the first surface: discovery, ranking, the case queue
+review/tests/         signals, structure and ranking tests
+labs/                 four labs; three run with no dataset
 scripts/              gate.py, verify.sh, fetch_datasets.py, verify-docset.py
 data/                 gitignored dataset cache plus manifest.json
+review_runs/          gitignored run artefacts; the report is committed, the queue is not
 ```
 
 ## Gate before every commit

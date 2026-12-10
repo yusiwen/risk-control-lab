@@ -27,10 +27,15 @@ event round-trip, as-of consistency on a synthetic case, replay determinism, bun
 manifest presence for D1. Falsifier: the as-of store cannot express a feature the review surface needs
 without a schema change — then the schema was wrong and M0 is not done. Effort 6–8.
 
-**M1 — discovery and ranking.** Exit: a discovery stage (planned as `labs/lab04-discovery/`, not yet
-implemented) writes a candidate table and a queue artefact reproducible from the manifest hash.
-Falsifier: fewer than two discovery methods produce non-empty candidate sets on D1 — then the graph
-construction or the rule sweep is broken, not the ranking. Effort 4–5.
+**M1 — discovery and ranking.** Exit: the discovery stage writes a candidate table and a queue
+artefact reproducible from the manifest hash. Falsifier: fewer than two discovery methods produce
+non-empty candidate sets on D1 — then the graph construction or the rule sweep is broken, not the
+ranking. Effort 4–5.
+
+*Done 2026-12-10, and the falsifier passed: rules produced 9,912 candidates and graph signals 22,538
+out of 515,080 accounts. The queue beats money-ordering by five times at the top and random by
+thirty-eight; recall is 0.0074 at a queue of a hundred, which is a morning's work rather than a
+detector. Numbers and the honest limits are in `labs/lab04-discovery/report.md`.*
 
 **M2 — case summary and queue.** Exit: the five POC-3 checks in `08` are all measured into one bundle;
 pointer coverage and numeric fidelity are hard gates. Falsifier: pointer coverage cannot reach 100%
