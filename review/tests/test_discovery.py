@@ -196,7 +196,8 @@ class Ranking(unittest.TestCase):
     def test_queue_file_carries_a_reason_for_every_row(self):
         with tempfile.TemporaryDirectory() as scratch:
             path = write_queue(Path(scratch) / "queue.csv", rank(self.index, params()), self.index, self.dataset.names)
-            rows = list(csv.DictReader(path.open()))
+            with path.open() as handle:
+                rows = list(csv.DictReader(handle))
         self.assertTrue(rows)
         for entry in rows:
             self.assertTrue(entry["reasons"].strip())

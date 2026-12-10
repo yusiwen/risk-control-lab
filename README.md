@@ -23,9 +23,9 @@ bash scripts/verify.sh --all                     # adds the mdbook build
 | part | state |
 |---|---|
 | base `rcf/` | all five contracts implemented; 39 tests pass; selftest 5/5 |
-| first surface `review/` | discovery and ranking run on D1: 25,826 candidates, 0.470 precision at a queue of 100 |
-| labs `labs/` | four labs; three run with **no dataset**, the fourth needs `d1` |
-| book `src/` | 13 chapters: 5 written, 8 still outlines |
+| first surface `review/` | discovery, ranking, case objects and summary verification run on D1: 25,826 candidates, 0.470 precision at a queue of 100 |
+| labs `labs/` | five labs; three run with **no dataset**, two need `d1` |
+| book `src/` | 13 chapters: 6 written, 7 still outlines |
 | the three decision surfaces | one of three — the batch and in-flight surfaces have not been built |
 | specification `00`–`10` | complete, and amended once the code landed (see `10`) |
 

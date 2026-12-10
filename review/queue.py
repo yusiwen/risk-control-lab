@@ -20,6 +20,7 @@ from typing import Iterable
 from rcf.evaluation import write_bundle
 
 from .aggregate import AccountIndex
+from .patterns import recall as attempts_recall
 from .signals import SIGNALS, Signal, fired
 
 __all__ = ["Ranked", "rank", "write_queue", "evaluate", "write_run", "WEIGHTS"]
@@ -93,13 +94,21 @@ def write_queue(path: str | Path, ranked: Iterable[Ranked], index: AccountIndex,
     return target
 
 
-def evaluate(ranked: list[Ranked], index: AccountIndex, *, sizes: Iterable[int] = (100, 500, 2000)) -> dict:
-    """Queue precision at fixed sizes, plus how each family contributes on its own.
+def evaluate(
+    ranked: list[Ranked],
+    index: AccountIndex,
+    *,
+    sizes: Iterable[int] = (100, 500, 2000),
+    attempts: list | None = None,
+    names: list[str] | None = None,
+) -> dict:
+    """Queue precision at fixed sizes, attempt coverage, and how each family contributes alone.
 
-    The label is account-level and generous: an account counts as positive if it appears on a
-    transaction the dataset marks as laundering, on either side. It therefore includes the
-    receiving side of a layering chain, which is the honest thing to count and the reason the
-    figure is called "touched" rather than "mule".
+    Two label readings, because they answer different questions. The account label counts an
+    account as positive if it touched a laundering transfer on either side — generous, and it
+    includes the receiving side of a layering chain. The attempt label counts a *scheme* as
+    covered if any of its accounts is in the queue — the question a reviewer actually asks.
+    Reporting only the first rewards a queue for finding the busiest node in a ring it missed.
     """
     positives = sum(1 for a in range(index.n_accounts) if index.is_laundering[a])
     metrics: dict = {
@@ -140,8 +149,28 @@ def evaluate(ranked: list[Ranked], index: AccountIndex, *, sizes: Iterable[int] 
         metrics[f"{family}_candidates"] = len(members)
         metrics[f"{family}_precision"] = round(hits / len(members), 4)
         metrics[f"{family}_recall"] = round(hits / positives, 4) if positives else 0.0
+        # The incumbent this surface has to beat is not "random" and not "rules at large": it is
+        # the queue a rule-only system would hand a reviewer on the same morning.
+        for size in sizes:
+            head = members[:size]
+            if not head:
+                continue
+            covered = sum(1 for row in head if index.is_laundering[row.account])
+            metrics[f"baseline_{family}_queue_precision_at_{size}"] = round(covered / len(head), 4)
 
     metrics["novel_candidates"] = sum(1 for r in ranked if r.novel)
+
+    if attempts and names:
+        sizes = tuple(sizes)
+        for size in sizes:
+            surfaced = {names[row.account] for row in ranked[:size]}
+            metrics[f"attempt_recall_at_{size}"] = attempts_recall(attempts, surfaced)["recall"]
+            metrics[f"attempt_recall_strict_at_{size}"] = attempts_recall(attempts, surfaced, require_all=True)["recall"]
+        metrics["attempts"] = len(attempts)
+        if sizes:
+            breakdown = attempts_recall(attempts, {names[r.account] for r in ranked[:sizes[0]]})
+            metrics["attempt_kind_breakdown"] = breakdown["kind_breakdown"]
+
     return metrics
 
 

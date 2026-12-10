@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-773bb257.js";
+            window.path_to_searchindex_js = "searchindex-b0cb4915.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e4e90bd9.js"></script>
@@ -225,7 +225,7 @@ when there is no live opponent.</li>
 </thead>
 <tbody>
 <tr><td>chapters</td><td>13, of which 6 have prose and 7 are outlines</td></tr>
-<tr><td>words of prose</td><td>5,415 (average 416 per chapter; target depth 2,500–3,000)</td></tr>
+<tr><td>words of prose</td><td>5,783 (average 444 per chapter; target depth 2,500–3,000)</td></tr>
 <tr><td>written</td><td>01, 02, 03, 08, 12, 13</td></tr>
 <tr><td>still outlines</td><td>04, 05, 06, 07, 09, 10, 11</td></tr>
 </tbody>
@@ -589,22 +589,69 @@ chapter that shows two and implies four is not.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>queue size</th><th>ranked by signals</th><th>sorted by money</th><th>random</th></tr>
+<tr><th>queue size</th><th>ranked by signals</th><th>rule-only queue</th><th>sorted by money</th><th>random</th></tr>
 </thead>
 <tbody>
-<tr><td>100</td><td><strong>0.470</strong></td><td>0.090</td><td>0.0123</td></tr>
-<tr><td>500</td><td><strong>0.204</strong></td><td>0.044</td><td>0.0123</td></tr>
-<tr><td>2000</td><td><strong>0.088</strong></td><td>0.034</td><td>0.0123</td></tr>
+<tr><td>100</td><td><strong>0.470</strong></td><td>0.430</td><td>0.090</td><td>0.0123</td></tr>
+<tr><td>500</td><td><strong>0.204</strong></td><td>0.204</td><td>0.044</td><td>0.0123</td></tr>
+<tr><td>2000</td><td><strong>0.088</strong></td><td>0.091</td><td>0.034</td><td>0.0123</td></tr>
 </tbody>
 </table>
 </div>
-<p>At the top of the queue the signals are five times better than ordering by money and thirty-eight times
-better than picking at random. That is the number that matters, because a reviewer sees the top of the
-queue and nothing else.</p>
+<p>Read the rule-only column before the last two. <strong>The rules carry most of the queue.</strong> The graph signals
+add four points of precision at the top and nothing measurable at 500. What they add is not precision
+but a different population: cases with no rule signal at all, which are the ones an opponent has not
+already learned to avoid.</p>
+<p>Against money-ordering the combined ranking is five times better at the top and thirty-eight times
+better than random. That is the number that matters, because a reviewer sees the top of the queue and
+nothing else.</p>
 <p><strong>And the tie-break is deliberately not monetary impact.</strong> Ordering by amount is the mistake this
 chapter would otherwise have to assert; here it was measured instead. Money-ordering is not useless —
 0.090 is seven times the base rate — but it concentrates on large accounts, and a large account is
 usually large because it is a bank, a processor or a busy merchant.</p>
+<h2 id="counted-in-schemes-not-rows"><a class="header" href="#counted-in-schemes-not-rows">Counted in schemes, not rows</a></h2>
+<p>The ledger's flag answers "is this transfer part of an attempt". A queue is asked "did you surface this
+scheme". Counted in attempts — the ground-truth file contains 370 of them — with one node being enough
+to pull the thread:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>queue size</th><th>attempts touched</th><th>every node of the attempt</th></tr>
+</thead>
+<tbody>
+<tr><td>100</td><td>0.1595</td><td>0.0</td></tr>
+<tr><td>500</td><td>0.2649</td><td>0.0</td></tr>
+<tr><td>2000</td><td>0.3216</td><td>0.0</td></tr>
+</tbody>
+</table>
+</div>
+<p>The strict column is zero at every size, and it is not a defect: two thousand slots cannot hold whole
+rings when each attempt has about nine accounts. "Found the scheme" and "understood the scheme" are
+different achievements, and only the first is a queue's job.</p>
+<p>The breakdown by kind at a queue of a hundred is the most useful number in this chapter:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>kind</th><th>covered at 100</th></tr>
+</thead>
+<tbody>
+<tr><td>GATHER-SCATTER</td><td>24 / 51</td></tr>
+<tr><td>FAN-IN</td><td>6 / 40</td></tr>
+<tr><td>CYCLE</td><td>6 / 54</td></tr>
+<tr><td>STACK</td><td>6 / 43</td></tr>
+<tr><td>FAN-OUT</td><td>5 / 48</td></tr>
+<tr><td>BIPARTITE</td><td>4 / 49</td></tr>
+<tr><td>SCATTER-GATHER</td><td>4 / 44</td></tr>
+<tr><td>RANDOM</td><td>4 / 41</td></tr>
+</tbody>
+</table>
+</div>
+<p>One kind is found four to six times more often than the rest, and the reason is structural rather than
+a matter of tuning. Gather-scatter creates a node with an unusual number of counterparties, which is
+precisely what the degree and pass-through signals measure. A cycle, a stack and a bipartite split are
+all <em>locally ordinary</em>: every account in them has a plausible degree, so no threshold on degree will
+find them. Lowering the threshold would raise the first number and drown the queue; the honest response
+is a different signal, not a looser one.</p>
 <h2 id="two-numbers-worth-distrusting"><a class="header" href="#two-numbers-worth-distrusting">Two numbers worth distrusting</a></h2>
 <p><strong>Recall is 0.0074 at a queue of a hundred.</strong> Out of 6,357 positive accounts, one morning's work touches
 seven. The queue is not a detector, and quoting recall from a queue of a hundred is quoting a number

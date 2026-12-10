@@ -54,13 +54,17 @@ bar is met only when every check passes and the artefacts regenerate from the ma
 
 **POC-3**
 
-| check | bar |
-|---|---|
-| queue precision, top 100 cases | at or above the incumbent rule-only queue (provisional target 0.50 at the simulated capacity) |
-| recall against pattern blocks at that queue size | provisional 0.60; an upper bound, since the data contains the labelled methods |
-| evidence-pointer coverage | 100% of displayed sentences carry a pointer to a transaction or field |
-| numeric fidelity | 100% of numbers in a summary traced back to a structured field; any untraceable number fails the check |
-| abstention | fields that cannot be established emit `unknown`, and the rate is reported instead of being filled in |
+| check | bar | measured 2026-12-10 |
+|---|---|---|
+| queue precision, top 100 cases | at or above the incumbent rule-only queue (provisional target 0.50 at the simulated capacity) | 0.470 against an incumbent of 0.430 — above the incumbent, **below the provisional 0.50** |
+| attempt coverage at that queue size | provisional 0.60 | **0.1595 — missed by a wide margin**; 0.3216 at a queue of 2000 |
+| evidence-pointer coverage | 100% of displayed sentences carry a pointer to a transaction or field | 1.00 over 25 summaries |
+| numeric fidelity | 100% of numbers in a summary traced back to a structured field; any untraceable number fails the check | 0 findings over 25 summaries, and the verifier was shown rejecting an invented count |
+| abstention | fields that cannot be established emit `unknown`, and the rate is reported instead of being filled in | one abstention per summary, pointing at a field the ledger does not carry |
+
+Two bars were written before any run existed and both were missed. They stay in the table as missed
+rather than being re-worded into a passing criterion; a threshold that moves to meet its result is not
+a threshold.
 
 **POC-2**
 

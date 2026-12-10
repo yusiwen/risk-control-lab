@@ -22,18 +22,28 @@ from rcf.evaluation import render_report
 from rcf.manifest import require
 
 from .aggregate import build_index, load
+from .case import build as build_case
+from .patterns import parse
 from .queue import evaluate, rank, write_queue, write_run
 from .signals import DEFAULT_PARAMS, SIGNALS, percentile_threshold
+from .summarise import render, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_ROOT = ROOT / "review_runs"
 
 
-def _transaction_file(entry: dict) -> dict:
+def _file_ending(entry: dict, suffix: str) -> dict | None:
     for record in entry["files"]:
-        if record["path"].endswith("Trans.csv"):
+        if record["path"].endswith(suffix):
             return record
-    raise SystemExit("the manifest entry for d1 has no transaction file")
+    return None
+
+
+def _transaction_file(entry: dict) -> dict:
+    record = _file_ending(entry, "Trans.csv")
+    if record is None:
+        raise SystemExit("the manifest entry for d1 has no transaction file")
+    return record
 
 
 def _config_key(params: dict) -> str:
@@ -46,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", default="d1")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--out", default=str(OUT_ROOT))
+    parser.add_argument("--summaries", type=int, default=25, help="how many cases to summarise and verify")
     parser.add_argument("--report", default=None, help="render the report from an existing run directory")
     args = parser.parse_args(argv)
 
@@ -75,7 +86,29 @@ def main(argv: list[str] | None = None) -> int:
     params["large_flow_min"] = round(percentile_threshold(amounts, 99.9), 2)
 
     ranked = rank(index, params)
-    metrics = evaluate(ranked, index)
+    patterns_record = _file_ending(entry, "Patterns.txt")
+    attempts = []
+    if patterns_record is not None:
+        patterns_path = ROOT / patterns_record["path"]
+        if patterns_path.exists():
+            attempts = parse(patterns_path)
+    metrics = evaluate(ranked, index, attempts=attempts, names=dataset.names)
+
+    # The summary gates from `08`: every displayed sentence carries a pointer, every number traces
+    # to a cited field. Measured on the top of the queue, which is the part a reviewer reads.
+    reports = []
+    sample = None
+    for row in ranked[: args.summaries]:
+        case = build_case(row, dataset, index, attempts=attempts)
+        summary = render(case)
+        report = verify(summary, case)
+        reports.append(report)
+        if sample is None:
+            sample = (summary, report)
+    metrics["summaries"] = len(reports)
+    metrics["summaries_displayable"] = sum(1 for report in reports if report.ok)
+    metrics["pointer_coverage_min"] = round(min((r.pointer_coverage for r in reports), default=1.0), 4)
+    metrics["summary_findings"] = sum(len(r.findings) for r in reports)
 
     run_name = f"{args.dataset}-{trans['sha256'][:10]}-p{_config_key(params)}"
     if args.limit:
@@ -108,6 +141,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"families with candidates: {produced}")
     print()
     print(render_report(run_dir))
+
+    if sample:
+        summary, report = sample
+        print("\n== how the top case reads ==")
+        for sentence in summary.sentences:
+            print("  -", sentence.text)
+            print(f"    cites: {', '.join(sentence.pointers)}")
+        print("\n  verifier:", report)
 
     # The M1 falsifier: fewer than two discovery methods producing candidates means the
     # plumbing is broken, not the ranking. It is asserted on the full ledger only — a smoke run

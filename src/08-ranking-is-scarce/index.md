@@ -29,20 +29,61 @@ chapter that shows two and implies four is not.
 
 ## The queue, measured
 
-| queue size | ranked by signals | sorted by money | random |
-|---|---|---|---|
-| 100 | **0.470** | 0.090 | 0.0123 |
-| 500 | **0.204** | 0.044 | 0.0123 |
-| 2000 | **0.088** | 0.034 | 0.0123 |
+| queue size | ranked by signals | rule-only queue | sorted by money | random |
+|---|---|---|---|---|
+| 100 | **0.470** | 0.430 | 0.090 | 0.0123 |
+| 500 | **0.204** | 0.204 | 0.044 | 0.0123 |
+| 2000 | **0.088** | 0.091 | 0.034 | 0.0123 |
 
-At the top of the queue the signals are five times better than ordering by money and thirty-eight times
-better than picking at random. That is the number that matters, because a reviewer sees the top of the
-queue and nothing else.
+Read the rule-only column before the last two. **The rules carry most of the queue.** The graph signals
+add four points of precision at the top and nothing measurable at 500. What they add is not precision
+but a different population: cases with no rule signal at all, which are the ones an opponent has not
+already learned to avoid.
+
+Against money-ordering the combined ranking is five times better at the top and thirty-eight times
+better than random. That is the number that matters, because a reviewer sees the top of the queue and
+nothing else.
 
 **And the tie-break is deliberately not monetary impact.** Ordering by amount is the mistake this
 chapter would otherwise have to assert; here it was measured instead. Money-ordering is not useless —
 0.090 is seven times the base rate — but it concentrates on large accounts, and a large account is
 usually large because it is a bank, a processor or a busy merchant.
+
+## Counted in schemes, not rows
+
+The ledger's flag answers "is this transfer part of an attempt". A queue is asked "did you surface this
+scheme". Counted in attempts — the ground-truth file contains 370 of them — with one node being enough
+to pull the thread:
+
+| queue size | attempts touched | every node of the attempt |
+|---|---|---|
+| 100 | 0.1595 | 0.0 |
+| 500 | 0.2649 | 0.0 |
+| 2000 | 0.3216 | 0.0 |
+
+The strict column is zero at every size, and it is not a defect: two thousand slots cannot hold whole
+rings when each attempt has about nine accounts. "Found the scheme" and "understood the scheme" are
+different achievements, and only the first is a queue's job.
+
+The breakdown by kind at a queue of a hundred is the most useful number in this chapter:
+
+| kind | covered at 100 |
+|---|---|
+| GATHER-SCATTER | 24 / 51 |
+| FAN-IN | 6 / 40 |
+| CYCLE | 6 / 54 |
+| STACK | 6 / 43 |
+| FAN-OUT | 5 / 48 |
+| BIPARTITE | 4 / 49 |
+| SCATTER-GATHER | 4 / 44 |
+| RANDOM | 4 / 41 |
+
+One kind is found four to six times more often than the rest, and the reason is structural rather than
+a matter of tuning. Gather-scatter creates a node with an unusual number of counterparties, which is
+precisely what the degree and pass-through signals measure. A cycle, a stack and a bipartite split are
+all *locally ordinary*: every account in them has a plausible degree, so no threshold on degree will
+find them. Lowering the threshold would raise the first number and drown the queue; the honest response
+is a different signal, not a looser one.
 
 ## Two numbers worth distrusting
 

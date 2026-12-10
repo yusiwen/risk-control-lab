@@ -42,6 +42,12 @@ pointer coverage and numeric fidelity are hard gates. Falsifier: pointer coverag
 without dropping most sentences — that is a finding about the summariser's format, report it rather
 than relaxing the gate. Effort 3–4.
 
+*Done 2026-12-10. Pointer coverage 1.00 and numeric fidelity 0 findings across 25 summaries; the two
+provisional bars from `08` were missed (precision 0.470 against a 0.50 target, attempt coverage 0.1595
+against 0.60) and are recorded as missed. Two defects the gate caught in its own renderer before they
+could reach a reader: a ratio printed at two decimals against a field held at three, and an account id
+made of digits being read as three quantities.*
+
 **M3 — second surface, and the base test.** Exit: scorecard trained on as-of features, calibration
 table by band, vintage chart, and `git diff` on base directories containing only additions.
 Falsifier: the base diff is non-empty. Stop the phase, fix the base, record the defect in `10`.
