@@ -11,10 +11,13 @@ Only rows in this file are commitments. Everything else in the set is a proposal
 | 2026-12-10 | the base is a set of constraints, not a framework | abstractions designed before the second surface are wrong in the layer that later has to change; only schema-, query- and log-level constraints cannot be retrofitted | yes |
 | 2026-12-10 | the base is designed to the strictest latency, implemented easiest-first | a batch-shaped feature store cannot be retrofitted into a point-lookup path; order of implementation is a separate decision from order of constraints | yes |
 | 2026-12-10 | POC-3 ships first, then POC-2, then POC-1 | labels are cheapest to obtain and mistakes cheapest to debug on the review surface; the fast surface inherits a base that has already survived one surface | yes |
-| 2026-12-10 | datasets D1, D2, D3 as recorded in `06` | the three chosen all fetch anonymously and hash cleanly; the more attractive alternatives sit behind registration walls | yes, with re-vetting |
+| 2026-12-10 | datasets D1, D2, D3 plus D4 as recorded in `06` | the first three fetch by script and hash cleanly; D4 adds the only semantic feature space available and pays for it with one recorded manual fetch | yes, with re-vetting |
 | 2026-12-10 | documents in English, Chinese mirror on request only | the repository convention for a technical project set, kept consistent with sibling repositories | yes, a mirror is additive |
-| 2026-12-10 | no adversarial, no regulatory and no validated-reject-inference claims | the data cannot support them; the limitation is printed in every report rather than footnoted | no, this is the honest bound |
+| 2026-12-10 | no robustness, no regulatory and no validated-reject-inference claims | the data cannot support them; fragility is measured instead, and the limitation is printed in every report rather than footnoted | no, this is the honest bound |
 | 2026-12-10 | all thresholds start `provisional` | no run has happened, so every number is a guess awaiting calibration | yes, by measurement |
+| 2026-12-10 | the adversary is measured as a priced attack surface, never reported as a robustness claim | "no live opponent" is a genuine gap, but leaving it as a stated limitation forgoes the one direction that is measurable; a registry plus a cost function turns it into a number that can be compared across policy versions | yes |
+| 2026-12-10 | POC-1 gets a second dataset (D4) for evasion and drift | D3's anonymised components cannot host a cost function, and a perturbation with no price answers no question a business has | yes |
+| 2026-12-10 | D4's registration wall is accepted, with a recorded manual fetch | reproducibility attaches to the manifest hash rather than to the download script, so one documented human step costs a paragraph instead of the best available substrate | yes |
 
 ## Open questions — only the owner can answer
 
@@ -39,6 +42,8 @@ Each row has a trigger; a deferral without a trigger is a forgotten item.
 | limit optimisation and portfolio concentration | needs a liability model and a portfolio; D2 has neither | a dataset with balances and a portfolio appears |
 | uplift and intervention modelling | D2 contains no intervention, so effect cannot be estimated | data with an assigned treatment appears |
 | OFAC and adverse-media screening sub-task | it is a name-matching problem, not a queue problem | POC-3's case object proves useful enough to attach a screening step |
+| a hidden or adaptive adversary that learns during evaluation | not reproducible, so its results cannot be compared across policy versions, and an incomparable number is worse than none | a method proves reusable across two policy generations and needs to react to them |
+| production-only opponent levers — controlled allowance of suspicious traffic, shadow policies, intelligence feeds | static data cannot emulate any of them | a real traffic stream exists |
 
 ## Superseded framing
 
@@ -47,3 +52,5 @@ Each row has a trigger; a deferral without a trigger is a forgotten item.
 | "three independent POCs, one per direction" | "one base plus three surfaces, built in a fixed order" | the independent version answers "can each be coded", which nobody doubted; the shared version answers "does one base survive three latencies", which is the real question |
 | "pick a dataset per direction and start coding" | "vet the dataset, then the fetch contract, then the POC" | two of the three obvious datasets are behind registration walls, a fact only visible after probing |
 | naming after a mechanism (`limen`, threshold) | naming after the class of system | a mechanism name ages badly the moment the second surface lands |
+| "BAF is rejected because its data sits behind a Kaggle registration wall" | "BAF is adopted as D4, with a one-time manual fetch recorded in the manifest" | the objection was about script-reproducibility; once reproducibility keys off the hash, one documented human step costs a paragraph rather than the best available substrate |
+| "POC-1 cannot measure anything about the opponent" | "POC-1 measures fragility against a named attack family, priced, plus how fast the policy decays" | "cannot prove robustness" was correct and was mistaken for "nothing is measurable"; the corrected claim is narrower and testable |

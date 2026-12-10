@@ -95,8 +95,13 @@ accuracy without measuring what the accuracy bought.
 
 ## What the POC can and cannot show
 
-The public dataset for this surface has pre-assigned labels and no live opponent. The POC therefore
-proves: the event-replay harness, the feature contract, the funnel, the decision log and its
-replayability, the degradation path, and the operating-point discipline. It does not prove adversarial
-robustness, and `08` forbids reporting it as if it did. See `06` for the dataset and `07` for the done
-bar.
+The public datasets for this surface carry pre-assigned labels and no live opponent. The POC therefore
+proves the event-replay harness, the feature contract, the funnel, the decision log and its
+replayability, the degradation path, and the operating-point discipline.
+
+What it measures about the opponent is **fragility under a named attack family**, not robustness. A
+constrained attack surface — reproducible evasion generators with stated costs, a registry that
+regression-tests every policy version, and a drift replay that yields a decay half-life — supports
+comparisons between policy versions and between model choices. It does not support the sentence "this
+system is adversarially robust", and `08` forbids that sentence. See `06` for both datasets, `08` for
+the metrics, and `07` for the done bar.

@@ -13,10 +13,11 @@ it outside this repository.
 1. **The plan is feasible, but not as three independent POCs.** Built as described it produces three
    unrelated demos that share nothing and prove nothing about the architecture. A base layer (P0) is
    required first — see `05` and `07`.
-2. **Public data validates architecture and measurement discipline, not the adversary.** No public
-   fraud dataset contains a live opponent; the labels are pre-assigned. POC-1 can therefore prove the
-   latency budget, the funnel, the decision log and the replay path, and must not claim to prove
-   adversarial robustness. See `06`.
+2. **Robustness is not provable, so fragility is measured instead.** No public fraud dataset contains a
+   live opponent; the labels are pre-assigned. The replacement is a constrained attack surface: a
+   registry of reproducible evasion generators with stated costs, a drift replay, and a no-regression
+   test per policy version. That supports a comparative claim ("this policy is harder to bypass, and
+   decays slower, than that one") and never the claim of adversarial robustness. See `06`, `08`.
 3. **Each POC's done bar is an operating-point number, not AUC.** AUC hides the threshold, the
    rejection budget and the vintage; those are what the three surfaces differ on. See `08`.
 4. **The base must be designed to the strictest constraint first.** The 40 ms surface ships last but

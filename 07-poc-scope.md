@@ -54,27 +54,41 @@ KS/PSI monitoring artefact, and the base diff proving zero kernel edits.
 
 ## POC-1 — online decision (third surface built)
 
-**Question:** can the same base answer a decision inside the budget, log it so that it replays, and
-degrade in a declared way when a dependency is gone?
+**Question:** can the same base answer a decision inside the budget, log it so that it replays, degrade
+in a declared way when a dependency is gone — and can it price what it costs an attacker to get under
+the threshold?
 
-**In scope:** D3 replayed as an ordered event stream at a controlled arrival rate; three feature classes
-with the near-line class served from a lookup store; a rule funnel plus a light model, the heavy step
-gated to the suspicious band; four declared outcomes including challenge; a decision log; a replay test;
-three fault injections covering feature store, model service and policy load; p50 and p99 latency
-reported separately.
+**In scope:** D3 replayed as an ordered event stream at a controlled arrival rate, for the latency, funnel,
+log and replay tests; D4 loaded for the evasion and drift work, since its fields are semantic and its
+`month` column gives eight periods; three feature classes with the near-line class served from a lookup
+store; a rule funnel plus a light model, the heavy step gated to the suspicious band; four declared
+outcomes including challenge; a decision log and a replay test; three fault injections covering feature
+store, model service and policy load; an attack registry of at least twelve reproducible evasion
+generators across at least five cost classes; a cost model in operational units; a cost curve and a
+drift-replay half-life; a no-regression comparison against the previous policy version; p50 and p99
+latency reported separately.
 
-**Out of scope:** any adversarial claim; any real-time graph computation (neighbourhood features are
-precomputed); online learning; a load generator beyond what the stream replay needs.
+**Out of scope:** any robustness claim (see `08`); a hidden or adaptive adversary that learns during
+evaluation, because it cannot be reproduced; any real-time graph computation (neighbourhood features are
+precomputed); online learning; anything on the production-only levers — controlled allowance of
+suspicious traffic, shadow policies, opponent intelligence feeds — which static data cannot emulate and
+which the report names as the remaining gap.
 
-**Deliverables:** the latency distribution on the replayed stream, the replay equivalence result, the
-three fault-injection outcomes, and the funnel's coverage at the chosen operating point.
+**Deliverables:** the latency distribution on the replayed stream; the replay equivalence result; the
+three fault-injection outcomes; the funnel's coverage at the chosen operating point; the registry with its
+cost per method; the EC@50% curve at three budgets; the half-life per policy version; the no-regression
+table; and the feature-misplacement findings, which are reported ahead of the metrics.
 
 ## Cut order
 
-If the budget halves: drop POC-1 to a latency spike against P0 (feature lookup plus one rule, no model),
-and drop the GBDT cross-check from POC-2. **Never cut P0, POC-3 or the base-diff test** — they are the
-only three things that answer the repository's actual question. A run of all three POCs with the base
-built afterwards is the failure this plan exists to prevent.
+If the budget halves: drop the heavy-step model from POC-1's funnel (rules plus the light model remain),
+drop the GBDT cross-check from POC-2, and shrink the registry to the minimum of twelve methods across four
+classes.
+
+**Never cut P0, POC-3, the base-diff test, or the attack registry** — the first three answer whether one
+base survives three latencies, and the registry is the only thing in this repository that survives the
+next policy version. A run of all three POCs with the base built afterwards is the failure this plan
+exists to prevent; a run with the adversarial layer deferred to "later" is the second one.
 
 ## What all four share
 

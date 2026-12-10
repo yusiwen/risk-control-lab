@@ -39,8 +39,8 @@ decision time; no entity appearing on both sides of the split.
 
 ## Done bars
 
-Five checks per surface. The bar is met only when all five pass and the artefacts regenerate from the
-manifest.
+Five checks per surface, except POC-1, which carries the adversarial layer and therefore has eight. The
+bar is met only when every check passes and the artefacts regenerate from the manifest.
 
 **P0**
 
@@ -81,6 +81,54 @@ manifest.
 | degradation | three fault injections, each with a declared and observed outcome |
 | funnel coverage | the heavy step touches no more than the suspicious band, and the band is stated as a share of traffic |
 | loss at fixed false-decline | below the incumbent booster-only baseline at the same false-decline rate, provisional target a 20% relative reduction |
+| attack registry | at least 12 methods across at least 5 classes, each with a fixed seed and a generator version, the whole registry runnable from CI |
+| evasion cost and decay | an EC@50% curve at three cost budgets and a T-half for the shipped policy, both regenerated from the bundle |
+| no regression across versions | no method's success rate rises more than 10 points against the previous policy version |
+
+## Adversarial evaluation: an attack surface, not a robustness score
+
+The claim this section supports is **fragility against a named family of evasion methods, priced**. It
+does not support a robustness score, an adversarial AUC, or the sentence "this system is robust", and
+none of those is reported anywhere.
+
+**The registry is the asset.** Each method is a generator with a fixed seed and a version: it takes a
+record from the evaluation split, applies a bounded modification, and returns both the modified record
+and the cost it incurred. The registry enters CI, so every policy version is tested against every method
+it has ever faced. That property — known methods never quietly stop working — is the durable part; the
+individual success rates are not.
+
+**A modification without a cost is discarded.** The interesting question is never "can the score be
+lowered" but "at what price". Costs use the units recorded in `06`: months waited, money spent,
+throughput surrendered, labour hours, tooling changed, geography chosen. They are combined into one
+scalar for plotting only, with the weights stated in the bundle; a single blended cost number reported
+without its weights is a number nobody can check.
+
+**Three metrics, one per question.**
+
+| metric | question | reported as |
+|---|---|---|
+| evasion cost EC@50% | at what price does a method reach a 50% success rate | a curve across cost budgets, per method and per class |
+| cost elasticity | how fast does success rise as the attacker spends | a slope per method; steep means expensive to beat |
+| decay half-life T-half | how long until the policy's loss reduction halves | months, per policy version |
+
+**Drift replay supplies the half-life.** BAF carries `month` from 0 to 7 and the paper's own protocol
+splits six months of fitting against two of validation. Fit on months 0 to 5, evaluate month by month on
+6 and 7, then roll the window and repeat; the half-life is read off that series. The six bias variants
+are run as separate populations, which is the closest this data gets to an opponent moving to another
+segment.
+
+**An LLM or RL attacker is permitted, with guards.** The numeric layer uses a constrained optimiser or
+RL with its objective anchored to the cost model, a fixed seed and a committed script — that produces
+reproducible attacks. The semantic layer uses an LLM for what numeric perturbation cannot reach: invented
+application narratives, entity names deformed to slip past a matcher, disguised product titles. Three
+guards against the two known failure modes — attacks that cannot be executed, and attacks the model
+happened to think of: a capability budget (which fields, how far), a grey box (the attacker sees decisions
+only, never weights or importances), and a feasibility review that sends unrealistic attacks to a
+rejection list with the reason recorded, so the registry does not fill with fiction.
+
+**The most valuable output is usually not a number.** An adversarial run tends to expose feature
+misplacement: a policy leaning on a field the attacker changes for free, or on a field that should never
+carry risk. That finding is reported as its own line, ahead of the metrics.
 
 ## LLM-specific evaluation, where an LLM is in the loop
 
@@ -96,7 +144,9 @@ manifest.
 
 ## Anti-metrics
 
-Not reported, under any framing: adversarial robustness on a fixed-label dataset; recall measured only
-on the methods the data was generated to contain, stated as if it were expected performance; any AUC
-without its operating point; any latency without p50 and p99 separated; any reject-inference result
-without the word conditional; and any number that did not come out of a bundle.
+Not reported, under any framing: an adversarial robustness score or an adversarial AUC; a single
+method's success rate described as if it characterised the whole family; an evasion result whose
+perturbation has no operational cost; recall measured only on the methods the data was generated to
+contain, stated as if it were expected performance; any AUC without its operating point; any latency
+without p50 and p99 separated; any reject-inference result without the word conditional; and any number
+that did not come out of a bundle.

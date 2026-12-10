@@ -1,8 +1,8 @@
 # 09 — Roadmap: order, exit criteria, falsifiers
 
 Order: base first, then the easiest surface, then the batch surface, then the fast one. Effort totals
-**30–40 person-days**; the cut order in `07` brings the same question to about 18–22 by shrinking the
-last surface to a spike.
+**34–46 person-days**; the cut order in `07` brings the same question to about 22–26 by trimming model
+depth rather than trimming the adversarial layer.
 
 The counter-intuitive half: the fast surface ships last but governs the base's design, for the reason
 in `05`. Implementation order and constraint order are different things.
@@ -16,8 +16,9 @@ in `05`. Implementation order and constraint order are different things.
 | 1 | M2 | POC-3 case summary, queue simulation, metrics bundle | 3–4 | M1 |
 | 2 | M3 | POC-2 as-of features, scorecard, calibration, vintages | 5–7 | M2 |
 | 2 | M4 | POC-2 strategy matrix, reject inference, monitoring artefact | 3–4 | M3 |
-| 3 | M5 | POC-1 funnel, feature lookup, decision log, replay | 6–8 | M4 |
-| 3 | M6 | POC-1 degradation and fault injection, final report | 3–4 | M5 |
+| 3 | M5 | POC-1 funnel, feature lookup, decision log, replay on D3 | 5–7 | M4 |
+| 3 | M6 | attack registry, cost model, EC@50%, no-regression table | 4–6 | M5 |
+| 4 | M7 | drift replay and half-life, degradation, final report | 4–5 | M6 |
 
 ## Milestones
 
@@ -49,11 +50,19 @@ asset, it is a script. Effort 3–4.
 **M5 — third surface.** Exit: D3 replays as an event stream; decisions logged; replay reproduces 100%;
 p50 and p99 reported. Falsifier: p99 exceeds the budget with the funnel in place and the feature lookup
 is already a point lookup — then the base's language or process shape is the cause, and the honest output
-is the measured floor. Effort 6–8.
+is the measured floor. Effort 5–7.
 
-**M6 — degradation and report.** Exit: three fault injections produce their declared outcomes; the final
-report regenerates from the bundles of M2, M4 and M5 with no manual assembly. Falsifier: the report needs
-a hand-edited paragraph containing a number — the bundle format was insufficient. Effort 3–4.
+**M6 — attack surface.** Exit: D4 is loaded and manifested; the registry runs end to end from CI; every
+method returns a bounded modification plus a cost in operational units; the EC@50% curve is produced at
+three budgets; the no-regression table compares two policy versions. Falsifier: a method's cost cannot be
+expressed in an operational unit — then that field is not attackable in reality, and it belongs on the
+rejection list rather than in the registry. Effort 4–6.
+
+**M7 — drift, degradation and report.** Exit: the drift replay yields a half-life series per policy
+version; three fault injections produce their declared outcomes; the final report regenerates from the
+bundles of M2, M4, M5 and M6 with no manual assembly. Falsifier: the half-life cannot be separated from
+noise because two evaluation periods are too few — then report the series and state that the half-life is
+unresolved, instead of fitting a curve to two points. Effort 4–5.
 
 ## Rules that travel with every milestone
 
