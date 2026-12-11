@@ -1,0 +1,11 @@
+{
+  "name": "d3-inflight",
+  "version": "2026-12-10",
+  "notes": "Provisional, and deliberately conservative on the approve side: this funnel has never seen a settled label. The ordering constraint enforced at load is that a degraded path may not approve more than the healthy one.",
+  "amount_cap": 5000,
+  "light_low": 0.004,
+  "light_high": 0.2,
+  "heavy_approve": 0.03,
+  "heavy_challenge": 0.12,
+  "degraded_low": 0.001
+}

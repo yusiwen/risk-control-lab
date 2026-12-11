@@ -84,6 +84,17 @@ p50 and p99 reported. Falsifier: p99 exceeds the budget with the funnel in place
 is already a point lookup — then the base's language or process shape is the cause, and the honest output
 is the measured floor. Effort 5–7.
 
+*Done 2026-12-10, and this is the milestone where the falsifier fired. `git diff rcf/` is not empty: the
+in-flight surface needed a kernel change, and the honest record is that the base was wrong. The defect
+was performance, not contract — `InMemoryFeatureStore.get` rebuilt its timestamp list on every call, so a
+lookup cost O(n) instead of O(log n). Two surfaces had used it without noticing; at 284,807 observations
+one four-name read cost 17.7 ms of a 40 ms budget (slope 0.062 µs per observation, extrapolated from a
+16,000-observation fixture and confirmed by the 300× improvement after the fix). Measured on the full
+stream: 113,923 decisions, p50 0.015 ms and p99 0.017 ms, replay 113,923 of 113,923 identical, and a
+funnel that flags 128 of 132 frauds at the price of challenging 26.8% of traffic — with the light layer
+deciding 35 transactions, which is the funnel's cheap gate found open. Numbers, the same-instant trap,
+the three fault injections and the degraded-replay gap are in `labs/lab07-inflight/report.md`.*
+
 **M6 — attack surface.** Exit: D4 is loaded and manifested; the registry runs end to end from CI; every
 method returns a bounded modification plus a cost in operational units; the EC@50% curve is produced at
 three budgets; the no-regression table compares two policy versions. Falsifier: a method's cost cannot be

@@ -30,7 +30,7 @@ it outside this repository.
 |---|---|---|
 | `00` | why this repository is called what it is called | you are about to rename it |
 | `01` | what kinds of risk-control system exist, and what actually varies between them | two systems are being described as sharing a design |
-| `02` | how the sub-100 ms decision surface is built | building POC-1 |
+| `02` | how the sub-100 ms decision surface is built | building POC-1 (built — see `labs/lab07-inflight/`) |
 | `03` | how the batch admission surface is built | building POC-2 (built — see `labs/lab06-batch-admission/`) |
 | `04` | how the case-review surface is built | building POC-3 |
 | `05` | what all three must share, and the contract of that shared base | before writing any base code |

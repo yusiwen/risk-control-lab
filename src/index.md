@@ -50,10 +50,10 @@ The book is being written; the base already runs. The table below is generated b
 <!-- progress:start -->
 | item | value |
 |---|---|
-| chapters | 13, of which 7 have prose and 6 are outlines |
-| words of prose | 7,839 (average 603 per chapter; target depth 2,500–3,000) |
-| written | 01, 02, 03, 07, 08, 12, 13 |
-| still outlines | 04, 05, 06, 09, 10, 11 |
+| chapters | 13, of which 8 have prose and 5 are outlines |
+| words of prose | 9,225 (average 709 per chapter; target depth 2,500–3,000) |
+| written | 01, 02, 03, 06, 07, 08, 12, 13 |
+| still outlines | 04, 05, 09, 10, 11 |
 <!-- progress:end -->
 
 "Outline" means the chapter has structure and no prose. The rule in this repository is that a chapter is

@@ -5,6 +5,7 @@ data/*
 # generated run artefacts — the report is committed, the queue is regenerated
 review_runs/
 admission_runs/
+online_runs/
 rcf_runs/
 
 # python

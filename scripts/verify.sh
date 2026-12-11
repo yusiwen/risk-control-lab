@@ -31,6 +31,7 @@ run "base contracts"    env -u PYTHONPATH python3 -m rcf.selftest
 run "framework tests"   env -u PYTHONPATH python3 -m unittest discover -s rcf/tests -t . -q
 run "review surface"    env -u PYTHONPATH python3 -m unittest discover -s review/tests -t . -q
 run "admission surface" env -u PYTHONPATH python3 -m unittest discover -s admission/tests -t . -q
+run "in-flight surface" env -u PYTHONPATH python3 -m unittest discover -s online/tests -t . -q
 
 if [ "${1:-}" = "--all" ]; then
   MDBOOK="$(command -v mdbook || true)"

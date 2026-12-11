@@ -108,29 +108,44 @@ class SqliteFeatureStore:
 
 
 class InMemoryFeatureStore:
-    """The online path: preloaded series, one bisect per field."""
+    """The online path: preloaded series, one bisect per field.
+
+    Timestamps are kept in a list parallel to the values, because building a fresh list of them on every
+    read turns a lookup into a linear scan. That bug survived two surfaces: the review surface touches
+    fewer than a thousand observations per subject and the batch surface reads monthly, so neither could
+    see it. The in-flight surface found it at 284,807 observations, where one four-name read cost
+    17.7 ms against a 40 ms budget — measured with `python3 -m online --benchmark-lookup`, and 0.06 µs
+    per observation of pure slope.
+    """
 
     def __init__(self) -> None:
-        self._series: dict[tuple[str, str], list[tuple[str, Any]]] = {}
+        self._series: dict[tuple[str, str], list[Any]] = {}
+        self._times: dict[tuple[str, str], list[str]] = {}
 
     def put(self, subject: str, name: str, observed_at: datetime | str, value: Any) -> None:
-        series = self._series.setdefault((subject, name), [])
-        key = parse_time(observed_at).isoformat()
-        index = bisect.bisect_left([t for t, _ in series], key)
-        if index < len(series) and series[index][0] == key:
-            series[index] = (key, value)
+        key = (subject, name)
+        times = self._times.setdefault(key, [])
+        values = self._series.setdefault(key, [])
+        stamp = parse_time(observed_at).isoformat()
+        index = bisect.bisect_left(times, stamp)
+        if index < len(times) and times[index] == stamp:
+            values[index] = value
         else:
-            series.insert(index, (key, value))
+            times.insert(index, stamp)
+            values.insert(index, value)
 
     def get(self, subject: str, name: str, as_of: datetime | str) -> Any:
-        series = self._series.get((subject, name))
-        if not series:
+        times = self._times.get((subject, name))
+        if not times:
             return MISSING
-        index = bisect.bisect_right([t for t, _ in series], parse_time(as_of).isoformat())
-        return series[index - 1][1] if index else MISSING
+        index = bisect.bisect_right(times, parse_time(as_of).isoformat())
+        return self._series[(subject, name)][index - 1] if index else MISSING
 
     def snapshot(self, subject: str, names: Sequence[str], as_of: datetime | str) -> dict[str, Any]:
         return {name: self.get(subject, name, as_of) for name in names}
+
+    def observations(self, subject: str, name: str) -> list[tuple[str, Any]]:
+        return list(zip(self._times.get((subject, name), []), self._series.get((subject, name), [])))
 
     @classmethod
     def from_store(cls, offline: SqliteFeatureStore, subjects: Iterable[str], names: Iterable[str]) -> "InMemoryFeatureStore":

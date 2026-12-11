@@ -1,4 +1,4 @@
-# labs/ — six labs, three of which need no dataset
+# labs/ — seven labs, three of which need no dataset
 
 A lab is not there to prove the code runs. It is there to make an abstraction touchable: what as-of
 means, what a failed replay looks like, why a dataset manifest can refuse an experiment, and what a
@@ -17,6 +17,7 @@ it would teach nothing.
 | `lab04-discovery` | 8 | ranks 5.08 million transfers into a review queue; `report.md` holds the measured result |
 | `lab05-case-summary` | 8 and 12 | writes a case summary, runs the three gates over it, then tries to sneak a bad one past |
 | `lab06-batch-admission` | 7 | builds as-of features over 2.26 million applications, fits a scorecard, and reports calibration, PSI and vintages; `report.md` holds the measured result |
+| `lab07-inflight` | 6 | replays 284,807 transactions through a three-layer funnel, measures latency and replay, injects three faults, and reproduces the lookup defect it found; `report.md` holds the measured result |
 
 ```bash
 python3 labs/lab01-manifest-and-fetch/run.py
@@ -25,4 +26,5 @@ python3 labs/lab03-replay/run.py
 python3 labs/lab04-discovery/run.py      # needs: python3 scripts/fetch_datasets.py d1
 python3 labs/lab05-case-summary/run.py   # needs the same
 python3 labs/lab06-batch-admission/run.py  # needs: python3 scripts/fetch_datasets.py d2
+python3 labs/lab07-inflight/run.py        # needs: python3 scripts/fetch_datasets.py d3
 ```
