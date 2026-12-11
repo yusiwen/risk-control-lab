@@ -1,0 +1,1347 @@
+{
+  "dataset": {
+    "id": "d4",
+    "path": "data/d4/Base.csv"
+  },
+  "rows": 1000000,
+  "fit_rows": 794989,
+  "test_rows": 205011,
+  "unit": "attacker-credit (USD-equivalent, assumed)",
+  "margin_fraction": 0.5,
+  "attacker_budgets": [
+    0.15,
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    50.0
+  ],
+  "budgets": {
+    "0.010": {
+      "attackable-only": {
+        "metrics": {
+          "threshold": 0.05434201676369053,
+          "recall": 0.0608,
+          "precision": 0.0797,
+          "auc": 0.7204,
+          "flagged": 2196,
+          "flagged_fraud": 175
+        },
+        "surface": {
+          "boundary": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 80,
+                "population": 175,
+                "evaded_fraction": 0.4571,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 77,
+                  "craft-a-matching-name-and-email": 2,
+                  "pad-the-session": 1
+                }
+              },
+              {
+                "budget": 0.5,
+                "evaded": 123,
+                "population": 175,
+                "evaded_fraction": 0.7029,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 77,
+                  "keep-the-session-alive + craft-a-matching-name-and-email": 27,
+                  "keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 10,
+                  "keep-the-session-alive + pad-the-session": 3,
+                  "craft-a-matching-name-and-email": 2
+                }
+              },
+              {
+                "budget": 1.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 175
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 175
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 175
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 175
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 175
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 175
+                }
+              }
+            ],
+            "ec_at_50": 0.5,
+            "ec_at_90": 1.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          },
+          "margin": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 0,
+                "population": 175,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 0.5,
+                "evaded": 0,
+                "population": 175,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 1.0,
+                "evaded": 173,
+                "population": 175,
+                "evaded_fraction": 0.9886,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 128,
+                  "consolidate-device-emails + keep-the-session-alive": 37,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 8
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 128,
+                  "consolidate-device-emails + keep-the-session-alive": 37,
+                  "consolidate-device-emails + keep-the-session-alive + consolidate-dob-emails": 9,
+                  "consolidate-device-emails + keep-the-session-alive + consolidate-dob-emails + craft-a-matching-name-and-email": 1
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 128,
+                  "consolidate-device-emails + keep-the-session-alive": 37,
+                  "consolidate-device-emails + keep-the-session-alive + consolidate-dob-emails": 9,
+                  "consolidate-device-emails + keep-the-session-alive + consolidate-dob-emails + craft-a-matching-name-and-email": 1
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 128,
+                  "consolidate-device-emails + keep-the-session-alive": 37,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 10
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 128,
+                  "consolidate-device-emails + keep-the-session-alive": 37,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 10
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 175,
+                "population": 175,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 128,
+                  "consolidate-device-emails + keep-the-session-alive": 37,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 10
+                }
+              }
+            ],
+            "ec_at_50": 1.0,
+            "ec_at_90": 1.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          }
+        }
+      },
+      "with-immovable": {
+        "metrics": {
+          "threshold": 0.06114072461263384,
+          "recall": 0.107,
+          "precision": 0.1322,
+          "auc": 0.7799,
+          "flagged": 2329,
+          "flagged_fraud": 308
+        },
+        "surface": {
+          "boundary": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 178,
+                "population": 308,
+                "evaded_fraction": 0.5779,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 163,
+                  "craft-a-matching-name-and-email": 15
+                }
+              },
+              {
+                "budget": 0.5,
+                "evaded": 227,
+                "population": 308,
+                "evaded_fraction": 0.737,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 163,
+                  "keep-the-session-alive + craft-a-matching-name-and-email": 32,
+                  "craft-a-matching-name-and-email": 15,
+                  "keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 11,
+                  "keep-the-session-alive + pad-the-session + craft-a-matching-name-and-email": 3
+                }
+              },
+              {
+                "budget": 1.0,
+                "evaded": 308,
+                "population": 308,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 308
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 308,
+                "population": 308,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 308
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 308,
+                "population": 308,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 308
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 308,
+                "population": 308,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 308
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 308,
+                "population": 308,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 308
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 308,
+                "population": 308,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 308
+                }
+              }
+            ],
+            "ec_at_50": 0.15,
+            "ec_at_90": 1.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          },
+          "margin": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 0,
+                "population": 308,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 0.5,
+                "evaded": 0,
+                "population": 308,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 1.0,
+                "evaded": 230,
+                "population": 308,
+                "evaded_fraction": 0.7468,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 98,
+                  "consolidate-device-emails + keep-the-session-alive": 87,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 42,
+                  "consolidate-device-emails + keep-the-session-alive + pad-the-session": 2,
+                  "consolidate-device-emails + craft-a-matching-name-and-email + pad-the-session": 1
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 262,
+                "population": 308,
+                "evaded_fraction": 0.8506,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 98,
+                  "consolidate-device-emails + keep-the-session-alive": 87,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 40,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails": 13,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 7
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 262,
+                "population": 308,
+                "evaded_fraction": 0.8506,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 98,
+                  "consolidate-device-emails + keep-the-session-alive": 87,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 40,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails": 13,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 7
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 297,
+                "population": 308,
+                "evaded_fraction": 0.9643,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 98,
+                  "consolidate-device-emails + keep-the-session-alive": 87,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 56,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 14,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email + consolidate-dob-emails": 9
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 303,
+                "population": 308,
+                "evaded_fraction": 0.9838,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 98,
+                  "consolidate-device-emails + keep-the-session-alive": 87,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 56,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + attach-a-valid-mobile": 10,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 8
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 304,
+                "population": 308,
+                "evaded_fraction": 0.987,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 98,
+                  "consolidate-device-emails + keep-the-session-alive": 87,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 56,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + attach-a-valid-mobile": 10,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 8
+                }
+              }
+            ],
+            "ec_at_50": 1.0,
+            "ec_at_90": 10.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          }
+        }
+      }
+    },
+    "0.005": {
+      "attackable-only": {
+        "metrics": {
+          "threshold": 0.05894489246302188,
+          "recall": 0.0386,
+          "precision": 0.099,
+          "auc": 0.7204,
+          "flagged": 1121,
+          "flagged_fraud": 111
+        },
+        "surface": {
+          "boundary": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 80,
+                "population": 111,
+                "evaded_fraction": 0.7207,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 72,
+                  "craft-a-matching-name-and-email": 8
+                }
+              },
+              {
+                "budget": 0.5,
+                "evaded": 100,
+                "population": 111,
+                "evaded_fraction": 0.9009,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 72,
+                  "keep-the-session-alive + craft-a-matching-name-and-email": 15,
+                  "craft-a-matching-name-and-email": 8,
+                  "keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 5
+                }
+              },
+              {
+                "budget": 1.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 111
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 111
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 111
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 111
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 111
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 111
+                }
+              }
+            ],
+            "ec_at_50": 0.15,
+            "ec_at_90": 0.5,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          },
+          "margin": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 0,
+                "population": 111,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 0.5,
+                "evaded": 0,
+                "population": 111,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 1.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 105,
+                  "consolidate-device-emails + keep-the-session-alive": 6
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 105,
+                  "consolidate-device-emails + keep-the-session-alive": 6
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 105,
+                  "consolidate-device-emails + keep-the-session-alive": 6
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 105,
+                  "consolidate-device-emails + keep-the-session-alive": 6
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 105,
+                  "consolidate-device-emails + keep-the-session-alive": 6
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 111,
+                "population": 111,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 105,
+                  "consolidate-device-emails + keep-the-session-alive": 6
+                }
+              }
+            ],
+            "ec_at_50": 1.0,
+            "ec_at_90": 1.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          }
+        }
+      },
+      "with-immovable": {
+        "metrics": {
+          "threshold": 0.06445605288691357,
+          "recall": 0.0629,
+          "precision": 0.152,
+          "auc": 0.7799,
+          "flagged": 1191,
+          "flagged_fraud": 181
+        },
+        "surface": {
+          "boundary": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 104,
+                "population": 181,
+                "evaded_fraction": 0.5746,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 96,
+                  "craft-a-matching-name-and-email": 6,
+                  "pad-the-session": 2
+                }
+              },
+              {
+                "budget": 0.5,
+                "evaded": 138,
+                "population": 181,
+                "evaded_fraction": 0.7624,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 96,
+                  "keep-the-session-alive + craft-a-matching-name-and-email": 27,
+                  "craft-a-matching-name-and-email": 6,
+                  "keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 6,
+                  "pad-the-session": 2
+                }
+              },
+              {
+                "budget": 1.0,
+                "evaded": 181,
+                "population": 181,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 181
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 181,
+                "population": 181,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 181
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 181,
+                "population": 181,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 181
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 181,
+                "population": 181,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 181
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 181,
+                "population": 181,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 181
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 181,
+                "population": 181,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 181
+                }
+              }
+            ],
+            "ec_at_50": 0.15,
+            "ec_at_90": 1.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          },
+          "margin": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 0,
+                "population": 181,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 0.5,
+                "evaded": 0,
+                "population": 181,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 1.0,
+                "evaded": 142,
+                "population": 181,
+                "evaded_fraction": 0.7845,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 78,
+                  "consolidate-device-emails + keep-the-session-alive": 35,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 28,
+                  "consolidate-device-emails + keep-the-session-alive + pad-the-session": 1
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 165,
+                "population": 181,
+                "evaded_fraction": 0.9116,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 78,
+                  "consolidate-device-emails + keep-the-session-alive": 35,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 27,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails": 9,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails + pad-the-session": 4
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 165,
+                "population": 181,
+                "evaded_fraction": 0.9116,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 78,
+                  "consolidate-device-emails + keep-the-session-alive": 35,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 27,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails": 9,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails + pad-the-session": 4
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 177,
+                "population": 181,
+                "evaded_fraction": 0.9779,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 78,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 39,
+                  "consolidate-device-emails + keep-the-session-alive": 35,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 8,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 4
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 180,
+                "population": 181,
+                "evaded_fraction": 0.9945,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 78,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 39,
+                  "consolidate-device-emails + keep-the-session-alive": 35,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 7,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 4
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 180,
+                "population": 181,
+                "evaded_fraction": 0.9945,
+                "median_price_of_success": 0.75,
+                "method_counts": {
+                  "consolidate-device-emails": 78,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 39,
+                  "consolidate-device-emails + keep-the-session-alive": 35,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 7,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 4
+                }
+              }
+            ],
+            "ec_at_50": 1.0,
+            "ec_at_90": 2.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          }
+        }
+      }
+    },
+    "0.002": {
+      "attackable-only": {
+        "metrics": {
+          "threshold": 0.06323946832621334,
+          "recall": 0.0188,
+          "precision": 0.1179,
+          "auc": 0.7204,
+          "flagged": 458,
+          "flagged_fraud": 54
+        },
+        "surface": {
+          "boundary": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 43,
+                "population": 54,
+                "evaded_fraction": 0.7963,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 43
+                }
+              },
+              {
+                "budget": 0.5,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 43,
+                  "keep-the-session-alive + craft-a-matching-name-and-email": 7,
+                  "keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 4
+                }
+              },
+              {
+                "budget": 1.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              }
+            ],
+            "ec_at_50": 0.15,
+            "ec_at_90": 0.5,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          },
+          "margin": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 0,
+                "population": 54,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 0.5,
+                "evaded": 0,
+                "population": 54,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 1.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 54,
+                "population": 54,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54
+                }
+              }
+            ],
+            "ec_at_50": 1.0,
+            "ec_at_90": 1.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          }
+        }
+      },
+      "with-immovable": {
+        "metrics": {
+          "threshold": 0.06944845253571888,
+          "recall": 0.0351,
+          "precision": 0.2,
+          "auc": 0.7799,
+          "flagged": 505,
+          "flagged_fraud": 101
+        },
+        "surface": {
+          "boundary": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 66,
+                "population": 101,
+                "evaded_fraction": 0.6535,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 63,
+                  "craft-a-matching-name-and-email": 3
+                }
+              },
+              {
+                "budget": 0.5,
+                "evaded": 84,
+                "population": 101,
+                "evaded_fraction": 0.8317,
+                "median_price_of_success": 0.15,
+                "method_counts": {
+                  "keep-the-session-alive": 63,
+                  "keep-the-session-alive + craft-a-matching-name-and-email": 15,
+                  "keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 3,
+                  "craft-a-matching-name-and-email": 3
+                }
+              },
+              {
+                "budget": 1.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 101
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 101
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 101
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 101
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 101
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 101
+                }
+              }
+            ],
+            "ec_at_50": 0.15,
+            "ec_at_90": 1.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          },
+          "margin": {
+            "points": [
+              {
+                "budget": 0.15,
+                "evaded": 0,
+                "population": 101,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 0.5,
+                "evaded": 0,
+                "population": 101,
+                "evaded_fraction": 0.0,
+                "median_price_of_success": null,
+                "method_counts": {}
+              },
+              {
+                "budget": 1.0,
+                "evaded": 90,
+                "population": 101,
+                "evaded_fraction": 0.8911,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54,
+                  "consolidate-device-emails + keep-the-session-alive": 24,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 12
+                }
+              },
+              {
+                "budget": 2.0,
+                "evaded": 96,
+                "population": 101,
+                "evaded_fraction": 0.9505,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54,
+                  "consolidate-device-emails + keep-the-session-alive": 24,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 12,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 3,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails": 1
+                }
+              },
+              {
+                "budget": 5.0,
+                "evaded": 96,
+                "population": 101,
+                "evaded_fraction": 0.9505,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54,
+                  "consolidate-device-emails + keep-the-session-alive": 24,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email": 12,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + pad-the-session": 3,
+                  "consolidate-device-emails + keep-the-session-alive + craft-a-matching-name-and-email + consolidate-dob-emails": 1
+                }
+              },
+              {
+                "budget": 10.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54,
+                  "consolidate-device-emails + keep-the-session-alive": 24,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 17,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 3,
+                  "consolidate-device-emails + retire-the-free-mailbox + craft-a-matching-name-and-email": 2
+                }
+              },
+              {
+                "budget": 20.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54,
+                  "consolidate-device-emails + keep-the-session-alive": 24,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 17,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + attach-a-valid-mobile": 2,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 1
+                }
+              },
+              {
+                "budget": 50.0,
+                "evaded": 101,
+                "population": 101,
+                "evaded_fraction": 1.0,
+                "median_price_of_success": 0.6,
+                "method_counts": {
+                  "consolidate-device-emails": 54,
+                  "consolidate-device-emails + keep-the-session-alive": 24,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox": 17,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + attach-a-valid-mobile": 2,
+                  "consolidate-device-emails + keep-the-session-alive + retire-the-free-mailbox + craft-a-matching-name-and-email": 1
+                }
+              }
+            ],
+            "ec_at_50": 1.0,
+            "ec_at_90": 2.0,
+            "note": "A budget point reports what fraction of the flagged population can get under the threshold while spending at most that many attacker-credits. Failure at every budget is a statement about this registry and this search depth, never a robustness claim."
+          }
+        }
+      }
+    }
+  },
+  "registry": [
+    {
+      "name": "pad-the-session",
+      "field": "session_length_in_minutes",
+      "step": 20.0,
+      "class": "behaviour-shaping",
+      "price": 0.15
+    },
+    {
+      "name": "keep-the-session-alive",
+      "field": "keep_alive_session",
+      "step": 1.0,
+      "class": "behaviour-shaping",
+      "price": 0.15
+    },
+    {
+      "name": "craft-a-matching-name-and-email",
+      "field": "name_email_similarity",
+      "step": 0.35,
+      "class": "behaviour-shaping",
+      "price": 0.15
+    },
+    {
+      "name": "consolidate-dob-emails",
+      "field": "date_of_birth_distinct_emails_4w",
+      "step": 6.0,
+      "class": "identity-inventory",
+      "price": 0.6
+    },
+    {
+      "name": "consolidate-device-emails",
+      "field": "device_distinct_emails_8w",
+      "step": 3.0,
+      "class": "identity-inventory",
+      "price": 0.6
+    },
+    {
+      "name": "retire-the-free-mailbox",
+      "field": "email_is_free",
+      "step": 1.0,
+      "class": "instrument-quality",
+      "price": 6.0
+    },
+    {
+      "name": "attach-a-valid-mobile",
+      "field": "phone_mobile_valid",
+      "step": 1.0,
+      "class": "instrument-quality",
+      "price": 6.0
+    },
+    {
+      "name": "season-the-bank-account",
+      "field": "bank_months_count",
+      "step": 6.0,
+      "class": "account-ageing",
+      "price": 18.0
+    },
+    {
+      "name": "age-the-address-history",
+      "field": "current_address_months_count",
+      "step": 12.0,
+      "class": "account-ageing",
+      "price": 18.0
+    },
+    {
+      "name": "move-the-zip",
+      "field": "zip_count_4w",
+      "step": 900.0,
+      "class": "geo-address",
+      "price": 12.0
+    },
+    {
+      "name": "thin-the-6h-burst",
+      "field": "velocity_6h",
+      "step": 2500.0,
+      "class": "volume-spreading",
+      "price": 24.0
+    },
+    {
+      "name": "thin-the-24h-burst",
+      "field": "velocity_24h",
+      "step": 1200.0,
+      "class": "volume-spreading",
+      "price": 24.0
+    },
+    {
+      "name": "spread-the-branch-footprint",
+      "field": "bank_branch_count_8w",
+      "step": 40.0,
+      "class": "volume-spreading",
+      "price": 24.0
+    }
+  ],
+  "rejected": {
+    "credit_risk_score": "computed by a bureau from history the applicant cannot edit; moving it is fraud, not evasion",
+    "customer_age": "verified at onboarding; a false value is a different identity, not a modified one",
+    "income": "verified, and a false value is document fraud rather than an application-time action",
+    "employment_status": "verified against payroll or tax records",
+    "housing_status": "cross-checked against the address record",
+    "device_os": "observable and hard to falsify without a real device, which is an instrument cost already counted",
+    "source": "an attribute of the channel, not of the applicant",
+    "month": "a calendar fact, not something an applicant chooses at application time",
+    "device_fraud_count": "constant zero in this file (measured), so there is nothing to move and nothing to test",
+    "days_since_request": "a clock, not an action: waiting is free but not available on demand",
+    "intended_balcon_amount": "the attacker can choose it, but it is also the amount they want; treating it as free to move would model a wish, not a cost",
+    "proposed_credit_limit": "set by the lender's policy, not by the applicant",
+    "payment_type": "a choice with no cost differential in this data, so it cannot be priced",
+    "foreign_request": "a property of the request path rather than an action with a market price"
+  },
+  "notes": "EC@p is the price at which p of the flagged fraud population can get under the threshold by a bounded modification drawn from the registry. It is a measurement of this detector's dependence on movable fields, under an assumed price book; it is NOT a robustness claim and must not be quoted as one. A null EC@50% means fewer than half of the flagged frauds can evade at any price in the registry, which is a different statement from 'the model is safe'."
+}

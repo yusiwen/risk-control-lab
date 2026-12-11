@@ -33,6 +33,8 @@ run "review surface"    env -u PYTHONPATH python3 -m unittest discover -s review
 run "admission surface" env -u PYTHONPATH python3 -m unittest discover -s admission/tests -t . -q
 run "in-flight surface" env -u PYTHONPATH python3 -m unittest discover -s online/tests -t . -q
 run "attack surface"    env -u PYTHONPATH python3 -m unittest discover -s attack/tests -t . -q
+run "drift"             env -u PYTHONPATH python3 -m unittest discover -s drift/tests -t . -q
+run "delivery report"   env -u PYTHONPATH python3 scripts/report.py --check
 
 if [ "${1:-}" = "--all" ]; then
   MDBOOK="$(command -v mdbook || true)"

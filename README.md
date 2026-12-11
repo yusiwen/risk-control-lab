@@ -27,8 +27,10 @@ bash scripts/verify.sh --all                     # adds the mdbook build
 | second surface `admission/` | as-of features, WOE scorecard, calibration, vintages, strategy matrix and reject-inference boundary on D2: KS 0.300, worst calibration band error 0.0498, matrix approves 62.5% at an expected default of 0.1019; **`git diff rcf/` is empty** |
 | third surface `online/` | D3 replayed as a stream: 113,923 decisions, p99 **0.017 ms** against a 40 ms budget, replay 113,923/113,923 identical; this is the surface that found the base's O(n) lookup |
 | attack surface `attack/` | 13 priced methods over 6 cost classes, 14 fields rejected as unpricable; **every flagged fraud evades for under one attacker-credit**, and three immovable features cut comfortable evasion from 99% to 75% |
-| labs `labs/` | eight labs; three run with **no dataset**, two need `d1`, one needs `d2`, one needs `d3`, one needs `d4` |
-| book `src/` | 13 chapters: 9 written, 4 still outlines |
+| drift `drift/` | four policy versions replayed over 24 quarters; **no half-life is identified** — the full series halves and the trimmed one does not, so the crossing is one censored cohort |
+| delivery `delivery/` | one report generated from frozen bundles; `verify.sh` fails if the committed file differs |
+| labs `labs/` | nine labs; three run with **no dataset**, two need `d1`, two need `d2`, one needs `d3`, one needs `d4` |
+| book `src/` | 13 chapters: 10 written, 3 still outlines |
 | the three decision surfaces | all three, and one of them cost the base a fix (see `10`) |
 | specification `00`–`10` | complete, and amended once the code landed (see `10`) |
 

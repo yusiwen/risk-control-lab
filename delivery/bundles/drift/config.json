@@ -1,0 +1,26 @@
+{
+  "cuts": [
+    60,
+    72,
+    84,
+    96
+  ],
+  "features": [
+    "fico",
+    "dti",
+    "log_income",
+    "amount",
+    "rate",
+    "term",
+    "grade",
+    "delinq",
+    "inquiries",
+    "utilisation",
+    "prior_loans",
+    "prior_bad"
+  ],
+  "iterations": 60,
+  "min_cohort": 200,
+  "run": "d2-3eae03c28f",
+  "train_cap": 80000
+}

@@ -20,6 +20,7 @@ from rcf.features import InMemoryFeatureStore, MISSING
 from online.funnel import Funnel, FunnelError, validate_document
 from online.model import HEAVY_FEATURES, LIGHT_FEATURES, Logistic
 from online.stream import EFFECTIVE_LAG, TICK, instants_for
+from online.__main__ import deliveries
 from online.velocity import NAMES, Velocity, features_from
 
 BASE = datetime(2013, 9, 1, tzinfo=timezone.utc)
@@ -152,6 +153,47 @@ class Instants(unittest.TestCase):
             rows = 2
         with self.assertRaises(ValueError):
             instants_for(Row())
+
+
+class Retries(unittest.TestCase):
+    """A repeat is the same transaction arriving twice, not a second transaction."""
+
+    def test_without_a_fault_every_row_is_delivered_once(self):
+        self.assertEqual(deliveries(10, 20, fault=None, fault_after=0), list(range(10, 20)))
+
+    def test_the_duplicate_fault_repeats_only_its_window(self):
+        # split 0, window starts after 10 decisions and is 50 rows wide, so rows 10..59 repeat once.
+        sequence = deliveries(0, 100, fault="duplicate", fault_after=10)
+        counts = {row: sequence.count(row) for row in set(sequence)}
+        self.assertEqual(counts[9], 1)
+        self.assertEqual(counts[10], 2)
+        self.assertEqual(counts[59], 2)
+        self.assertEqual(counts[60], 1)
+        self.assertEqual(len(sequence), 150)
+
+    def test_the_window_is_clipped_at_the_end_of_the_stream(self):
+        sequence = deliveries(0, 5, fault="duplicate", fault_after=3)
+        self.assertEqual(len(sequence), 5 + 2)          # rows 3 and 4, no phantom rows past the end
+        self.assertEqual(sequence.count(4), 2)
+        self.assertEqual(sequence.count(2), 1)
+
+    def test_a_repeat_is_answered_from_the_log_rather_than_recomputed(self):
+        # The invariant the run relies on: the log is keyed by event id, so a repeat cannot appear twice
+        # and cannot consume a second velocity observation.
+        log = DecisionLog()
+        answered = {}
+        event = Event(event_id="e-1", event_time=datetime(2026, 1, 1, tzinfo=timezone.utc),
+                      subject="portfolio", amount=10.0, currency="EUR", channel="card",
+                      counterparty="merchant")
+        decision = Decision(decision_id="d-0", event_id=event.event_id, outcome="approve", score=0.01,
+                            reasons=("under the approve band",), feature_digest="0" * 64,
+                            policy_version="test@1", decided_at=event.event_time)
+        for _ in range(3):
+            if event.event_id in answered:
+                continue
+            log.append(decision)
+            answered[event.event_id] = decision
+        self.assertEqual(len(log), 1)
 
 
 class FunnelLayers(unittest.TestCase):

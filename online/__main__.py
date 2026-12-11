@@ -6,6 +6,7 @@
     python3 -m online --benchmark-lookup       # lookup cost against series length
     python3 -m online --fault store            # the feature store starts failing
     python3 -m online --fault model            # the heavy model starts failing
+    python3 -m online --fault duplicate        # fifty transactions are delivered twice
     python3 -m online --config missing.json    # a policy that will not load
 
 Two things are measured and one is asserted:
@@ -100,6 +101,25 @@ class FailingStore:
         return self._inner.get(subject, name, as_of)
 
 
+def deliveries(split: int, rows: int, *, fault: str | None, fault_after: int) -> list[int]:
+    """The rows the stream hands to the funnel, retries included.
+
+    A retry is not a new transaction: it is the same one arriving twice, which is what a client with a
+    timeout does. Modelling it as a fresh row would test nothing, so the duplicate fault re-delivers
+    the same row inside a window and lets the funnel decide what a repeat means.
+    """
+    sequence = list(range(split, rows))
+    if fault != "duplicate":
+        return sequence
+    repeat_window = range(split + fault_after, min(split + fault_after + 50, rows))
+    out: list[int] = []
+    for row in sequence:
+        out.append(row)
+        if row in repeat_window:
+            out.append(row)
+    return out
+
+
 def run_stream(transactions, instants, events, funnel, *, split: int, fault: str | None,
                fault_after: int = 200):
     store = InMemoryFeatureStore()
@@ -114,13 +134,21 @@ def run_stream(transactions, instants, events, funnel, *, split: int, fault: str
     strata: dict[str, list[int]] = {}
     reasons_mismatch = 0
     degrade_store = 0
+    retries = 0
+    answered: dict[str, Decision] = {}
 
     for row in range(split):
         velocity.observe(float(transactions.seconds[row]), float(transactions.amount[row]),
                          instants[row] + EFFECTIVE_LAG)
 
-    for row in range(split, transactions.rows):
+    for row in deliveries(split, transactions.rows, fault=fault, fault_after=fault_after):
         event = events[row]
+        if event.event_id in answered:
+            # A repeat is served from the log. Recomputing it would double-count the velocity this
+            # transaction contributed and could answer differently, which is the exact failure a retry
+            # is supposed to be immune to.
+            retries += 1
+            continue
         model_ok = not (fault == "model" and len(log) >= fault_after)
         started = time.perf_counter()
         store_ok = True
@@ -146,6 +174,7 @@ def run_stream(transactions, instants, events, funnel, *, split: int, fault: str
             decided_at=event.event_time,
         )
         log.append(decision)
+        answered[event.event_id] = decision
         elapsed = (time.perf_counter() - started) * 1_000.0
         decision_us.append(elapsed)
 
@@ -163,7 +192,7 @@ def run_stream(transactions, instants, events, funnel, *, split: int, fault: str
     return {
         "store": store, "log": log, "decision_ms": decision_us, "write_ms": write_us,
         "outcomes": outcomes, "layers": layers, "degraded": degraded, "strata": strata,
-        "store_failures": degrade_store, "reasons_mismatch": reasons_mismatch,
+        "store_failures": degrade_store, "reasons_mismatch": reasons_mismatch, "retries": retries,
     }
 
 
@@ -239,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", default="d3")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--config", default=str(ROOT / "config" / "online-funnel.json"))
-    parser.add_argument("--fault", choices=("store", "model"), default=None)
+    parser.add_argument("--fault", choices=("store", "model", "duplicate"), default=None)
     parser.add_argument("--fault-after", type=int, default=200)
     parser.add_argument("--fit-cap", type=int, default=30000,
                         help="rows the two fits see; strided, so the sample is deterministic")
@@ -329,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"    {outcome:<10} {len(seen):>8,} decisions   fraud rate {rate:.4%}   "
               f"({sum(seen):,} frauds caught)")
 
-    if args.fault:
+    if args.fault in ("store", "model"):
         print()
         print("  replay    skipped: see below")
     else:
@@ -344,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         print()
         print(f"  replay    {report}  ({time.time() - started:.1f}s)")
 
-    if args.fault:
+    if args.fault in ("store", "model"):
         print()
         print(f"  fault     {args.fault} injected after {args.fault_after} decisions: "
               f"{result['store_failures']:,} store failures absorbed, no exception reached the caller")
@@ -353,6 +382,15 @@ def main(argv: list[str] | None = None) -> int:
         print("            interface carries no such flag. Recomputing it against a healthy store would")
         print("            report a mismatch that is really a missing input. This is recorded as a gap") 
         print("            rather than papered over with a replay that passes by ignoring it.")
+
+    if args.fault == "duplicate":
+        print()
+        print(f"  fault     duplicate delivery after {args.fault_after} decisions: "
+              f"{result['retries']:,} repeats served from the log, {len(decisions):,} decisions taken "
+              f"for {len(events) - split:,} transactions")
+        print("            a repeat is answered from the decision log rather than recomputed, so it "
+              "cannot")
+        print("            double-count its own velocity or disagree with the first answer")
 
     run_name = f"{args.dataset}-{record['sha256'][:10]}"
     if args.limit:
@@ -382,9 +420,11 @@ def main(argv: list[str] | None = None) -> int:
         "fraud_by_outcome": {k: {"decisions": len(v), "frauds": sum(v), "rate": round(sum(v) / len(v), 6)}
                              for k, v in result["strata"].items()},
         "replay": ({"skipped": "degraded run: dependency state is not in the replay interface"}
-                   if args.fault else
+                   if args.fault in ("store", "model") else
                    {"total": report.total, "matched": report.matched, "ok": report.ok}),
         "fault": args.fault,
+        "retries": result["retries"],
+        "store_failures": result["store_failures"],
         "notes": (
             "Latency is the synchronous path only: snapshot, assess and log append, on a warm in-memory "
             "store, single-threaded, excluding network and excluding the write path (reported "
@@ -395,7 +435,7 @@ def main(argv: list[str] | None = None) -> int:
     }, indent=2))
     print()
     print(f"  bundle    {run_dir}")
-    return 0 if (args.fault or report.ok) else 1
+    return 0 if (args.fault in ("store", "model") or report.ok) else 1
 
 
 if __name__ == "__main__":

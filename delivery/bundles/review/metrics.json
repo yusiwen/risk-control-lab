@@ -1,0 +1,79 @@
+{
+  "accounts": 515080,
+  "attempt_kind_breakdown": {
+    "BIPARTITE": {
+      "attempts": 49,
+      "covered": 4
+    },
+    "CYCLE": {
+      "attempts": 54,
+      "covered": 6
+    },
+    "FAN-IN": {
+      "attempts": 40,
+      "covered": 6
+    },
+    "FAN-OUT": {
+      "attempts": 48,
+      "covered": 5
+    },
+    "GATHER-SCATTER": {
+      "attempts": 51,
+      "covered": 24
+    },
+    "RANDOM": {
+      "attempts": 41,
+      "covered": 4
+    },
+    "SCATTER-GATHER": {
+      "attempts": 44,
+      "covered": 4
+    },
+    "STACK": {
+      "attempts": 43,
+      "covered": 6
+    }
+  },
+  "attempt_recall_at_100": 0.1595,
+  "attempt_recall_at_2000": 0.3216,
+  "attempt_recall_at_500": 0.2649,
+  "attempt_recall_strict_at_100": 0.0,
+  "attempt_recall_strict_at_2000": 0.0,
+  "attempt_recall_strict_at_500": 0.0,
+  "attempts": 370,
+  "baseline_amount_precision_at_100": 0.09,
+  "baseline_amount_precision_at_2000": 0.034,
+  "baseline_amount_precision_at_500": 0.044,
+  "baseline_graph_queue_precision_at_100": 0.47,
+  "baseline_graph_queue_precision_at_2000": 0.0855,
+  "baseline_graph_queue_precision_at_500": 0.204,
+  "baseline_random_precision_at_100": 0.0123,
+  "baseline_random_precision_at_2000": 0.0123,
+  "baseline_random_precision_at_500": 0.0123,
+  "baseline_rule_queue_precision_at_100": 0.43,
+  "baseline_rule_queue_precision_at_2000": 0.0905,
+  "baseline_rule_queue_precision_at_500": 0.204,
+  "candidates": 25826,
+  "graph_candidates": 22538,
+  "graph_precision": 0.0406,
+  "graph_recall": 0.1438,
+  "laundering_transactions": 5177,
+  "novel_candidates": 15914,
+  "novel_share_at_100": 0.18,
+  "novel_share_at_2000": 0.315,
+  "novel_share_at_500": 0.036,
+  "pointer_coverage_min": 1.0,
+  "positive_accounts": 6357,
+  "precision_at_100": 0.47,
+  "precision_at_2000": 0.0875,
+  "precision_at_500": 0.204,
+  "recall_at_100": 0.0074,
+  "recall_at_2000": 0.0275,
+  "recall_at_500": 0.016,
+  "rule_candidates": 9912,
+  "rule_precision": 0.0555,
+  "rule_recall": 0.0865,
+  "summaries": 25,
+  "summaries_displayable": 25,
+  "summary_findings": 0
+}

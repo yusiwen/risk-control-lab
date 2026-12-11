@@ -119,6 +119,20 @@ bundles of M2, M4, M5 and M6 with no manual assembly. Falsifier: the half-life c
 noise because two evaluation periods are too few — then report the series and state that the half-life is
 unresolved, instead of fitting a curve to two points. Effort 4–5.
 
+*Done 2026-12-11, and the falsifier fired by a route the plan did not anticipate: the window was long
+enough (24 quarters) and the half-life still is not identified. Three versions were fitted (2012Q1 was
+refused — its design is singular and an all-zero scorecard silently reports KS 0.00), and every one is
+flat or rising for twenty quarters before a cliff in the final cohort. With every cohort the median time
+to half is 19 quarters; with the final cohort removed, **no version halves at all**. That cohort is
+2018Q4, measured on the 3.9% of its loans that have resolved — the same censoring artefact `07` found in
+the vintage table, now wearing the costume of a decay rate. The exponential is also the wrong shape: the
+2013Q1 series halves at 23 quarters while the fit implies 40.4 with R² 0.18, so the crossing is reported
+as measured and the parameter is kept beside it, labelled. Three fault injections now cover store, model
+and duplicate delivery; the third found that a retry must be answered from the decision log rather than
+recomputed, and it is the only injected fault whose run still replays. The delivery report regenerates
+from bundles frozen under `delivery/`, and `scripts/verify.sh` fails if the committed file differs.
+Numbers in `labs/lab09-drift/report.md`.*
+
 ## Rules that travel with every milestone
 
 - No milestone closes without its exit command passing, and the exit command is a command, not a

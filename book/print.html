@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-baa9256c.js";
+            window.path_to_searchindex_js = "searchindex-a36c111d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e4e90bd9.js"></script>
@@ -224,10 +224,10 @@ when there is no live opponent.</li>
 <tr><th>item</th><th>value</th></tr>
 </thead>
 <tbody>
-<tr><td>chapters</td><td>13, of which 9 have prose and 4 are outlines</td></tr>
-<tr><td>words of prose</td><td>10,788 (average 829 per chapter; target depth 2,500–3,000)</td></tr>
-<tr><td>written</td><td>01, 02, 03, 06, 07, 08, 09, 12, 13</td></tr>
-<tr><td>still outlines</td><td>04, 05, 10, 11</td></tr>
+<tr><td>chapters</td><td>13, of which 10 have prose and 3 are outlines</td></tr>
+<tr><td>words of prose</td><td>12,164 (average 935 per chapter; target depth 2,500–3,000)</td></tr>
+<tr><td>written</td><td>01, 02, 03, 06, 07, 08, 09, 10, 12, 13</td></tr>
+<tr><td>still outlines</td><td>04, 05, 11</td></tr>
 </tbody>
 </table>
 </div>
@@ -1185,26 +1185,147 @@ experiment is a slogan with a table in it.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="chapter-10--cost-curves-elasticity-half-life"><a class="header" href="#chapter-10--cost-curves-elasticity-half-life">Chapter 10 · Cost curves, elasticity, half-life</a></h1>
 <blockquote>
-<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
+<p><strong>Status</strong>: written. Numbers come from <code>labs/lab08-attack-surface/report.md</code> (D4) and
+<code>labs/lab09-drift/report.md</code> (D2).</p>
 </blockquote>
 <h2 id="the-question-it-answers-5"><a class="header" href="#the-question-it-answers-5">The question it answers</a></h2>
 <p>How does "it costs an attacker money to get around us" become a number that can go in a report?</p>
-<h2 id="outline-2"><a class="header" href="#outline-2">Outline</a></h2>
+<p>Three numbers, each with a stated capability behind it: what evasion <strong>costs</strong>, how fast that cost
+<strong>changes</strong> when the attacker spends more, and how long the policy <strong>lasts</strong> before drift eats it.</p>
+<h2 id="cost-units-and-why-one-scalar-is-a-plotting-device"><a class="header" href="#cost-units-and-why-one-scalar-is-a-plotting-device">Cost units, and why one scalar is a plotting device</a></h2>
+<p>Every method has a natural unit. Waiting six months is measured in months. A paid mailbox is measured
+in money. Splitting a burst across more accounts is measured in throughput surrendered. Hiring someone
+to run the operation is measured in labour hours.</p>
+<p>Blending them into a single number is <em>allowed</em>, under one condition: the weights are printed beside the
+number, and the reader is told what they were. The repository uses one attacker-credit = one
+USD-equivalent of attacker spend. That is an assumption, not a measurement, and it is the assumption the
+whole attack-surface result rests on.</p>
+<p>What survives changing the weights is the <strong>class</strong> a method belongs to:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>class</th><th>price</th><th>what it costs in its own unit</th></tr>
+</thead>
+<tbody>
+<tr><td>behaviour-shaping</td><td>0.15</td><td>a script line</td></tr>
+<tr><td>identity-inventory</td><td>0.60</td><td>a second mailbox, kept clean</td></tr>
+<tr><td>instrument-quality</td><td>6.00</td><td>a paid mailbox or a real SIM</td></tr>
+<tr><td>geo-address</td><td>12.00</td><td>an address that is not crowded with other applicants</td></tr>
+<tr><td>account-ageing</td><td>18.00</td><td>six months of bank history</td></tr>
+<tr><td>volume-spreading</td><td>24.00</td><td>more accounts to carry the same volume</td></tr>
+</tbody>
+</table>
+</div>
+<p>Doubling the behaviour price changes nothing about the finding. Moving "season the bank account" into
+the 0.15 class would change everything, and it is not credible: the cost is six months, and six months
+is six months.</p>
+<h2 id="ec50-reported-as-a-curve"><a class="header" href="#ec50-reported-as-a-curve">EC@50%, reported as a curve</a></h2>
+<p><code>EC@p</code> is the price at which <em>p</em> of the flagged population can get under the threshold by a bounded
+modification. EC@50% is the headline, and on its own it is a slogan — it says where the median attacker
+breaks even and hides everything else about the distribution.</p>
+<p>So the curve is the deliverable, at eight budgets and in two regimes:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>detector</th><th>regime</th><th>0.15</th><th>0.50</th><th>1.00</th><th>2.00</th><th>5.00</th><th>50.00</th><th>EC@50%</th></tr>
+</thead>
+<tbody>
+<tr><td>attackable-only</td><td>boundary</td><td>46%</td><td>70%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>0.50</td></tr>
+<tr><td>attackable-only</td><td>margin</td><td>0%</td><td>0%</td><td>99%</td><td>100%</td><td>100%</td><td>100%</td><td>1.00</td></tr>
+<tr><td>with-immovable</td><td>boundary</td><td>58%</td><td>74%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>0.15</td></tr>
+<tr><td>with-immovable</td><td>margin</td><td>0%</td><td>0%</td><td>75%</td><td>85%</td><td>85%</td><td>99%</td><td>1.00</td></tr>
+</tbody>
+</table>
+</div>
+<p>Read the columns, not the last one. Two facts sit in this table that the EC@50% column alone would hide:</p>
 <ol>
-<li><strong>Cost units</strong> — months waited, money spent, throughput surrendered, labour hours, tooling changed,
-geography chosen. Blending them into one scalar is allowed for plotting only, with the weights printed
-beside it.</li>
-<li><strong>EC@50%</strong> — the minimum cost at which a method reaches a 50 percent success rate. Reported as a curve,
-never as one number.</li>
-<li><strong>Cost elasticity</strong> — the slope of success against cost. Steep means expensive to beat.</li>
-<li><strong>Half-life</strong> — months until the loss reduction falls to half its peak under drift replay. With only
-two evaluation periods the half-life is unidentified: report the series, do not fit two points.</li>
-<li><strong>Anti-metrics</strong> — a robustness score, an adversarial AUC, one method's success rate standing in for
-the family, and any perturbation with no price.</li>
+<li><strong>Every flagged fraud has an evasion under one credit.</strong> The curve reaches 100% for both detectors at
+a 1% false-positive budget. Not most — all.</li>
+<li><strong>The two regimes disagree about which detector is better.</strong> At the boundary, <code>with-immovable</code> is
+<em>cheaper</em> to evade (0.15 against 0.50). In the margin regime it is harder. Anyone quoting the
+boundary column alone concludes the opposite of the truth.</li>
+</ol>
+<p>The reason is that the boundary cost is a property of the <strong>threshold</strong>, not of the features: a higher
+threshold catches frauds deeper into the fraud distribution, and some of those sit closer to the line.
+The margin regime — score below <em>half</em> the threshold — asks the question an attacker actually asks,
+because a boundary-hugging evasion is one refit away from being caught again.</p>
+<h2 id="cost-elasticity"><a class="header" href="#cost-elasticity">Cost elasticity</a></h2>
+<p>Elasticity is the slope of the curve: how much more success an extra credit buys. Steep means the
+attacker is getting little for its money and the control has some grip. Flat means the price is
+irrelevant because the fight is against something else.</p>
+<p>In this run the curve is flat at the bottom and vertical at the top: 46% of flagged frauds evade for
+0.15, and the last 2% need fifty credits or never get there at all. That shape is the signature of a
+detector whose discrimination rests on fields anyone can edit, with a small immovable residue holding
+the top of the curve down. A detector with a single expensive dependency would produce a step, not this.</p>
+<p>Elasticity is worth computing because it survives a change of price book, and it is worth distrusting
+because it is a derivative of a curve whose x-axis is an assumption.</p>
+<h2 id="half-life"><a class="header" href="#half-life">Half-life</a></h2>
+<p>The half-life question is: how many periods until the loss reduction falls to half of its peak, under
+drift replay? The design in <code>04</code> says it is derived from a replayed cohort series, and that two
+evaluation periods cannot resolve it.</p>
+<p>The measurement here had 24 quarters and still could not resolve it, which is the more interesting
+lesson. KS by version against the cohort it scores:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>version</th><th>first</th><th>+2</th><th>+6</th><th>+11</th><th>+16</th><th>2nd last</th><th>last</th></tr>
+</thead>
+<tbody>
+<tr><td>2013Q1</td><td>0.259</td><td>0.266</td><td>0.298</td><td>0.322</td><td>0.263</td><td>0.237 (2018Q3)</td><td><strong>0.081</strong> (2018Q4)</td></tr>
+<tr><td>2014Q1</td><td>0.271</td><td>0.304</td><td>0.330</td><td>0.247</td><td>0.284</td><td>0.243</td><td><strong>0.099</strong></td></tr>
+<tr><td>2015Q1</td><td>0.321</td><td>0.340</td><td>0.251</td><td>0.276</td><td>—</td><td>0.265</td><td><strong>0.088</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>Every version is flat or rising for twenty quarters and then falls off a cliff in the final cohort. The
+"half-life" is a median of 19 quarters — and it is entirely that one cohort:</p>
+<ul>
+<li>with every cohort, all three versions halve (at +23, +19, +15 quarters);</li>
+<li>with the final cohort removed, <strong>none of them halve at all</strong>, in any window up to 22 quarters.</li>
+</ul>
+<p>The final cohort is 2018Q4, and only <strong>3.9%</strong> of its loans have resolved. The loans that have resolved
+are the early charge-offs and the quick payoffs — the fastest-resolving 3.9%, not a sample of the
+quarter. Its KS of 0.08 measures discrimination against a selected tail, not a population.</p>
+<p>This is the same artefact that <code>07</code> found in the vintage table, where a 2.4% bad rate for 2018Q4 looked
+like a policy success until <code>matured_share</code> was printed beside it. Drift and censoring are the same
+disease with different symptoms.</p>
+<h3 id="the-fit-will-lie-if-you-let-it"><a class="header" href="#the-fit-will-lie-if-you-let-it">The fit will lie if you let it</a></h3>
+<p>The exponential is the wrong model here and the data says so. For the 2013Q1 version the series halves at
++23 quarters; an exponential through the same points implies a half-life of <strong>40.4 quarters with R²
+0.18</strong>. Report the parameter and you have made a forty-quarter claim on an eighteen-percent fit. Report
+nothing and you throw away a real observation.</p>
+<p>So the run reports the <strong>crossing as measured</strong>, keeps the fitted parameter beside it, and marks the
+shape as not exponential. Three of three measurable versions carry that mark. The rule generalises:</p>
+<blockquote>
+<p>Report the crossing the series shows. Quote a fitted decay constant only when the fit is good enough
+that the shape is not doing the work.</p>
+</blockquote>
+<h3 id="the-version-that-could-not-be-fitted"><a class="header" href="#the-version-that-could-not-be-fitted">The version that could not be fitted</a></h3>
+<p>2012Q1 is refused. Its fit returns an all-zero coefficient vector — the normal equations are singular on
+that window — and an all-zero scorecard predicts a constant 0.5, which comes out as <strong>KS exactly 0.00
+and Brier exactly 0.25</strong>. A perfectly plausible "this model never worked" series. The run skips the
+version and names the reason instead of plotting the zeros.</p>
+<p>That failure mode is worth memorising: a degenerate model does not raise, it produces the worst metric
+and a flat line. Any pipeline that averages over versions would have folded those zeros into a median.</p>
+<h2 id="anti-metrics"><a class="header" href="#anti-metrics">Anti-metrics</a></h2>
+<p>Four things that look like the above and are not:</p>
+<ol>
+<li><strong>A robustness score.</strong> A single number that says how safe the system is. It cannot exist, because the
+claim always depends on a set of perturbations, and the set is always incomplete. What replaces it is
+a curve with a stated capability — and a sentence saying the curve is not a robustness claim.</li>
+<li><strong>An adversarial AUC.</strong> Below 0.5 means the attacker won; above 0.5 means the defender did. Neither
+is a policy statement, and both invite quoting a direction of movement as a level of safety.</li>
+<li><strong>One method's success rate standing in for the family.</strong> "Credential stuffing is blocked 94% of the
+time" is a fact about one method. The registry exists because the family is what matters.</li>
+<li><strong>A perturbation with no price.</strong> If moving a field by three standard deviations cannot be paid for by
+anyone, it is a fact about the model's geometry and not about the system. Cost, or it does not count.</li>
 </ol>
 <h2 id="the-test-for-the-chapter-5"><a class="header" href="#the-test-for-the-chapter-5">The test for the chapter</a></h2>
 <p>You should be able to defend the sentence "this policy is harder to bypass but decays faster", and say
-which numbers are behind it.</p>
+which numbers are behind it. In this repository that sentence is <strong>half true and half unsupported</strong>:
+harder to bypass <em>comfortably</em> (75% against 99% at one credit) is measured on D4, and "decays faster" is
+not measured at all, because no version's half-life is identified on D2.</p>
+<p>If you cannot say which half is which, the sentence is a slogan with two tables under it.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="chapter-11--two-baselines-and-the-operating-point"><a class="header" href="#chapter-11--two-baselines-and-the-operating-point">Chapter 11 · Two baselines and the operating point</a></h1>
 <blockquote>
@@ -1212,7 +1333,7 @@ which numbers are behind it.</p>
 </blockquote>
 <h2 id="the-question-it-answers-6"><a class="header" href="#the-question-it-answers-6">The question it answers</a></h2>
 <p>When a new method is declared "better", better than what, and measured where?</p>
-<h2 id="outline-3"><a class="header" href="#outline-3">Outline</a></h2>
+<h2 id="outline-2"><a class="header" href="#outline-2">Outline</a></h2>
 <ol>
 <li><strong>Two baselines, never merged</strong> — a naive internal one that proves the complexity is earned, and the
 incumbent that proves the work has a reason to exist.</li>

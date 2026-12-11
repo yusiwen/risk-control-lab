@@ -1,0 +1,756 @@
+{
+  "summary": {
+    "censored": 0,
+    "censored_lower_bounds": [],
+    "exponential": 0,
+    "measured": 3,
+    "median_half_life_quarters": null,
+    "median_quarters_to_half": 19,
+    "observed_crossing": 3,
+    "range_quarters_to_half": [
+      15,
+      23
+    ],
+    "shape_mismatch": [
+      "d2-scorecard@2013Q1",
+      "d2-scorecard@2014Q1",
+      "d2-scorecard@2015Q1"
+    ],
+    "unresolved": 0,
+    "versions": 4,
+    "without_tail": {
+      "censored": 3,
+      "censored_lower_bounds": [
+        14,
+        18,
+        22
+      ],
+      "exponential": 0,
+      "measured": 3,
+      "median_half_life_quarters": null,
+      "median_quarters_to_half": null,
+      "observed_crossing": 0,
+      "range_quarters_to_half": null,
+      "shape_mismatch": [],
+      "unresolved": 0,
+      "versions": 3
+    }
+  },
+  "versions": [
+    {
+      "cut": 60,
+      "fit_seconds": 0.6,
+      "skipped": "the fit returned an all-zero coefficient vector; refusing to score with it",
+      "train_matured": 42535,
+      "version": "d2-scorecard@2012Q1"
+    },
+    {
+      "cut_month": 72,
+      "decay": {
+        "baseline_ks": 0.2726,
+        "first_below_target_at_quarters": 23,
+        "half_life_quarters": 40.35,
+        "note": "the series crossed half of its baseline at +23 quarters, but an exponential through the same points implies 40.4 quarters (R2 0.18). The crossing is measured; the parameter is an artefact of the assumed shape and is not quoted as the half-life",
+        "observed": 23,
+        "quarters_to_half": 23,
+        "r2": 0.181,
+        "shape_mismatch": true,
+        "status": "observed-crossing",
+        "target_ks": 0.1363,
+        "trough_at_quarters": 23,
+        "trough_ks": 0.0813
+      },
+      "decay_without_tail": {
+        "baseline_ks": 0.2726,
+        "first_below_target_at_quarters": null,
+        "half_life_quarters": null,
+        "lower_bound_quarters": 22,
+        "note": "the series never reached half of its first observed value; the half-life is greater than 22 quarters and is not extrapolated",
+        "observed": 22,
+        "r2": 0.09,
+        "status": "censored",
+        "target_ks": 0.1363,
+        "trough_at_quarters": 22,
+        "trough_ks": 0.2371
+      },
+      "fit_seconds": 24.0,
+      "scored_cohorts": 24,
+      "series": [
+        {
+          "bad_rate": 0.1502,
+          "brier": 0.121734,
+          "distance": 0,
+          "ks": 0.2585,
+          "loans": 22706,
+          "matured_share": 1.0,
+          "quarter": "2013Q1",
+          "worst_band_error": 0.0388
+        },
+        {
+          "bad_rate": 0.1625,
+          "brier": 0.128422,
+          "distance": 1,
+          "ks": 0.2726,
+          "loans": 30668,
+          "matured_share": 1.0,
+          "quarter": "2013Q2",
+          "worst_band_error": 0.0292
+        },
+        {
+          "bad_rate": 0.1556,
+          "brier": 0.124753,
+          "distance": 2,
+          "ks": 0.2658,
+          "loans": 37571,
+          "matured_share": 1.0,
+          "quarter": "2013Q3",
+          "worst_band_error": 0.0338
+        },
+        {
+          "bad_rate": 0.1546,
+          "brier": 0.123682,
+          "distance": 3,
+          "ks": 0.2723,
+          "loans": 43859,
+          "matured_share": 0.9998,
+          "quarter": "2013Q4",
+          "worst_band_error": 0.0357
+        },
+        {
+          "bad_rate": 0.1649,
+          "brier": 0.13002,
+          "distance": 4,
+          "ks": 0.2663,
+          "loans": 47013,
+          "matured_share": 0.9916,
+          "quarter": "2014Q1",
+          "worst_band_error": 0.0211
+        },
+        {
+          "bad_rate": 0.1862,
+          "brier": 0.14022,
+          "distance": 5,
+          "ks": 0.2974,
+          "loans": 52456,
+          "matured_share": 0.9477,
+          "quarter": "2014Q2",
+          "worst_band_error": 0.0541
+        },
+        {
+          "bad_rate": 0.1881,
+          "brier": 0.1409,
+          "distance": 6,
+          "ks": 0.2976,
+          "loans": 55238,
+          "matured_share": 0.9406,
+          "quarter": "2014Q3",
+          "worst_band_error": 0.0742
+        },
+        {
+          "bad_rate": 0.1938,
+          "brier": 0.144469,
+          "distance": 7,
+          "ks": 0.3009,
+          "loans": 68396,
+          "matured_share": 0.9225,
+          "quarter": "2014Q4",
+          "worst_band_error": 0.1001
+        },
+        {
+          "bad_rate": 0.201,
+          "brier": 0.148385,
+          "distance": 8,
+          "ks": 0.31,
+          "loans": 76803,
+          "matured_share": 0.9113,
+          "quarter": "2015Q1",
+          "worst_band_error": 0.1254
+        },
+        {
+          "bad_rate": 0.2058,
+          "brier": 0.151444,
+          "distance": 9,
+          "ks": 0.3051,
+          "loans": 85942,
+          "matured_share": 0.8969,
+          "quarter": "2015Q2",
+          "worst_band_error": 0.1334
+        },
+        {
+          "bad_rate": 0.2024,
+          "brier": 0.148167,
+          "distance": 10,
+          "ks": 0.3322,
+          "loans": 97904,
+          "matured_share": 0.8861,
+          "quarter": "2015Q3",
+          "worst_band_error": 0.1589
+        },
+        {
+          "bad_rate": 0.199,
+          "brier": 0.147588,
+          "distance": 11,
+          "ks": 0.3224,
+          "loans": 114897,
+          "matured_share": 0.8804,
+          "quarter": "2015Q4",
+          "worst_band_error": 0.1526
+        },
+        {
+          "bad_rate": 0.2036,
+          "brier": 0.150747,
+          "distance": 12,
+          "ks": 0.3221,
+          "loans": 111934,
+          "matured_share": 0.836,
+          "quarter": "2016Q1",
+          "worst_band_error": 0.1489
+        },
+        {
+          "bad_rate": 0.2535,
+          "brier": 0.186068,
+          "distance": 13,
+          "ks": 0.2769,
+          "loans": 62949,
+          "matured_share": 0.6433,
+          "quarter": "2016Q2",
+          "worst_band_error": 0.1686
+        },
+        {
+          "bad_rate": 0.2596,
+          "brier": 0.190146,
+          "distance": 14,
+          "ks": 0.2468,
+          "loans": 60891,
+          "matured_share": 0.6143,
+          "quarter": "2016Q3",
+          "worst_band_error": 0.1527
+        },
+        {
+          "bad_rate": 0.239,
+          "brier": 0.177839,
+          "distance": 15,
+          "ks": 0.2459,
+          "loans": 57331,
+          "matured_share": 0.5537,
+          "quarter": "2016Q4",
+          "worst_band_error": 0.1187
+        },
+        {
+          "bad_rate": 0.2294,
+          "brier": 0.171247,
+          "distance": 16,
+          "ks": 0.2634,
+          "loans": 46874,
+          "matured_share": 0.4843,
+          "quarter": "2017Q1",
+          "worst_band_error": 0.1143
+        },
+        {
+          "bad_rate": 0.238,
+          "brier": 0.17632,
+          "distance": 17,
+          "ks": 0.2657,
+          "loans": 44492,
+          "matured_share": 0.4219,
+          "quarter": "2017Q2",
+          "worst_band_error": 0.127
+        },
+        {
+          "bad_rate": 0.2394,
+          "brier": 0.175494,
+          "distance": 18,
+          "ks": 0.2744,
+          "loans": 43854,
+          "matured_share": 0.3574,
+          "quarter": "2017Q3",
+          "worst_band_error": 0.1241
+        },
+        {
+          "bad_rate": 0.2149,
+          "brier": 0.160988,
+          "distance": 19,
+          "ks": 0.2745,
+          "loans": 34101,
+          "matured_share": 0.2874,
+          "quarter": "2017Q4",
+          "worst_band_error": 0.0957
+        },
+        {
+          "bad_rate": 0.1947,
+          "brier": 0.148138,
+          "distance": 20,
+          "ks": 0.2735,
+          "loans": 22530,
+          "matured_share": 0.2089,
+          "quarter": "2018Q1",
+          "worst_band_error": 0.0726
+        },
+        {
+          "bad_rate": 0.1814,
+          "brier": 0.140038,
+          "distance": 21,
+          "ks": 0.2901,
+          "loans": 18449,
+          "matured_share": 0.1411,
+          "quarter": "2018Q2",
+          "worst_band_error": 0.0616
+        },
+        {
+          "bad_rate": 0.0987,
+          "brier": 0.090581,
+          "distance": 22,
+          "ks": 0.2371,
+          "loans": 10309,
+          "matured_share": 0.0804,
+          "quarter": "2018Q3",
+          "worst_band_error": 0.1527
+        },
+        {
+          "bad_rate": 0.0243,
+          "brier": 0.045579,
+          "distance": 23,
+          "ks": 0.0813,
+          "loans": 5030,
+          "matured_share": 0.0392,
+          "quarter": "2018Q4",
+          "worst_band_error": 0.3055
+        }
+      ],
+      "train_matured": 95902,
+      "version": "d2-scorecard@2013Q1"
+    },
+    {
+      "cut_month": 84,
+      "decay": {
+        "baseline_ks": 0.2959,
+        "first_below_target_at_quarters": 19,
+        "half_life_quarters": 27.1,
+        "note": "the series crossed half of its baseline at +19 quarters, but an exponential through the same points implies 27.1 quarters (R2 0.30). The crossing is measured; the parameter is an artefact of the assumed shape and is not quoted as the half-life",
+        "observed": 19,
+        "quarters_to_half": 19,
+        "r2": 0.302,
+        "shape_mismatch": true,
+        "status": "observed-crossing",
+        "target_ks": 0.1479,
+        "trough_at_quarters": 19,
+        "trough_ks": 0.0986
+      },
+      "decay_without_tail": {
+        "baseline_ks": 0.2959,
+        "first_below_target_at_quarters": null,
+        "half_life_quarters": null,
+        "lower_bound_quarters": 18,
+        "note": "the series never reached half of its first observed value; the half-life is greater than 18 quarters and is not extrapolated",
+        "observed": 18,
+        "r2": 0.331,
+        "status": "censored",
+        "target_ks": 0.1479,
+        "trough_at_quarters": 18,
+        "trough_ks": 0.2428
+      },
+      "fit_seconds": 23.8,
+      "scored_cohorts": 20,
+      "series": [
+        {
+          "bad_rate": 0.1649,
+          "brier": 0.129664,
+          "distance": 0,
+          "ks": 0.2705,
+          "loans": 47013,
+          "matured_share": 0.9916,
+          "quarter": "2014Q1",
+          "worst_band_error": 0.0114
+        },
+        {
+          "bad_rate": 0.1862,
+          "brier": 0.140556,
+          "distance": 1,
+          "ks": 0.2959,
+          "loans": 52456,
+          "matured_share": 0.9477,
+          "quarter": "2014Q2",
+          "worst_band_error": 0.0703
+        },
+        {
+          "bad_rate": 0.1881,
+          "brier": 0.14143,
+          "distance": 2,
+          "ks": 0.3038,
+          "loans": 55238,
+          "matured_share": 0.9406,
+          "quarter": "2014Q3",
+          "worst_band_error": 0.0838
+        },
+        {
+          "bad_rate": 0.1938,
+          "brier": 0.145339,
+          "distance": 3,
+          "ks": 0.3027,
+          "loans": 68396,
+          "matured_share": 0.9225,
+          "quarter": "2014Q4",
+          "worst_band_error": 0.1151
+        },
+        {
+          "bad_rate": 0.201,
+          "brier": 0.149671,
+          "distance": 4,
+          "ks": 0.3093,
+          "loans": 76803,
+          "matured_share": 0.9113,
+          "quarter": "2015Q1",
+          "worst_band_error": 0.1388
+        },
+        {
+          "bad_rate": 0.2058,
+          "brier": 0.153011,
+          "distance": 5,
+          "ks": 0.3071,
+          "loans": 85942,
+          "matured_share": 0.8969,
+          "quarter": "2015Q2",
+          "worst_band_error": 0.1406
+        },
+        {
+          "bad_rate": 0.2024,
+          "brier": 0.149749,
+          "distance": 6,
+          "ks": 0.3299,
+          "loans": 97904,
+          "matured_share": 0.8861,
+          "quarter": "2015Q3",
+          "worst_band_error": 0.1739
+        },
+        {
+          "bad_rate": 0.199,
+          "brier": 0.14926,
+          "distance": 7,
+          "ks": 0.3237,
+          "loans": 114897,
+          "matured_share": 0.8804,
+          "quarter": "2015Q4",
+          "worst_band_error": 0.1669
+        },
+        {
+          "bad_rate": 0.2036,
+          "brier": 0.152351,
+          "distance": 8,
+          "ks": 0.3261,
+          "loans": 111934,
+          "matured_share": 0.836,
+          "quarter": "2016Q1",
+          "worst_band_error": 0.1631
+        },
+        {
+          "bad_rate": 0.2535,
+          "brier": 0.188653,
+          "distance": 9,
+          "ks": 0.2826,
+          "loans": 62949,
+          "matured_share": 0.6433,
+          "quarter": "2016Q2",
+          "worst_band_error": 0.1816
+        },
+        {
+          "bad_rate": 0.2596,
+          "brier": 0.192795,
+          "distance": 10,
+          "ks": 0.247,
+          "loans": 60891,
+          "matured_share": 0.6143,
+          "quarter": "2016Q3",
+          "worst_band_error": 0.1712
+        },
+        {
+          "bad_rate": 0.239,
+          "brier": 0.179731,
+          "distance": 11,
+          "ks": 0.2472,
+          "loans": 57331,
+          "matured_share": 0.5537,
+          "quarter": "2016Q4",
+          "worst_band_error": 0.1267
+        },
+        {
+          "bad_rate": 0.2294,
+          "brier": 0.173001,
+          "distance": 12,
+          "ks": 0.2671,
+          "loans": 46874,
+          "matured_share": 0.4843,
+          "quarter": "2017Q1",
+          "worst_band_error": 0.126
+        },
+        {
+          "bad_rate": 0.238,
+          "brier": 0.178287,
+          "distance": 13,
+          "ks": 0.2689,
+          "loans": 44492,
+          "matured_share": 0.4219,
+          "quarter": "2017Q2",
+          "worst_band_error": 0.1415
+        },
+        {
+          "bad_rate": 0.2394,
+          "brier": 0.177296,
+          "distance": 14,
+          "ks": 0.2748,
+          "loans": 43854,
+          "matured_share": 0.3574,
+          "quarter": "2017Q3",
+          "worst_band_error": 0.1391
+        },
+        {
+          "bad_rate": 0.2149,
+          "brier": 0.162016,
+          "distance": 15,
+          "ks": 0.2824,
+          "loans": 34101,
+          "matured_share": 0.2874,
+          "quarter": "2017Q4",
+          "worst_band_error": 0.1088
+        },
+        {
+          "bad_rate": 0.1947,
+          "brier": 0.148803,
+          "distance": 16,
+          "ks": 0.2841,
+          "loans": 22530,
+          "matured_share": 0.2089,
+          "quarter": "2018Q1",
+          "worst_band_error": 0.0892
+        },
+        {
+          "bad_rate": 0.1814,
+          "brier": 0.140451,
+          "distance": 17,
+          "ks": 0.2965,
+          "loans": 18449,
+          "matured_share": 0.1411,
+          "quarter": "2018Q2",
+          "worst_band_error": 0.07
+        },
+        {
+          "bad_rate": 0.0987,
+          "brier": 0.089418,
+          "distance": 18,
+          "ks": 0.2428,
+          "loans": 10309,
+          "matured_share": 0.0804,
+          "quarter": "2018Q3",
+          "worst_band_error": 0.1402
+        },
+        {
+          "bad_rate": 0.0243,
+          "brier": 0.04333,
+          "distance": 19,
+          "ks": 0.0986,
+          "loans": 5030,
+          "matured_share": 0.0392,
+          "quarter": "2018Q4",
+          "worst_band_error": 0.2915
+        }
+      ],
+      "train_matured": 230706,
+      "version": "d2-scorecard@2014Q1"
+    },
+    {
+      "cut_month": 96,
+      "decay": {
+        "baseline_ks": 0.323,
+        "first_below_target_at_quarters": 15,
+        "half_life_quarters": 16.05,
+        "note": "the series crossed half of its baseline at +15 quarters, but an exponential through the same points implies 16.0 quarters (R2 0.36). The crossing is measured; the parameter is an artefact of the assumed shape and is not quoted as the half-life",
+        "observed": 15,
+        "quarters_to_half": 15,
+        "r2": 0.364,
+        "shape_mismatch": true,
+        "status": "observed-crossing",
+        "target_ks": 0.1615,
+        "trough_at_quarters": 15,
+        "trough_ks": 0.0885
+      },
+      "decay_without_tail": {
+        "baseline_ks": 0.323,
+        "first_below_target_at_quarters": null,
+        "half_life_quarters": null,
+        "lower_bound_quarters": 14,
+        "note": "the series never reached half of its first observed value; the half-life is greater than 14 quarters and is not extrapolated",
+        "observed": 14,
+        "r2": 0.449,
+        "status": "censored",
+        "target_ks": 0.1615,
+        "trough_at_quarters": 7,
+        "trough_ks": 0.2496
+      },
+      "fit_seconds": 23.3,
+      "scored_cohorts": 16,
+      "series": [
+        {
+          "bad_rate": 0.201,
+          "brier": 0.144399,
+          "distance": 0,
+          "ks": 0.3212,
+          "loans": 76803,
+          "matured_share": 0.9113,
+          "quarter": "2015Q1",
+          "worst_band_error": 0.0203
+        },
+        {
+          "bad_rate": 0.2058,
+          "brier": 0.146916,
+          "distance": 1,
+          "ks": 0.323,
+          "loans": 85942,
+          "matured_share": 0.8969,
+          "quarter": "2015Q2",
+          "worst_band_error": 0.0352
+        },
+        {
+          "bad_rate": 0.2024,
+          "brier": 0.142984,
+          "distance": 2,
+          "ks": 0.3399,
+          "loans": 97904,
+          "matured_share": 0.8861,
+          "quarter": "2015Q3",
+          "worst_band_error": 0.0501
+        },
+        {
+          "bad_rate": 0.199,
+          "brier": 0.142757,
+          "distance": 3,
+          "ks": 0.3341,
+          "loans": 114897,
+          "matured_share": 0.8804,
+          "quarter": "2015Q4",
+          "worst_band_error": 0.0512
+        },
+        {
+          "bad_rate": 0.2036,
+          "brier": 0.145205,
+          "distance": 4,
+          "ks": 0.3363,
+          "loans": 111934,
+          "matured_share": 0.836,
+          "quarter": "2016Q1",
+          "worst_band_error": 0.0483
+        },
+        {
+          "bad_rate": 0.2535,
+          "brier": 0.178904,
+          "distance": 5,
+          "ks": 0.2849,
+          "loans": 62949,
+          "matured_share": 0.6433,
+          "quarter": "2016Q2",
+          "worst_band_error": 0.1048
+        },
+        {
+          "bad_rate": 0.2596,
+          "brier": 0.182681,
+          "distance": 6,
+          "ks": 0.2513,
+          "loans": 60891,
+          "matured_share": 0.6143,
+          "quarter": "2016Q3",
+          "worst_band_error": 0.093
+        },
+        {
+          "bad_rate": 0.239,
+          "brier": 0.17272,
+          "distance": 7,
+          "ks": 0.2496,
+          "loans": 57331,
+          "matured_share": 0.5537,
+          "quarter": "2016Q4",
+          "worst_band_error": 0.0758
+        },
+        {
+          "bad_rate": 0.2294,
+          "brier": 0.165791,
+          "distance": 8,
+          "ks": 0.2705,
+          "loans": 46874,
+          "matured_share": 0.4843,
+          "quarter": "2017Q1",
+          "worst_band_error": 0.0683
+        },
+        {
+          "bad_rate": 0.238,
+          "brier": 0.170277,
+          "distance": 9,
+          "ks": 0.2716,
+          "loans": 44492,
+          "matured_share": 0.4219,
+          "quarter": "2017Q2",
+          "worst_band_error": 0.074
+        },
+        {
+          "bad_rate": 0.2394,
+          "brier": 0.169291,
+          "distance": 10,
+          "ks": 0.2819,
+          "loans": 43854,
+          "matured_share": 0.3574,
+          "quarter": "2017Q3",
+          "worst_band_error": 0.0661
+        },
+        {
+          "bad_rate": 0.2149,
+          "brier": 0.158298,
+          "distance": 11,
+          "ks": 0.2755,
+          "loans": 34101,
+          "matured_share": 0.2874,
+          "quarter": "2017Q4",
+          "worst_band_error": 0.0526
+        },
+        {
+          "bad_rate": 0.1947,
+          "brier": 0.147874,
+          "distance": 12,
+          "ks": 0.2733,
+          "loans": 22530,
+          "matured_share": 0.2089,
+          "quarter": "2018Q1",
+          "worst_band_error": 0.065
+        },
+        {
+          "bad_rate": 0.1814,
+          "brier": 0.140709,
+          "distance": 13,
+          "ks": 0.2778,
+          "loans": 18449,
+          "matured_share": 0.1411,
+          "quarter": "2018Q2",
+          "worst_band_error": 0.1003
+        },
+        {
+          "bad_rate": 0.0987,
+          "brier": 0.100468,
+          "distance": 14,
+          "ks": 0.265,
+          "loans": 10309,
+          "matured_share": 0.0804,
+          "quarter": "2018Q3",
+          "worst_band_error": 0.278
+        },
+        {
+          "bad_rate": 0.0243,
+          "brier": 0.06334,
+          "distance": 15,
+          "ks": 0.0885,
+          "loans": 5030,
+          "matured_share": 0.0392,
+          "quarter": "2018Q4",
+          "worst_band_error": 0.416
+        }
+      ],
+      "train_matured": 453809,
+      "version": "d2-scorecard@2015Q1"
+    }
+  ]
+}

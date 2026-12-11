@@ -1,0 +1,32 @@
+{
+  "params": {
+    "currency_min": 3,
+    "fan_in_min": 10,
+    "fan_out_min": 10,
+    "hub_fan_min": 5,
+    "large_flow_min": 22395876174.81,
+    "large_flow_min_txns": 10,
+    "pass_through_min_distinct": 5,
+    "pass_through_min_side": 5,
+    "pass_through_ratio": 0.8,
+    "reciprocal_min": 2,
+    "velocity_min": 20.0
+  },
+  "queue": "queue.csv",
+  "run": "d1-b19d39f515-p14229d5e",
+  "signals": [
+    "pass_through",
+    "fan_out",
+    "fan_in",
+    "currency_switch",
+    "velocity_spike",
+    "large_flow",
+    "reciprocal",
+    "fan_to_hubs"
+  ],
+  "weights": {
+    "graph": 3.0,
+    "novelty": 2.0,
+    "rule": 2.0
+  }
+}

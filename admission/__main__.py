@@ -25,46 +25,16 @@ from pathlib import Path
 from rcf.evaluation import write_bundle
 from rcf.manifest import require
 
-from .ledger import IMMATURE, Applications, build_as_of_features, chronological_order, consistency_sample, load
+from .frame import FEATURES, SPLIT_MONTH, rows as frame_rows
+from .ledger import (IMMATURE, Applications, build_as_of_features, chronological_order,
+                     consistency_sample, load)
 from .monitor import bands, brier, cohort_metrics, ks, psi, vintage
 from .policy import StrategyMatrix, summarise
 from .reject import conditional_rate, exception_anchor, tightening_experiment
-from .scorecard import Scorecard, design, fit_binning, fit_logistic
+from .scorecard import Scorecard, fit_binning, fit_logistic
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_ROOT = ROOT / "admission_runs"
-
-# Application fields plus the three point-in-time history features. The split matters: the first
-# group is known from the application, the second only from the store, and a model without the
-# second group would be a model that cannot tell a first-time borrower from a returning one.
-FEATURES = (
-    "fico", "dti", "log_income", "amount", "rate", "term", "grade",
-    "delinq", "inquiries", "utilisation", "prior_loans", "prior_bad",
-)
-
-SPLIT_MONTH = 96  # 2015-01, expressed as months since 2007-01
-
-
-def _rows(apps: Applications, as_of, indices):
-    out = {}
-    for index in indices:
-        if apps.status[index] == IMMATURE:
-            continue
-        out[index] = {
-            "fico": float(apps.fico[index]),
-            "dti": apps.dti[index],
-            "log_income": math.log1p(max(apps.income[index], 0.0)),
-            "amount": apps.amount[index],
-            "rate": apps.rate[index],
-            "term": float(apps.term[index]),
-            "grade": float(apps.grade[index]),
-            "delinq": float(apps.delinq[index]),
-            "inquiries": float(apps.inquiries[index]),
-            "utilisation": apps.utilisation[index],
-            "prior_loans": float(as_of.prior_loans[index]),
-            "prior_bad": float(as_of.prior_bad[index]),
-        }
-    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,8 +76,8 @@ def main(argv: list[str] | None = None) -> int:
 
     train_idx = [i for i in range(apps.rows) if apps.issue_month[i] < SPLIT_MONTH]
     test_idx = [i for i in range(apps.rows) if apps.issue_month[i] >= SPLIT_MONTH]
-    train = _rows(apps, as_of, train_idx)
-    test = _rows(apps, as_of, test_idx)
+    train = frame_rows(apps, as_of, train_idx)
+    test = frame_rows(apps, as_of, test_idx)
     print(f"train {len(train):,} matured applications, test {len(test):,} matured applications")
 
     if len(train) < 1000 or len(test) < 100:

@@ -1,0 +1,351 @@
+{
+  "applications": 2260668,
+  "brier": 0.154435,
+  "brier_of_base_rate": 0.168664,
+  "calibration_mean_error": 0.033,
+  "calibration_worst_band_error": 0.0498,
+  "coefficients": {
+    "amount": 0.4379,
+    "delinq": -0.2391,
+    "dti": 0.5286,
+    "fico": 0.5131,
+    "grade": 0.0415,
+    "inquiries": 0.3162,
+    "intercept": -1.4369,
+    "log_income": 0.6182,
+    "prior_bad": 1.1616,
+    "prior_loans": 0.3366,
+    "rate": 0.7008,
+    "term": 0.5615,
+    "utilisation": -0.1667
+  },
+  "cohort_metrics": [
+    {
+      "bad_rate": 0.201,
+      "brier": 0.144399,
+      "calibration_worst_band_error": 0.0203,
+      "cohort": "2015Q1",
+      "ks": 0.3212,
+      "loans": 76803,
+      "predicted_bad_rate": 0.1875,
+      "psi_vs_test_population": 0.006785
+    },
+    {
+      "bad_rate": 0.2058,
+      "brier": 0.146916,
+      "calibration_worst_band_error": 0.0352,
+      "cohort": "2015Q2",
+      "ks": 0.323,
+      "loans": 85942,
+      "predicted_bad_rate": 0.1835,
+      "psi_vs_test_population": 0.003096
+    },
+    {
+      "bad_rate": 0.2024,
+      "brier": 0.142984,
+      "calibration_worst_band_error": 0.0501,
+      "cohort": "2015Q3",
+      "ks": 0.3399,
+      "loans": 97904,
+      "predicted_bad_rate": 0.1798,
+      "psi_vs_test_population": 0.002892
+    },
+    {
+      "bad_rate": 0.199,
+      "brier": 0.142757,
+      "calibration_worst_band_error": 0.0512,
+      "cohort": "2015Q4",
+      "ks": 0.3341,
+      "loans": 114897,
+      "predicted_bad_rate": 0.1676,
+      "psi_vs_test_population": 0.017356
+    },
+    {
+      "bad_rate": 0.2036,
+      "brier": 0.145205,
+      "calibration_worst_band_error": 0.0483,
+      "cohort": "2016Q1",
+      "ks": 0.3363,
+      "loans": 111934,
+      "predicted_bad_rate": 0.1703,
+      "psi_vs_test_population": 0.014033
+    },
+    {
+      "bad_rate": 0.2535,
+      "brier": 0.178904,
+      "calibration_worst_band_error": 0.1048,
+      "cohort": "2016Q2",
+      "ks": 0.2849,
+      "loans": 62949,
+      "predicted_bad_rate": 0.1749,
+      "psi_vs_test_population": 0.003937
+    },
+    {
+      "bad_rate": 0.2596,
+      "brier": 0.182681,
+      "calibration_worst_band_error": 0.093,
+      "cohort": "2016Q3",
+      "ks": 0.2513,
+      "loans": 60891,
+      "predicted_bad_rate": 0.1937,
+      "psi_vs_test_population": 0.033067
+    },
+    {
+      "bad_rate": 0.239,
+      "brier": 0.17272,
+      "calibration_worst_band_error": 0.0758,
+      "cohort": "2016Q4",
+      "ks": 0.2496,
+      "loans": 57331,
+      "predicted_bad_rate": 0.1937,
+      "psi_vs_test_population": 0.017977
+    },
+    {
+      "bad_rate": 0.2294,
+      "brier": 0.165791,
+      "calibration_worst_band_error": 0.0683,
+      "cohort": "2017Q1",
+      "ks": 0.2705,
+      "loans": 46874,
+      "predicted_bad_rate": 0.1878,
+      "psi_vs_test_population": 0.01289
+    },
+    {
+      "bad_rate": 0.238,
+      "brier": 0.170277,
+      "calibration_worst_band_error": 0.074,
+      "cohort": "2017Q2",
+      "ks": 0.2716,
+      "loans": 44492,
+      "predicted_bad_rate": 0.1902,
+      "psi_vs_test_population": 0.017361
+    },
+    {
+      "bad_rate": 0.2394,
+      "brier": 0.169291,
+      "calibration_worst_band_error": 0.0661,
+      "cohort": "2017Q3",
+      "ks": 0.2819,
+      "loans": 43854,
+      "predicted_bad_rate": 0.1966,
+      "psi_vs_test_population": 0.023822
+    },
+    {
+      "bad_rate": 0.2149,
+      "brier": 0.158298,
+      "calibration_worst_band_error": 0.0526,
+      "cohort": "2017Q4",
+      "ks": 0.2755,
+      "loans": 34101,
+      "predicted_bad_rate": 0.1874,
+      "psi_vs_test_population": 0.013935
+    },
+    {
+      "bad_rate": 0.1947,
+      "brier": 0.147874,
+      "calibration_worst_band_error": 0.065,
+      "cohort": "2018Q1",
+      "ks": 0.2733,
+      "loans": 22530,
+      "predicted_bad_rate": 0.1812,
+      "psi_vs_test_population": 0.025588
+    },
+    {
+      "bad_rate": 0.1814,
+      "brier": 0.140709,
+      "calibration_worst_band_error": 0.1003,
+      "cohort": "2018Q2",
+      "ks": 0.2778,
+      "loans": 18449,
+      "predicted_bad_rate": 0.1824,
+      "psi_vs_test_population": 0.029473
+    },
+    {
+      "bad_rate": 0.0987,
+      "brier": 0.100468,
+      "calibration_worst_band_error": 0.278,
+      "cohort": "2018Q3",
+      "ks": 0.265,
+      "loans": 10309,
+      "predicted_bad_rate": 0.1889,
+      "psi_vs_test_population": 0.027811
+    },
+    {
+      "bad_rate": 0.0243,
+      "brier": 0.06334,
+      "calibration_worst_band_error": 0.416,
+      "cohort": "2018Q4",
+      "ks": 0.0885,
+      "loans": 5030,
+      "predicted_bad_rate": 0.182,
+      "psi_vs_test_population": 0.025915
+    }
+  ],
+  "consistency_comparisons": 3000,
+  "consistency_mismatches": 0,
+  "iv": {
+    "amount": 0.0396,
+    "delinq": 0.0008,
+    "dti": 0.0893,
+    "fico": 0.1018,
+    "grade": 0.1162,
+    "inquiries": 0.0226,
+    "log_income": 0.0355,
+    "prior_bad": 0.0013,
+    "prior_loans": 0.002,
+    "rate": 0.5365,
+    "term": 0.2393,
+    "utilisation": 0.0262
+  },
+  "ks": 0.3,
+  "least_matured_cohort": "2018Q4",
+  "matured_test": 894290,
+  "matured_train": 453809,
+  "policy": {
+    "approved_expected_default": 0.1019,
+    "approved_fraction": 0.6251,
+    "approved_volume": 6268566625.0,
+    "counts": {
+      "approve": 559015,
+      "decline": 42063,
+      "review": 293212
+    },
+    "matrix": {
+      "name": "d2-baseline",
+      "path": "config/strategy-matrix.json",
+      "version": "2026-12-10"
+    },
+    "reasons": {
+      "above the review band": 42063,
+      "core book, priced at the observed rate": 233349,
+      "grade G above 20k needs a human even when the score is inside an approve band": 2756,
+      "long tenor at elevated risk is a maturity mismatch, not just a higher probability": 183990,
+      "lowest risk band, priced down": 128463,
+      "marginal risk, small ticket and priced up": 197203,
+      "too risky to price, too valuable to lose silently": 106466
+    },
+    "total": 894290
+  },
+  "psi_by_feature": {
+    "amount": 0.005857,
+    "delinq": 0.000271,
+    "dti": 0.000769,
+    "fico": 0.019751,
+    "grade": 0.009756,
+    "inquiries": 0.000515,
+    "log_income": 0.007239,
+    "prior_bad": 0.854972,
+    "prior_loans": 0.836799,
+    "rate": 0.046831,
+    "term": 0.005581,
+    "utilisation": 0.05812
+  },
+  "psi_train_vs_test": 0.023809,
+  "reject": {
+    "conditional": [
+      {
+        "accepted_bad_rate": 0.2148,
+        "assumption": "never-funded applicants default at 1x the policy-exception rate",
+        "conditional": true,
+        "note": "This is arithmetic on an assumption, not a measurement. It is reported only to show the size of the correction a reject-inference method would need to justify; it must never be quoted as an estimate of portfolio risk.",
+        "refused_bad_rate": 0.2768,
+        "refused_share": 0.2,
+        "uplift_vs_accepted_only": 0.0124,
+        "whole_population_bad_rate": 0.2272
+      },
+      {
+        "accepted_bad_rate": 0.2148,
+        "assumption": "never-funded applicants default at 1x the policy-exception rate",
+        "conditional": true,
+        "note": "This is arithmetic on an assumption, not a measurement. It is reported only to show the size of the correction a reject-inference method would need to justify; it must never be quoted as an estimate of portfolio risk.",
+        "refused_bad_rate": 0.2768,
+        "refused_share": 0.35,
+        "uplift_vs_accepted_only": 0.0217,
+        "whole_population_bad_rate": 0.2365
+      },
+      {
+        "accepted_bad_rate": 0.2148,
+        "assumption": "never-funded applicants default at 1x the policy-exception rate",
+        "conditional": true,
+        "note": "This is arithmetic on an assumption, not a measurement. It is reported only to show the size of the correction a reject-inference method would need to justify; it must never be quoted as an estimate of portfolio risk.",
+        "refused_bad_rate": 0.2768,
+        "refused_share": 0.5,
+        "uplift_vs_accepted_only": 0.031,
+        "whole_population_bad_rate": 0.2458
+      }
+    ],
+    "exception_anchor": {
+      "exception": {
+        "bad": 761,
+        "bad_rate": 0.2768,
+        "matured": 2749
+      },
+      "note": "Policy-exception fundings are a sample of the population the policy would have refused, and they resolved worse than the standard book by the ratio above. They are not a random sample of refused applicants: someone overrode the policy for a reason, which is usually a reason the loan was better than its score.",
+      "ratio": 1.387,
+      "standard": {
+        "bad": 268599,
+        "bad_rate": 0.1996,
+        "matured": 1345350
+      }
+    },
+    "tightening": [
+      {
+        "cutoff": 0.1,
+        "population_bad_rate": 0.2148,
+        "refit_optimism": 0.1306,
+        "refused": 615101,
+        "refused_actual_bad_rate": 0.2741,
+        "refused_predicted_bad_rate": 0.2356,
+        "refused_share": 0.6878,
+        "refused_understatement": 0.0385,
+        "retained_actual_bad_rate": 0.0843
+      },
+      {
+        "cutoff": 0.15,
+        "population_bad_rate": 0.2148,
+        "refit_optimism": 0.097,
+        "refused": 431189,
+        "refused_actual_bad_rate": 0.319,
+        "refused_predicted_bad_rate": 0.2835,
+        "refused_share": 0.4822,
+        "refused_understatement": 0.0355,
+        "retained_actual_bad_rate": 0.1178
+      },
+      {
+        "cutoff": 0.2,
+        "population_bad_rate": 0.2148,
+        "refit_optimism": 0.0757,
+        "refused": 313564,
+        "refused_actual_bad_rate": 0.3551,
+        "refused_predicted_bad_rate": 0.3248,
+        "refused_share": 0.3506,
+        "refused_understatement": 0.0303,
+        "retained_actual_bad_rate": 0.1391
+      },
+      {
+        "cutoff": 0.25,
+        "population_bad_rate": 0.2148,
+        "refit_optimism": 0.059,
+        "refused": 227474,
+        "refused_actual_bad_rate": 0.3879,
+        "refused_predicted_bad_rate": 0.363,
+        "refused_share": 0.2544,
+        "refused_understatement": 0.0249,
+        "retained_actual_bad_rate": 0.1558
+      },
+      {
+        "cutoff": 0.3,
+        "population_bad_rate": 0.2148,
+        "refit_optimism": 0.0452,
+        "refused": 161374,
+        "refused_actual_bad_rate": 0.42,
+        "refused_predicted_bad_rate": 0.3995,
+        "refused_share": 0.1804,
+        "refused_understatement": 0.0204,
+        "retained_actual_bad_rate": 0.1696
+      }
+    ]
+  },
+  "test_bad_rate": 0.2148,
+  "train_bad_rate": 0.1925
+}
