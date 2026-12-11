@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-52de74a8.js";
+            window.path_to_searchindex_js = "searchindex-baa9256c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e4e90bd9.js"></script>
@@ -224,10 +224,10 @@ when there is no live opponent.</li>
 <tr><th>item</th><th>value</th></tr>
 </thead>
 <tbody>
-<tr><td>chapters</td><td>13, of which 8 have prose and 5 are outlines</td></tr>
-<tr><td>words of prose</td><td>9,225 (average 709 per chapter; target depth 2,500–3,000)</td></tr>
-<tr><td>written</td><td>01, 02, 03, 06, 07, 08, 12, 13</td></tr>
-<tr><td>still outlines</td><td>04, 05, 09, 10, 11</td></tr>
+<tr><td>chapters</td><td>13, of which 9 have prose and 4 are outlines</td></tr>
+<tr><td>words of prose</td><td>10,788 (average 829 per chapter; target depth 2,500–3,000)</td></tr>
+<tr><td>written</td><td>01, 02, 03, 06, 07, 08, 09, 12, 13</td></tr>
+<tr><td>still outlines</td><td>04, 05, 10, 11</td></tr>
 </tbody>
 </table>
 </div>
@@ -1018,29 +1018,170 @@ against methods we already knew.</strong></p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="chapter-9--what-to-measure-with-no-live-opponent"><a class="header" href="#chapter-9--what-to-measure-with-no-live-opponent">Chapter 9 · What to measure with no live opponent</a></h1>
 <blockquote>
-<p><strong>Status</strong>: outline. This chapter has structure and no prose.</p>
+<p><strong>Status</strong>: written. Every number comes from <code>labs/lab08-attack-surface/report.md</code>, on D4's Base file
+(1,000,000 applications, months 0–7).</p>
 </blockquote>
 <h2 id="the-question-it-answers-4"><a class="header" href="#the-question-it-answers-4">The question it answers</a></h2>
 <p>Public datasets contain no live opponent; the labels are pre-assigned. Can "how hard is this to beat" be
 measured at all?</p>
-<h2 id="outline-2"><a class="header" href="#outline-2">Outline</a></h2>
+<p>Not in the form the question usually takes. "Is this model robust" is unanswerable even with a live
+adversary — what you can measure is degradation against a <em>named</em> family of attacks, under a <em>stated</em>
+capability. The useful move is to stop asking the unanswerable version and pick questions the data can
+carry.</p>
+<h2 id="give-up-one-goal-first"><a class="header" href="#give-up-one-goal-first">Give up one goal first</a></h2>
+<p>Robustness is not provable, and the failure mode is specific: a robustness claim is always made about a
+set of perturbations, and the set is always incomplete. Adversarial training against PGD says nothing
+about a mule network; a red team that found nothing says nothing about next quarter.</p>
+<p>So the repository refuses the claim in writing, in <code>10</code>, and prints the refusal in every bundle. What
+replaces it is three measurements, each of which is comparable across policy versions:</p>
 <ol>
-<li><strong>Give up one goal first</strong> — robustness is not provable. Even with a live opponent you can only measure
-degradation under a named attack family.</li>
-<li><strong>Change the question</strong> — what does evasion cost, how fast does the policy decay, does it regress
-against known methods. All three are measurable and comparable.</li>
-<li><strong>Why "write an adversary" is the wrong path</strong> — one adversary is one assumption, and its numbers do
-not travel. Reinforcement learning finds perturbations that are optimal and impossible; an LLM writes
-attacks that are plausible and unexecutable.</li>
-<li><strong>The property the data must have</strong> — semantic features with stated domains. A perturbation of an
-anonymised component corresponds to nothing an attacker can buy, wait for or configure, so no cost
-function exists.</li>
-<li><strong>The attack registry</strong> — one fixed-seed generator per method, run in CI against every policy version.
-That is the durable form: known methods never quietly stop working.</li>
+<li><strong>What does evasion cost?</strong> A price, in a unit someone can argue with.</li>
+<li><strong>How fast does the policy decay?</strong> A half-life, per policy version, from replayed drift.</li>
+<li><strong>Does it regress?</strong> A fixed registry re-run against every version, so a known method never quietly
+stops working.</li>
 </ol>
+<p>None of them says "safe". All of them can be compared, and comparison is the only thing that survives a
+change of adversary.</p>
+<h2 id="why-write-an-adversary-is-the-wrong-path"><a class="header" href="#why-write-an-adversary-is-the-wrong-path">Why "write an adversary" is the wrong path</a></h2>
+<p>The obvious idea is to generate an attacker and let it find the weak points. Two versions of that idea
+fail in different directions.</p>
+<p><strong>Reinforcement learning</strong> finds perturbations that are optimal and impossible. Give a policy gradient
+access to a fraud label and it will discover a modification that flips the score every time — by moving
+a field no applicant controls, by five standard deviations, in a direction only a gradient can see. The
+result is a true statement about the model and a false statement about the world, and the two are
+indistinguishable in the output.</p>
+<p><strong>An LLM</strong> writes attacks that are plausible and unexecutable. Ask for ways to look like a better
+borrower and it produces fluent, well-organised suggestions — a new email provider, a longer session,
+more consistent device history — that are exactly the things a registry should already contain, stated
+without bounds and without prices. Its failure is the mirror image: executable-looking, unmeasured.</p>
+<p>Both are the same mistake with different noise. The unit of analysis is not an agent, it is an <strong>action
+with a bound and a price</strong>. Once you have that, you do not need an agent: a greedy search over the
+action set answers the cost question directly, and the answer does not depend on the search's
+imagination.</p>
+<h2 id="the-property-the-data-must-have"><a class="header" href="#the-property-the-data-must-have">The property the data must have</a></h2>
+<p>An attack surface needs features whose semantics survive the perturbation. D3, the anonymous
+transaction dataset used for the 40 ms surface, has twenty-eight principal components: a modification of
+component 7 by 0.3 corresponds to nothing an attacker can buy, wait for or configure, so no cost
+function exists and no price can be attached. The same file is fine for measuring latency and useless
+for measuring evasion.</p>
+<p>D4's fields are different in kind. <code>velocity_6h</code> is how many applications this account produced in six
+hours. <code>bank_months_count</code> is how long the account has existed. <code>name_email_similarity</code> is how well the
+name matches the mailbox. Each has a stated domain, each corresponds to something a person does, and
+each therefore has a price — a script line, six months, a name chosen with care.</p>
+<p>That is the entrance requirement, and it is worth stating as a rule: <strong>a dataset without semantic fields
+cannot host an attack surface, no matter how good its labels are.</strong></p>
+<h2 id="the-registry"><a class="header" href="#the-registry">The registry</a></h2>
+<p>Thirteen methods over six cost classes, each a bounded modification plus a price in a unit this
+repository defines rather than borrows:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>class</th><th>price</th><th>what it buys</th></tr>
+</thead>
+<tbody>
+<tr><td>behaviour-shaping</td><td>0.15</td><td>pad the session, keep it alive, choose a matching name and mailbox</td></tr>
+<tr><td>identity-inventory</td><td>0.60</td><td>one mailbox per device, fewer DOB–email pairs</td></tr>
+<tr><td>instrument-quality</td><td>6.00</td><td>a paid mailbox, a valid mobile</td></tr>
+<tr><td>geo-address</td><td>12.00</td><td>a less crowded postcode</td></tr>
+<tr><td>account-ageing</td><td>18.00</td><td>six months of bank history, a year at one address</td></tr>
+<tr><td>volume-spreading</td><td>24.00</td><td>thin the six-hour burst, spread the branch footprint</td></tr>
+</tbody>
+</table>
+</div>
+<p>One attacker-credit is one USD-equivalent of attacker spend. The prices are assumptions and the report
+says so; what does not depend on them is the <strong>class a field belongs to</strong>, and the class is what drives
+the curve. Moving "pad the session" from 0.15 to 0.30 changes nothing about the finding; moving
+"season the bank account" into the 0.15 class would change everything, and it is not credible, because
+the cost is six months.</p>
+<p>Fourteen fields are rejected, each with a reason. <code>credit_risk_score</code> is computed by a bureau from
+history the applicant cannot edit — moving it is fraud, not evasion, and pricing it would be pricing a
+different crime. <code>customer_age</code> and <code>income</code> are verified. <code>device_fraud_count</code> is constant zero in this
+file, so there is nothing to move and nothing to test. <code>days_since_request</code> is a clock. And
+<code>intended_balcon_amount</code> is the amount the attacker <em>wants</em>, so treating it as free to move models a
+wish.</p>
+<p><strong>The rejection list is half the result.</strong> A registry that prices everything produces a more powerful
+attacker and a worse analysis, and the temptation to include a field is strongest exactly where the
+model depends on it.</p>
+<h2 id="the-measurement"><a class="header" href="#the-measurement">The measurement</a></h2>
+<p>For every fraud the detector flags, a greedy attacker applies the registered action that lowers its
+score most among those it can still afford, and stops under the threshold, out of money, or out of
+useful moves. Two regimes, because they are different attacks:</p>
+<ul>
+<li><strong>boundary</strong> — the score only has to fall below the threshold;</li>
+<li><strong>margin</strong> — below <em>half</em> the threshold, which is what an attacker does who expects the threshold to
+move, or the model to be refit.</li>
+</ul>
+<p>At a 1% false-positive budget, fraction of the flagged frauds that get under the threshold:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>detector</th><th>regime</th><th>0.15</th><th>0.50</th><th>1.00</th><th>2.00</th><th>5.00</th><th>50.00</th></tr>
+</thead>
+<tbody>
+<tr><td>attackable-only</td><td>boundary</td><td>46%</td><td>70%</td><td><strong>100%</strong></td><td>100%</td><td>100%</td><td>100%</td></tr>
+<tr><td>attackable-only</td><td>margin</td><td>0%</td><td>0%</td><td><strong>99%</strong></td><td>100%</td><td>100%</td><td>100%</td></tr>
+<tr><td>with-immovable</td><td>boundary</td><td>58%</td><td>74%</td><td><strong>100%</strong></td><td>100%</td><td>100%</td><td>100%</td></tr>
+<tr><td>with-immovable</td><td>margin</td><td>0%</td><td>0%</td><td><strong>75%</strong></td><td>85%</td><td>85%</td><td>99%</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Every flagged fraud has an evasion under one credit.</strong> Not most — all of them, for both detectors, at
+every false-positive budget tested. The cheapest lever is behavioural: consolidate the device's
+mailboxes for 0.60, flip the session keep-alive for 0.15. A threshold placed to catch the population it
+catches is, by construction, one cheap action away from not catching it.</p>
+<p>That is the finding this whole direction exists to produce, and it is bleak in a useful way. The control
+does not fail because the model is bad — AUC 0.72 to 0.78 is what a logistic on these fields gives. It
+fails because a decision boundary is a boundary, and the population near it is, definitionally, one
+small change from the other side.</p>
+<h2 id="what-the-immovable-features-bought-and-what-they-did-not"><a class="header" href="#what-the-immovable-features-bought-and-what-they-did-not">What the immovable features bought, and what they did not</a></h2>
+<p>The two detectors differ only in what they are allowed to see: <code>attackable-only</code> sees the thirteen fields
+the registry touches, <code>with-immovable</code> also sees a bureau score, a verified age and a verified income.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>false-positive budget</th><th>metric</th><th>attackable-only</th><th>with-immovable</th></tr>
+</thead>
+<tbody>
+<tr><td>1.0%</td><td>AUC</td><td>0.720</td><td>0.780</td></tr>
+<tr><td>1.0%</td><td>recall</td><td>6.1%</td><td>10.7%</td></tr>
+<tr><td>1.0%</td><td>precision</td><td>7.97%</td><td>13.22%</td></tr>
+<tr><td>1.0%</td><td>evaded at 1 credit (margin)</td><td>99%</td><td>75%</td></tr>
+<tr><td>1.0%</td><td>evadable at any budget</td><td>100%</td><td>99%</td></tr>
+</tbody>
+</table>
+</div>
+<p>Three sentences, in order of what they cost to learn:</p>
+<ol>
+<li><strong>Provenance beat accuracy.</strong> Adding three fields nobody can edit improved detection on identical
+rows — and cut the population that can evade <em>comfortably</em> from 99% to 75% at one credit.</li>
+<li><strong>The boundary cost is a threshold artefact, not a feature property.</strong> <code>with-immovable</code> is <em>cheaper</em>
+to evade at the boundary (EC@50 0.15 against 0.50) because its higher threshold pulls in frauds that
+sit closer to the line. Anyone quoting the boundary column alone would conclude the opposite of the
+truth.</li>
+<li><strong>Neither detector is a deterrent at fifteen cents.</strong> What changes with provenance is the <em>ceiling</em>
+and the <em>margin</em>, not the floor. A control that can be evaded for 0.15 has no floor worth quoting.</li>
+</ol>
+<h2 id="getting-the-analysis-wrong-twice"><a class="header" href="#getting-the-analysis-wrong-twice">Getting the analysis wrong, twice</a></h2>
+<p>Both of these were found by reading the run's own output rather than by testing the code, which is worth
+recording because a plausible number is the easiest thing in this chapter to accept.</p>
+<p><strong>The attacker bought the same action three times.</strong> The first greedy search let a method be applied
+repeatedly, so it walked a categorical field one step at a time and reported 128 of 175 frauds as
+"evaded by consolidating device mailboxes three times over". A method is one action at one price, not a
+unit of volume; capping it at a single application and sizing the step to what one action achieves moved
+the margin curve from reaching 100% at two credits to 75%.</p>
+<p><strong>A row already under the threshold was counted as an evasion.</strong> Zero-cost "evasions" for rows the
+detector had never flagged inflated every fraction on the curve. The search now raises instead.</p>
+<h2 id="the-durable-form"><a class="header" href="#the-durable-form">The durable form</a></h2>
+<p>The registry is not a one-off experiment. It runs against every policy version, in CI, with the same
+fixed actions and the same prices, and it reports the no-regression table: which methods still work,
+which stopped, and what the curve did.</p>
+<p>That is what "keeping a known method from quietly stopping" looks like in practice. It does not require
+an adversary; it requires that the list of things worth trying never shrinks, and that every number is
+recomputed rather than remembered.</p>
 <h2 id="the-test-for-the-chapter-4"><a class="header" href="#the-test-for-the-chapter-4">The test for the chapter</a></h2>
-<p>You should be able to say which of "cost to evade", "decay", "no regression" a proposed experiment
-measures — and which claims it still cannot support.</p>
+<p>You should be able to say which of "cost to evade", "decay" and "no regression" a proposed experiment
+measures — and which claims it still cannot support. If the answer to the second half is "none", the
+experiment is a slogan with a table in it.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="chapter-10--cost-curves-elasticity-half-life"><a class="header" href="#chapter-10--cost-curves-elasticity-half-life">Chapter 10 · Cost curves, elasticity, half-life</a></h1>
 <blockquote>
@@ -1048,7 +1189,7 @@ measures — and which claims it still cannot support.</p>
 </blockquote>
 <h2 id="the-question-it-answers-5"><a class="header" href="#the-question-it-answers-5">The question it answers</a></h2>
 <p>How does "it costs an attacker money to get around us" become a number that can go in a report?</p>
-<h2 id="outline-3"><a class="header" href="#outline-3">Outline</a></h2>
+<h2 id="outline-2"><a class="header" href="#outline-2">Outline</a></h2>
 <ol>
 <li><strong>Cost units</strong> — months waited, money spent, throughput surrendered, labour hours, tooling changed,
 geography chosen. Blending them into one scalar is allowed for plotting only, with the weights printed
@@ -1071,7 +1212,7 @@ which numbers are behind it.</p>
 </blockquote>
 <h2 id="the-question-it-answers-6"><a class="header" href="#the-question-it-answers-6">The question it answers</a></h2>
 <p>When a new method is declared "better", better than what, and measured where?</p>
-<h2 id="outline-4"><a class="header" href="#outline-4">Outline</a></h2>
+<h2 id="outline-3"><a class="header" href="#outline-3">Outline</a></h2>
 <ol>
 <li><strong>Two baselines, never merged</strong> — a naive internal one that proves the complexity is earned, and the
 incumbent that proves the work has a reason to exist.</li>

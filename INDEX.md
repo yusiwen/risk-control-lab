@@ -37,7 +37,7 @@ it outside this repository.
 | `06` | which public datasets were vetted, with sizes, label semantics and licences | choosing, replacing or downloading data |
 | `07` | what each POC is and is not, and what counts as done | starting, cutting or reporting work |
 | `08` | how results are measured, and what must not be reported | before quoting any number |
-| `09` | milestone order, exit criteria, falsifiers and effort | planning or reporting progress |
+| `09` | milestone order, exit criteria, falsifiers and effort | planning or reporting progress (M0–M6 done, M7 open) |
 | `10` | what is decided, what is deferred, what only the owner can answer | two files disagree |
 
 ## Conventions

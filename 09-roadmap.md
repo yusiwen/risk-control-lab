@@ -101,6 +101,18 @@ three budgets; the no-regression table compares two policy versions. Falsifier: 
 expressed in an operational unit — then that field is not attackable in reality, and it belongs on the
 rejection list rather than in the registry. Effort 4–6.
 
+*Done 2026-12-10, and the falsifier produced a list rather than a failure: 13 methods over 6 cost classes
+were priceable, and 14 fields went onto the rejection list with a reason each — a bureau score, a verified
+age, a constant column, a clock, and the amount the attacker merely wants. Measured on D4's Base file
+(1,000,000 applications, fit months 0-5, evaluate months 6-7): **every flagged fraud has an evasion under
+one attacker-credit**, at all three false-positive budgets, for both detectors. The cheapest lever is
+behavioural — consolidate the device's mailboxes for 0.60, flip the session keep-alive for 0.15. Adding
+three immovable fields raised AUC 0.720 → 0.780 and cut the population that can evade comfortably from
+99% to 75% at one credit, while leaving the fifteen-cent floor untouched. Two defects in the analysis
+itself were found by reading the output: a greedy attacker buying the same action three times, and rows
+already under the threshold counted as evasions. Numbers and the registry are in
+`labs/lab08-attack-surface/report.md`.*
+
 **M7 — drift, degradation and report.** Exit: the drift replay yields a half-life series per policy
 version; three fault injections produce their declared outcomes; the final report regenerates from the
 bundles of M2, M4, M5 and M6 with no manual assembly. Falsifier: the half-life cannot be separated from
