@@ -67,6 +67,7 @@ class Applications:
     accounts: array
     records: array
     utilisation: array
+    exception: array            # 1 when the row is a policy-exception funding, 0 otherwise
     status: array
     rows: int = 0
     skipped: int = 0
@@ -120,7 +121,7 @@ def load(path: str | Path, limit: int | None = None) -> Applications:
                    for name in ("member_id", "addr_state", "loan_amnt", "term", "int_rate", "grade", "purpose",
                                 "home_ownership", "annual_inc", "dti", "delinq_2yrs",
                                 "fico_range_low", "inq_last_6mths", "open_acc", "pub_rec",
-                                "revol_util", "issue_d", "loan_status")}
+                                "revol_util", "issue_d", "loan_status", "exception")}
         members: dict[str, int] = {}
         skipped = 0
 
@@ -153,7 +154,9 @@ def load(path: str | Path, limit: int | None = None) -> Applications:
             util = row[index["revol_util"]].rstrip("%").strip()
             columns["revol_util"].append(float(util) if util else -1.0)
             columns["loan_status"].append(_status(row[index["loan_status"]]))
-            statuses[row[index["loan_status"]]] = statuses.get(row[index["loan_status"]], 0) + 1
+            raw_status = row[index["loan_status"]]
+            columns["exception"].append(1 if "does not meet the credit policy" in raw_status.lower() else 0)
+            statuses[raw_status] = statuses.get(raw_status, 0) + 1
 
     return Applications(
         member=columns["member_id"], state=columns["addr_state"],
@@ -162,7 +165,7 @@ def load(path: str | Path, limit: int | None = None) -> Applications:
         purpose=columns["purpose"], home=columns["home_ownership"], income=columns["annual_inc"],
         dti=columns["dti"], delinq=columns["delinq_2yrs"], fico=columns["fico_range_low"],
         inquiries=columns["inq_last_6mths"], accounts=columns["open_acc"], records=columns["pub_rec"],
-        utilisation=columns["revol_util"], status=columns["loan_status"],
+        utilisation=columns["revol_util"], exception=columns["exception"], status=columns["loan_status"],
         rows=len(columns["loan_status"]), skipped=skipped,
         grade_names=[name for name, _ in sorted(grades.items(), key=lambda kv: kv[1])],
         status_counts=statuses,

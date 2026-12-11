@@ -111,13 +111,15 @@ def psi(expected: Sequence[float], actual: Sequence[float], *, bins: int = 10) -
     return round(sum((r - l) * ((r - l) / l if l else 0.0) for l, r in zip(left, right)), 6)
 
 
-def vintage(issue_month: Sequence[int], labels: Sequence[int], *, months_per_quarter: int = 3) -> list[dict]:
+def vintage(issue_month: Sequence[int], labels: Sequence[int], *, months_per_quarter: int = 3,
+            immature: int = -1) -> list[dict]:
     """Bad rate by origination quarter, with the matured share beside it.
 
-    The honest version of this table carries the caveat inline: a cohort that is 30% matured has a
-    bad rate computed on 30% of its loans, and later cohorts look good mostly because their losses
-    have not happened yet. Reporting the rate without the matured share is how a vintage chart
-    becomes an argument for loosening policy at exactly the wrong moment.
+    `labels` may contain the immature marker, and must, or this table lies. A cohort that is 30%
+    matured has a bad rate computed on 30% of its loans: the ones that resolve first are the ones that
+    end early, so the rate is computed on a biased subset and later cohorts look good mostly because
+    their losses have not happened yet. Reporting the rate without the matured share beside it is how a
+    vintage chart becomes an argument for loosening policy at exactly the wrong moment.
     """
     buckets: dict[int, list[int]] = {}
     for month, label in zip(issue_month, labels):
@@ -127,14 +129,47 @@ def vintage(issue_month: Sequence[int], labels: Sequence[int], *, months_per_qua
     out = []
     for quarter in sorted(buckets):
         members = buckets[quarter]
-        matured = sum(1 for _ in members)
-        bad = sum(members)
+        matured = [label for label in members if label != immature]
+        bad = sum(1 for label in matured if label == 1)
         year, month = 2007 + quarter // 12, quarter % 12 + 1
         out.append({
             "cohort": f"{year}Q{(month - 1) // 3 + 1}",
             "loans": len(members),
+            "matured": len(matured),
+            "matured_share": round(len(matured) / len(members), 4) if members else 0.0,
             "bad": bad,
-            "bad_rate": round(bad / len(members), 4) if members else 0.0,
-            "matured": matured,
+            "bad_rate": round(bad / len(matured), 4) if matured else None,
+        })
+    return out
+
+
+def cohort_metrics(predictions: Sequence[float], labels: Sequence[int], cohorts: Sequence[str],
+                   *, bins: int = 10) -> list[dict]:
+    """KS, calibration and PSI computed *within* each cohort.
+
+    A single PSI for the whole test window is an average over populations that are not the same
+    population: 2015 originations and 2018 originations are different books. Per-cohort numbers are
+    what a monitoring dashboard actually shows, because the question is never "did the score drift"
+    but "which vintage drifted".
+    """
+    grouped: dict[str, list[int]] = {}
+    for index, cohort in enumerate(cohorts):
+        grouped.setdefault(cohort, []).append(index)
+
+    out = []
+    for cohort in sorted(grouped):
+        member = grouped[cohort]
+        scores = [predictions[i] for i in member]
+        actual = [labels[i] for i in member]
+        table = bands(scores, actual, bins=bins)
+        out.append({
+            "cohort": cohort,
+            "loans": len(member),
+            "bad_rate": round(sum(actual) / len(actual), 4) if actual else 0.0,
+            "predicted_bad_rate": round(sum(scores) / len(scores), 4) if scores else 0.0,
+            "ks": ks(scores, actual),
+            "brier": brier(scores, actual),
+            "calibration_worst_band_error": round(max(b.error for b in table), 4) if table else 0.0,
+            "psi_vs_test_population": psi(list(predictions), scores),
         })
     return out

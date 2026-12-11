@@ -1,0 +1,60 @@
+{
+  "name": "d2-baseline",
+  "version": "2026-12-10",
+  "notes": "Provisional. Every threshold here is a guess that has not been through a credit committee, and the numbers exist to show that the decision lives in this file rather than in a branch of code.",
+  "default": {
+    "action": "review",
+    "reason": "no band matched, which should be unreachable while the last band is 1.0"
+  },
+  "bands": [
+    {
+      "max_pd": 0.06,
+      "action": "approve",
+      "max_amount": 35000,
+      "rate_multiplier": 0.92,
+      "reason": "lowest risk band, priced down"
+    },
+    {
+      "max_pd": 0.12,
+      "action": "approve",
+      "max_amount": 20000,
+      "rate_multiplier": 1.0,
+      "reason": "core book, priced at the observed rate"
+    },
+    {
+      "max_pd": 0.2,
+      "action": "approve",
+      "max_amount": 12000,
+      "rate_multiplier": 1.12,
+      "reason": "marginal risk, small ticket and priced up"
+    },
+    {
+      "max_pd": 0.3,
+      "action": "review",
+      "reason": "too risky to price, too valuable to lose silently"
+    },
+    {
+      "max_pd": 1.0,
+      "action": "decline",
+      "reason": "above the review band"
+    }
+  ],
+  "overrides": [
+    {
+      "when": {
+        "grade": {"in": ["G"]},
+        "amount": {"over": 20000}
+      },
+      "action": "review",
+      "reason": "grade G above 20k needs a human even when the score is inside an approve band"
+    },
+    {
+      "when": {
+        "term": {"in": [60]},
+        "pd": {"at_least": 0.15}
+      },
+      "action": "review",
+      "reason": "long tenor at elevated risk is a maturity mismatch, not just a higher probability"
+    }
+  ]
+}

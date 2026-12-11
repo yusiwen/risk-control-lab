@@ -24,7 +24,7 @@ bash scripts/verify.sh --all                     # adds the mdbook build
 |---|---|
 | base `rcf/` | all five contracts implemented; 39 tests pass; selftest 5/5 |
 | first surface `review/` | discovery, ranking, case objects and summary verification run on D1: 25,826 candidates, 0.470 precision at a queue of 100 |
-| second surface `admission/` | as-of features, WOE scorecard, calibration and vintages on D2: KS 0.300, worst calibration band error 0.0498; **`git diff rcf/` is empty** |
+| second surface `admission/` | as-of features, WOE scorecard, calibration, vintages, strategy matrix and reject-inference boundary on D2: KS 0.300, worst calibration band error 0.0498, matrix approves 62.5% at an expected default of 0.1019; **`git diff rcf/` is empty** |
 | labs `labs/` | six labs; three run with **no dataset**, two need `d1`, one needs `d2` |
 | book `src/` | 13 chapters: 7 written, 6 still outlines |
 | the three decision surfaces | two of three — the in-flight surface has not been built |

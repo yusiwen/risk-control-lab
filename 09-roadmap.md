@@ -67,6 +67,18 @@ code change; reject inference runs and its output is labelled conditional; KS an
 cohort. Falsifier: the matrix cannot express a decision without a code path — then it is not a policy
 asset, it is a script. Effort 3–4.
 
+*Done 2026-12-10, and the falsifier passed in the direction that matters: every decision is a document
+(`config/strategy-matrix.json`), and the tests assert that an unknown operator or field is a **load
+error** rather than a silently ignored condition. Measured on 894,290 test loans: approve 62.5%, review
+32.8%, decline 4.7%, expected default among approvals 0.1019 against 0.2148 for the book they came
+from. One override moves 20.6% of the book, which is the argument for versioning and replaying the
+matrix rather than editing it. Reject inference stops where the data does: the 2,749 policy-exception
+fundings resolve at 0.2768 against 0.1996 (×1.39), a simulated cut-off at `pd > 0.20` shows the bias a
+refit would inherit (0.3551 realised against 0.3248 predicted), and every number about the never-funded
+population is labelled conditional because nothing here can check it. Per-cohort monitoring found what
+the aggregate hid: worst band error 0.0498 overall against 0.416 inside 2018Q4, with KS falling from
+0.321 to 0.089 — censoring, not decay, and the two need opposite responses.*
+
 **M5 — third surface.** Exit: D3 replays as an event stream; decisions logged; replay reproduces 100%;
 p50 and p99 reported. Falsifier: p99 exceeds the budget with the funnel in place and the feature lookup
 is already a point lookup — then the base's language or process shape is the cause, and the honest output

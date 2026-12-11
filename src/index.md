@@ -51,7 +51,7 @@ The book is being written; the base already runs. The table below is generated b
 | item | value |
 |---|---|
 | chapters | 13, of which 7 have prose and 6 are outlines |
-| words of prose | 7,281 (average 560 per chapter; target depth 2,500–3,000) |
+| words of prose | 7,839 (average 603 per chapter; target depth 2,500–3,000) |
 | written | 01, 02, 03, 07, 08, 12, 13 |
 | still outlines | 04, 05, 06, 09, 10, 11 |
 <!-- progress:end -->

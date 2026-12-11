@@ -140,20 +140,34 @@ for years while its calibration drifts past anything a pricing committee would a
 
 Vintages make the same point from the other side:
 
-| cohort | loans | bad rate |
-|---|---|---|
-| 2010Q2 | 3,006 | 0.147 |
-| 2014Q2 | 52,456 | 0.186 |
-| 2016Q2 | 62,949 | 0.254 |
-| 2018Q2 | 18,449 | 0.181 |
-| 2018Q4 | 5,030 | 0.024 |
+| cohort | loans | matured | matured share | bad rate |
+|---|---|---|---|---|
+| 2014Q2 | 55,349 | 52,456 | 94.8% | 0.186 |
+| 2016Q2 | 97,854 | 62,949 | 64.3% | 0.254 |
+| 2018Q2 | 130,772 | 18,449 | 14.1% | 0.181 |
+| 2018Q4 | 128,412 | 5,030 | 3.9% | 0.024 |
 
-The fall after 2016 is not a policy success. Those cohorts are the least matured, so their losses
-have not happened yet — and because the export carries a terminal status rather than a payment
-history, cohorts cannot be compared at equal age. The last row states the problem at its sharpest:
-only 5,030 loans in 2018Q4 have resolved at all, and the ones that resolve first are the ones that end
-early, so the cohort reads 2.4%. A vintage chart read without that caveat is an argument for
-loosening policy at exactly the wrong moment.
+The fall after 2016 is not a policy success. Only 3.9% of the 2018Q4 book has resolved, and the loans
+that resolve first are the ones that end early — repaid ahead of schedule, or charged off in the first
+few months. The 2.4% is a rate computed on the fastest 3.9%, not on the cohort. A vintage chart without
+the matured share beside it is an argument for loosening policy at exactly the wrong moment, and the
+first version of this table made that mistake by listing only the resolved loans.
+
+The same censoring shows up in the score's own monitoring, which is what makes it diagnosable rather
+than merely suspicious:
+
+| cohort | loans | bad rate | predicted | KS | worst band error |
+|---|---|---|---|---|---|
+| 2015Q1 | 76,803 | 0.201 | 0.188 | 0.321 | 0.020 |
+| 2018Q2 | 18,449 | 0.181 | 0.182 | 0.278 | 0.100 |
+| 2018Q3 | 10,309 | 0.099 | 0.189 | 0.265 | 0.278 |
+| 2018Q4 | 5,030 | 0.024 | 0.182 | 0.089 | 0.416 |
+
+The whole-test worst band error is 0.0498. Inside 2018Q4 it is 0.416, and the KS falls from 0.321 to
+0.089. An aggregate-only dashboard would report this model as stable — and it is stable: the score has
+not decayed, the cohorts have not finished. Those two facts need opposite responses, and only the
+per-cohort view can tell them apart. That is the argument for computing calibration by vintage rather
+than once.
 
 ## The strategy matrix
 
@@ -163,6 +177,20 @@ price. It is a configuration asset owned jointly by business and risk, versioned
 replayed like a decision — because when someone asks in March why a February applicant was declined,
 the answer has to be the matrix cell that was live in February, not the one that is live now.
 
+Two numbers from the run say why this belongs in a document and not in a branch of code. On 894,290
+test loans the matrix approves 62.5%, reviews 32.8% and declines 4.7%, and the approvals carry an
+expected default of 0.1019 against 0.2148 for the book they came from. Fine. Then: a single override —
+*long tenor at elevated risk* — moves **20.6% of the book** from approve to review, more than any band
+except the core one. One line of JSON with that much leverage is the argument for reviewing the matrix
+like code, not for hiding it in code.
+
+The direction of the constraint matters too. The temptation is a matrix that can express anything,
+which ends up being a program with a JSON syntax and therefore worse than code: unaudited, unreviewed,
+and impossible to test. So the operator vocabulary is closed — `pd` and `amount` with comparisons,
+`grade`, `purpose` and `term` with membership — and an unknown operator or field is a **load error**,
+not a warning. A condition that is silently ignored is a policy that silently does not apply, which is
+the one failure mode a risk system cannot afford.
+
 ## Reject inference
 
 The export contains approved loans only: the rejected population has no outcome by construction. Any
@@ -170,9 +198,24 @@ model fitted on it learns who defaulted among those already accepted, which is a
 from who should be accepted — and the difference grows as the policy tightens, because a tighter
 policy puts more of the funded population exactly at the boundary the model cannot see.
 
-Reject inference is a family of techniques for guessing at the missing outcomes. On this data it can
-be implemented and demonstrated; it cannot be validated, because there is nothing to validate against.
-That distinction belongs in the report, not in a footnote.
+Two of the three pieces can be measured here.
+
+**The lender's own overrides.** 2,749 loans were funded with `Does not meet the credit policy.
+Status:...`. Among the resolved ones the bad rate is 0.2768 against 0.1996 for the standard book — a
+ratio of 1.39. It is a real sample of a policy-refused-looking population with outcomes attached, and
+the usual caveat applies in the useful direction: it is not a random sample, because someone overrode
+the policy for a reason, and that reason is usually that the loan looked better than its score.
+
+**A simulated tightening.** Every funded loan has an outcome, so a stricter cut-off can be applied
+with results attached. At `pd > 0.20` the policy would refuse 35.1% of the book; those loans' realised
+bad rate is 0.3551 against 0.3248 predicted. That gap is the bias a refit on the retained 64.9% would
+inherit — measured, not assumed.
+
+**The rest cannot be measured.** The applicants who were never funded have no row in this file, so any
+correction for them rests on an assumption. The implementation refuses to hide that: the function has
+no default for the assumption, and every number it returns is labelled conditional with a note saying
+it must never be quoted as portfolio risk. On this data that is where reject inference stops, and
+stopping there — visibly, in the artefact — is the finding rather than a gap.
 
 ## What the base needed: nothing
 

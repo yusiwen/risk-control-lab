@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Batch admission on the second surface: as-of features, a scorecard, calibration, vintages.
+"""Batch admission on the second surface: as-of features, a scorecard, calibration, vintages, a
+strategy matrix and the reject-inference boundary.
 
     python3 -m admission                    # full ledger
     python3 -m admission --limit 200000     # smoke run
     python3 -m admission --train-cap 80000  # how many matured rows the Newton step sees
+    python3 -m admission --policy config/strategy-matrix.json
 
 The surface exists to answer one question about the base: **does building it require editing `rcf/`?**
 Everything the base provides is used as-is — the manifest gate, the event contract, both feature-store
 implementations and their consistency check, the decision log, the evidence bundle. What is new here is
-only what is specific to batch admission: WOE bins, a logistic fit, calibration bands, vintages.
+only what is specific to batch admission: WOE bins, a logistic fit, calibration bands, vintages, the
+matrix and the measurement of what the missing rejected population would cost.
 """
 from __future__ import annotations
 
@@ -23,7 +26,9 @@ from rcf.evaluation import write_bundle
 from rcf.manifest import require
 
 from .ledger import IMMATURE, Applications, build_as_of_features, chronological_order, consistency_sample, load
-from .monitor import bands, brier, ks, psi, vintage
+from .monitor import bands, brier, cohort_metrics, ks, psi, vintage
+from .policy import StrategyMatrix, summarise
+from .reject import conditional_rate, exception_anchor, tightening_experiment
 from .scorecard import Scorecard, design, fit_binning, fit_logistic
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--train-cap", type=int, default=80000)
     parser.add_argument("--iterations", type=int, default=6)
     parser.add_argument("--out", default=str(OUT_ROOT))
+    parser.add_argument("--policy", default=str(ROOT / "config" / "strategy-matrix.json"),
+                        help="the strategy matrix; without it the run produces scores but no decisions")
     args = parser.parse_args(argv)
 
     entry = require(args.dataset)
@@ -147,8 +154,78 @@ def main(argv: list[str] | None = None) -> int:
     }
     metrics["calibration_worst_band_error"] = round(max(b.error for b in band_table), 4)
     metrics["calibration_mean_error"] = round(sum(b.error for b in band_table) / len(band_table), 4)
-    vintage_table = vintage([apps.issue_month[i] for i in range(apps.rows) if apps.status[i] != IMMATURE],
-                            [apps.status[i] for i in range(apps.rows) if apps.status[i] != IMMATURE])
+
+    # Vintages include the immature rows, because the matured share is a column of the table and not a
+    # footnote to it. Filtering them out first is how a cohort with 15% resolved loans reports a bad
+    # rate that looks like the start of a policy success.
+    vintage_table = vintage([apps.issue_month[i] for i in range(apps.rows)],
+                            [apps.status[i] for i in range(apps.rows)])
+    if vintage_table:
+        metrics["least_matured_cohort"] = min(vintage_table, key=lambda row: row["matured_share"])["cohort"]
+
+    # Per-cohort monitoring: the question is never "did the score drift" but "which vintage drifted",
+    # and a single PSI over a four-year test window averages populations that are different books.
+    quarter_of = {}
+    for index, _ in test_items:
+        month = apps.issue_month[index]
+        quarter_of[index] = f"{2007 + month // 12}Q{(month % 12) // 3 + 1}"
+    cohort_table = cohort_metrics(predictions, actual, [quarter_of[i] for i, _ in test_items])
+    metrics["cohort_metrics"] = cohort_table
+
+    # The strategy matrix. This is the milestone's falsifier in executable form: if a decision needed a
+    # code path, it would have to be added to policy.py, and the matrix would not be a policy asset.
+    policy_path = Path(args.policy)
+    policy_summary = None
+    policy_meta = {"path": args.policy, "name": None, "version": None}
+    sample = []
+    if policy_path.exists():
+        matrix = StrategyMatrix.load(policy_path)
+        print()
+        print(matrix.describe())
+        decisions = []
+        for (index, _), pd_value in zip(test_items, predictions):
+            decisions.append(matrix.decide(
+                pd_value, apps.amount[index],
+                grade=apps.grade_names[apps.grade[index]] if apps.grade_names else str(apps.grade[index]),
+                term=int(apps.term[index]),
+            ))
+        policy_summary = summarise(decisions)
+        policy_meta = {"name": matrix.name, "version": matrix.version,
+                       "path": str(policy_path.relative_to(ROOT))}
+        policy_summary["matrix"] = policy_meta
+        approved_scores = [p for p, d in zip(predictions, decisions) if d.action == "approve"]
+        policy_summary["approved_expected_default"] = (
+            round(sum(approved_scores) / len(approved_scores), 4) if approved_scores else 0.0
+        )
+        metrics["policy"] = policy_summary
+        # A sample, not the book: 894,290 decision objects in a bundle is a log pretending to be
+        # evidence, and the summary above is the artefact a committee reads.
+        step = max(1, len(decisions) // 200)
+        sample = []
+        for (index, _), pd_value, decision in list(zip(test_items, predictions, decisions))[::step][:200]:
+            sample.append({
+                "loan": index, "pd": round(pd_value, 4), "amount": apps.amount[index],
+                "grade": apps.grade_names[apps.grade[index]] if apps.grade_names else "",
+                "term": int(apps.term[index]), "action": decision.action,
+                "approved_amount": decision.amount, "rate_multiplier": decision.rate_multiplier,
+                "reason": decision.reason, "band": decision.band, "override": decision.override,
+            })
+    else:
+        print(f"no strategy matrix at {policy_path}: scores were produced, decisions were not")
+
+    # Reject inference: measured where this data allows it, conditional everywhere else.
+    anchor = exception_anchor(apps)
+    tightening = tightening_experiment(predictions, actual)
+    accepted_rate = sum(actual) / len(actual)
+    exception_rate = anchor["exception"]["bad_rate"] or accepted_rate
+    metrics["reject"] = {
+        "exception_anchor": anchor,
+        "tightening": tightening,
+        "conditional": [
+            conditional_rate(accepted_rate, exception_rate, refused_multiple=1.0, refused_share=share)
+            for share in (0.2, 0.35, 0.5)
+        ],
+    }
 
     run_name = f"{args.dataset}-{record['sha256'][:10]}"
     if args.limit:
@@ -160,22 +237,28 @@ def main(argv: list[str] | None = None) -> int:
                  "rows": record.get("rows")},
         config={"run": run_name, "features": list(FEATURES), "split_month": SPLIT_MONTH,
                 "train_cap": args.train_cap, "iterations": args.iterations,
-                "as_of_features": ["prior_loans", "prior_bad", "prior_amount"]},
+                "as_of_features": ["prior_loans", "prior_bad", "prior_amount"],
+                "policy": policy_meta},
         metrics=metrics,
         notes=(
             "Approved loans only: the rejected population is absent by construction, so this is a "
             "model of who defaulted among those already accepted, never of who should be accepted. "
-            "Immature loans are excluded from fitting and from the test labels. Cohorts are not "
-            "compared at equal age because the export carries a terminal status rather than a "
-            "payment history, so later vintages look better partly because their losses have not "
-            "happened yet. member_id is blank throughout this export, so borrower-level history does "
-            "not exist: the as-of features are keyed on addr_state, which accumulates loans "
-            "monotonically and therefore doubles as a clock. The mechanism is exercised correctly; "
-            "the feature is confounded, and that is the honest result rather than a tuning problem."
+            "Immature loans are excluded from fitting and from the test labels, and the vintage table "
+            "carries the matured share because a cohort that has resolved 15% of its loans reports a "
+            "bad rate computed on the loans that ended early. member_id is blank throughout this "
+            "export, so borrower-level history does not exist: the as-of features are keyed on "
+            "addr_state, which accumulates loans monotonically and therefore doubles as a clock. The "
+            "mechanism is exercised correctly; the feature is confounded, and that is the honest "
+            "result rather than a tuning problem. The strategy matrix is a document, and every "
+            "threshold in it is provisional. Everything in the `conditional` block under `reject` is "
+            "arithmetic on a stated assumption and must never be quoted as portfolio risk."
         ),
     )
     (run_dir / "calibration.json").write_text(json.dumps([b.__dict__ for b in band_table], indent=2))
     (run_dir / "vintage.json").write_text(json.dumps(vintage_table, indent=2))
+    (run_dir / "cohorts.json").write_text(json.dumps(cohort_table, indent=2))
+    (run_dir / "reject.json").write_text(json.dumps(metrics["reject"], indent=2))
+    (run_dir / "decisions.json").write_text(json.dumps(sample, indent=2))
 
     print()
     print(f"bundle: {run_dir}")
@@ -188,10 +271,33 @@ def main(argv: list[str] | None = None) -> int:
     print("  band     loans   predicted   actual")
     for band in band_table:
         print(f"  {band.lo:.3f}-{band.hi:.3f} {band.count:8,d}   {band.predicted:8.4f}  {band.actual:7.4f}")
+
+    if policy_summary is not None:
+        summary = policy_summary
+        print()
+        print(f"  policy {summary['matrix']['name']} v{summary['matrix']['version']}")
+        print(f"    approve {summary['counts']['approve']:>8,d}   review {summary['counts']['review']:>8,d}"
+              f"   decline {summary['counts']['decline']:>8,d}")
+        print(f"    approved volume {summary['approved_volume']:,.0f}"
+              f"   expected default among approvals {summary['approved_expected_default']:.4f}")
+        for reason, count in list(summary["reasons"].items())[:4]:
+            print(f"    {count:>8,d}  {reason}")
+
     print()
-    print("  vintage            loans     bad rate")
+    print("  vintage            loans   matured  share   bad rate")
     for row in vintage_table[:: max(1, len(vintage_table) // 10)]:
-        print(f"  {row['cohort']:<16} {row['loans']:7,d}     {row['bad_rate']:.4f}")
+        rate = "     n/a" if row["bad_rate"] is None else f"{row['bad_rate']:8.4f}"
+        print(f"  {row['cohort']:<16} {row['loans']:7,d} {row['matured']:9,d} {row['matured_share']:6.1%}  {rate}")
+
+    print()
+    print(f"  policy-exception fundings: {anchor['exception']['matured']:,} resolved,"
+          f" bad rate {anchor['exception']['bad_rate']} against {anchor['standard']['bad_rate']}"
+          f" for the standard book (x{anchor['ratio']})")
+    print("  a tighter cut-off would hide, from the next refit:")
+    for row in tightening:
+        print(f"    pd > {row['cutoff']:.2f}: refuses {row['refused_share']:6.1%} of the book;"
+              f" their realised bad rate {row['refused_actual_bad_rate']:.4f} against"
+              f" {row['refused_predicted_bad_rate']:.4f} predicted")
     return 0
 
 
